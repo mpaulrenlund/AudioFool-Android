@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.mpaulrenlund.audiofool.theme.LocalAppTheme
@@ -132,16 +133,18 @@ fun menuShadowRoom(): Dp {
 /**
  * A menu's panel (the logo menu's, and Now Playing's cover menu): panel colours,
  * border and corners, `shadow.headerArt` under it so it reads as lifted, inside
- * [menuShadowRoom] of the popup's window.
+ * [menuShadowRoom] of the popup's window. [height]: as tall as that (the audio path
+ * panel, spec 6.5), or as its rows.
  */
 @Composable
-fun MenuSurface(width: Dp, content: @Composable ColumnScope.() -> Unit) {
+fun MenuSurface(width: Dp, height: Dp = Dp.Unspecified, content: @Composable ColumnScope.() -> Unit) {
     val t = LocalAppTheme.current
     val shape = RoundedCornerShape(t.radius("radius.surface"))
     Column(
         Modifier
             .padding(menuShadowRoom())
             .width(width)
+            .then(if (height.isSpecified) Modifier.height(height) else Modifier)
             .tokenSurface(shape, t.color("color.panel.bg"), t.shadow("shadow.headerArt") + t.shadow("shadow.panelHighlight"), t.color("color.panel.border"), t.dp("borderWidth"))
             .padding(t.dp("menu.listPadding")),
         content = content,

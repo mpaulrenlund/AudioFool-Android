@@ -1,7 +1,10 @@
 package com.mpaulrenlund.audiofool.playback
 
+import com.mpaulrenlund.audiofool.core.library.AudioFormats
+import com.mpaulrenlund.audiofool.core.model.Track
 import com.un4seen.bass.BASS
 import com.un4seen.bass.BASSDSD
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * One-time BASS start-up and add-on loading. Ported from the desktop's
@@ -68,7 +71,18 @@ object BassRuntime {
         val available = mutableListOf("MP3", "Ogg Vorbis", "WAV / AIFF", "MOD / S3M / XM / IT")
         val missing = mutableListOf<String>()
         for ((library, formats) in optionalPlugins) {
-            if (BASS.BASS_PluginLoad(library, 0) != 0) available += formats else missing += formats
+            val handle = BASS.BASS_PluginLoad(library, 0)
+            if (handle == 0) {
+                missing += formats
+                continue
+            }
+            available += formats
+            // For the audio path panel (spec 6.5): the add-on's name, and the extensions it says it reads.
+            val name = library.removePrefix("lib").removeSuffix(".so").uppercase()
+            addOnNames[handle] = name
+            runCatching { BASS.BASS_PluginGetInfo(handle) }.getOrNull()?.formats?.forEach { form ->
+                form?.exts?.split(';')?.forEach { ext -> extension(ext.trim().removePrefix("*"))?.let { addOnByExtension.putIfAbsent(it, name) } }
+            }
         }
         availableFormats = available
         missingFormats = missing
@@ -80,4 +94,38 @@ object BassRuntime {
         isInitialised = true
         return true
     }
+
+    /** Each loaded add-on's name ("BASSFLAC", from its file), by the handle BASS gave it. */
+    private val addOnNames = ConcurrentHashMap<Int, String>()
+
+    /** The add-on each extension ("flac") is declared by, from `BASS_PluginGetInfo`: for a song not decoded yet. */
+    private val addOnByExtension = ConcurrentHashMap<String, String>()
+
+    /** The add-on that decoded each kind of song so far, "" for BASS itself ([noteDecoded]). */
+    private val decodedBy = ConcurrentHashMap<String, String>()
+
+    /**
+     * [Decoder] notes which add-on opened [track] (`BASS_CHANNELINFO.plugin`, 0 for BASS
+     * itself), so the audio path panel names the one that did (spec 6.5): an .m4a is
+     * BASS_AAC's or BASSALAC's by what it holds. DSD is always BASSDSD's, DoP too (its own
+     * call, which leaves `plugin` empty).
+     */
+    fun noteDecoded(track: Track, plugin: Int) {
+        val name = if (AudioFormats.isDsd(track.filePath)) DSD_ADD_ON else addOnNames[plugin] ?: ""
+        decodedBy[kindKey(track)] = name
+    }
+
+    /** The add-on that decodes [track]: the one seen decoding its kind, else the one declaring its extension; null for BASS itself. */
+    fun addOnOf(track: Track): String? {
+        decodedBy[kindKey(track)]?.let { return it.ifEmpty { null } }
+        if (AudioFormats.isDsd(track.filePath)) return DSD_ADD_ON
+        return extension(track.filePath)?.let { addOnByExtension[it] }
+    }
+
+    private fun kindKey(track: Track) = "${track.kind}|${extension(track.filePath) ?: ""}"
+
+    private fun extension(path: String): String? =
+        path.substringAfterLast('/').substringAfterLast('.', "").lowercase().takeIf { it.isNotEmpty() }
+
+    private const val DSD_ADD_ON = "BASSDSD"
 }

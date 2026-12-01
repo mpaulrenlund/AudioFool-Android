@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioAttributes
+import android.media.AudioFormat
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
@@ -12,10 +13,12 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import com.mpaulrenlund.audiofool.core.format.Display
+import com.mpaulrenlund.audiofool.core.library.AudioFormats
 import com.mpaulrenlund.audiofool.core.library.LibraryRelocator
 import com.mpaulrenlund.audiofool.core.library.Paths
 import com.mpaulrenlund.audiofool.core.library.SafeFile
 import com.mpaulrenlund.audiofool.core.model.Track
+import com.mpaulrenlund.audiofool.core.playback.AudioPathFacts
 import com.mpaulrenlund.audiofool.core.playback.HeardPoint
 import com.mpaulrenlund.audiofool.core.playback.LibraryShuffle
 import com.mpaulrenlund.audiofool.core.playback.OutputNames
@@ -346,13 +349,13 @@ class Player(
 
     private fun showRoute() {
         state.bitPerfectGreyed = routes.greyed
-        state.readout = readoutFor(state.track)
+        showOutput()
         // The system output's rate settles once the track plays: look again shortly.
         main.removeCallbacks(readoutAgain)
         main.postDelayed(readoutAgain, READOUT_SETTLE_MS)
     }
 
-    private val readoutAgain = Runnable { state.readout = readoutFor(state.track) }
+    private val readoutAgain = Runnable { showOutput() }
 
     /** The debug screen's emulator switch ([OutputRoutes.pretend]): off, Headphones, USB, off. */
     fun cyclePretendRoute() {
@@ -565,6 +568,51 @@ class Player(
         }
     }
 
+    /** The readout and the audio path panel's facts, from the same moment. */
+    private fun showOutput() {
+        state.readout = readoutFor(state.track)
+        state.audioPath = audioPathFor(state.track)
+    }
+
+    /**
+     * What the audio path panel says (spec 6.5; 2026-11-23, the user's request): the
+     * readout's facts ([readoutFor]) with the song's own and the decoder's. The rate the
+     * device runs at is the readout's: the mixer entry's or the driver's for those ways,
+     * else the system output's (FiiO's reported one on its jack). Null with no song.
+     */
+    private fun audioPathFor(track: Track?): AudioPathFacts? {
+        track ?: return null
+        val route = routes.route
+        val opened = if (engineMade) engine.openedFormat else null
+        val asked = if (engineMade) engine.askedFormat else null
+        val path = if (opened != null) engine.openedPath else null
+        val fiio = route == OutputRoute.Headphones && routes.speakerIsHeadphones
+        val system = if (fiio) OutputReadout.hardwareRate(routes.systemOutputRate(), fiioRate) else routes.systemOutputRate()
+        val dsd = AudioFormats.isDsd(track.filePath)
+        return AudioPathFacts(
+            format = if (dsd) "DSD" else track.kind,
+            channels = asked?.channels ?: 0,
+            bitrateKbps = track.bitrate,
+            songRate = track.sampleRate ?: 0,
+            songBits = track.bitDepth ?: 0,
+            isDsd = dsd,
+            bassVersion = BassRuntime.version,
+            addOn = BassRuntime.addOnOf(track),
+            decodedRate = asked?.sampleRate ?: 0,
+            dop = asked?.dop == true,
+            outputName = OutputNames.of(route, routes.deviceName, Build.MODEL, routes.speakerIsHeadphones, fiioJackType),
+            route = route,
+            path = path,
+            byDriver = opened != null && engine.openedByDriver,
+            sentRate = opened?.sampleRate ?: 0,
+            sentBits = opened?.bits ?: 0,
+            sentFloat = opened?.encoding == AudioFormat.ENCODING_PCM_FLOAT,
+            deviceRate = if (path == OutputPath.BitPerfect || path == OutputPath.RateMatched) opened?.sampleRate ?: 0 else system,
+            // Only the shared output plays in the session announced to EQ apps (OutputStage.openOutput).
+            eqApps = path == OutputPath.Shared && effects.id > 0,
+        )
+    }
+
     /**
      * The readout (spec 6.3): the route, then the rate and depth, then a note
      * ([OutputReadout]). A mixer entry's rate and depth are what was set; the
@@ -739,7 +787,7 @@ class Player(
             val rate = intExtra(intent, "rate")
             if (intent.action == FIIO_SAMPLE_RATE_CHANGED && rate > 0) {
                 fiioRate = rate
-                state.readout = readoutFor(state.track)
+                showOutput()
             }
             // The jack in use (0.2.5): 1 is 3.5 mm, 8 is 4.4 mm; 0 is nothing plugged in (0.2.6: "No Output").
             // Only a whole number counts (0.7.3): anything else read as 0, and the M21 said "No Output" with headphones in.
@@ -751,7 +799,7 @@ class Player(
                 if (jack != null) {
                     fiioJackType = jack
                     settings.fiioJack = jack
-                    state.readout = readoutFor(state.track)
+                    showOutput()
                 }
             }
         }

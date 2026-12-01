@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-11-23 (0.24.0 released: EQ apps such as Wavelet). This file holds only what a new session needs to start: the latest build,
+Updated 2026-11-23 (0.24.0 released: EQ apps such as Wavelet; since then, not released: the audio path panel). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -20,13 +20,13 @@ listed under *Other docs* at the end: read each only when the work touches it.
   the S24*, "Wavelet"), not yet tried. Still open if the user wants it: a built-in EQ ported from
   the desktop (`C:\MusicPlayer\docs\equalizer-plan.md`; works with Bit-Perfect on). The user's Peace
   presets are converted for Wavelet's import (one-off, not tried yet): `dist/wavelet-presets/`.
-- **0.23.4** (72), 2026-11-23: a tap on Now Playing's quality line opens Analyze; no Analyze button.
-  **0.23.3** (71), 2026-11-22: the UI/UX review's five quick wins (#1, #2, #6, #7, #8).
-- **0.23.2** (70), 2026-11-20: Now Playing's title 18 instead of 22.
-  **0.23.1** (69), 2026-11-20: the buttons beside the artist and album, and only the cover moves on a swipe.
-  **0.23.0** (68), 2026-11-20: Analyze, Genius and Lyrics out of the cover menu, as buttons.
-  **0.22.1** (67), 2026-11-18: the output row no longer says "Resampled". **0.22.0** (66),
-  2026-11-16: a long-press on the heart opens Liked Songs. Each in `design/progress.md`, newest first.
+- **Built since 0.24.0, not released yet: the audio path panel** (the user's request, after Poweramp's
+  Audio Info; spec 6.5, `design/progress.md`, its newest decision). A tap on Now Playing's output readout
+  opens it over the cover: Track → Decoder → Effects → Volume → Output → Device, and a sentence on what
+  happened to the music. Committed on `main`, on the emulator; not yet on a phone (*To test on the S24*
+  and *the M21*, "Audio path"). Release it as 0.25.0 when the user says (confirm the number).
+- **Before it:** 0.23.4 (72), 0.23.3 (71), 0.23.2 (70), 0.23.1 (69), 0.23.0 (68), 0.22.1 (67) and
+  0.22.0 (66), each in `design/progress.md` (Sessions, and its decision), newest first.
 - **0.21.0** (65): **Playlists and the heart** (spec 4.1, 4.8, 5): ARTISTS and PLAYLISTS tabs,
   the desktop's Liked and Recently Added, the heart in Repeat's place, saved in
   `no_backup/playlists.json`. Making other playlists is for later (the user's words). Details:

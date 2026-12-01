@@ -116,6 +116,10 @@ class OutputStage(
     @Volatile var openedPath: OutputPath = OutputPath.Shared
         private set
 
+    /** The app's own USB driver plays it ([UsbOutput]), not an `AudioTrack`: for the audio path panel (spec 6.5). */
+    @Volatile var openedByDriver: Boolean = false
+        private set
+
     /** A bit-perfect path: the samples go out as decoded, so nothing turns them down (focus pauses instead of ducking). */
     val fixedVolume: Boolean get() = openedFormat != null && (openedPath == OutputPath.BitPerfect || openedPath == OutputPath.SourceRate)
 
@@ -371,6 +375,7 @@ class OutputStage(
         openedFormat = opened
         askedFormat = asked
         openedPath = path
+        openedByDriver = made is UsbOutput
         made.setVolume(outputVolume())
         resetCounting(opened.sampleRate)
         listener.onOpened(track, asked, opened, path)
@@ -737,6 +742,7 @@ class OutputStage(
         openedFormat = null
         askedFormat = null
         openedPath = OutputPath.Shared
+        openedByDriver = false
     }
 
     private fun closeAll() {

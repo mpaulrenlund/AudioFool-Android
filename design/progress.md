@@ -89,6 +89,11 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-01, for 0.25.0: **Now Playing's track count takes the quality line's grey** (the user's call:
+"the same size and font as the track quality information"). Size and font already matched
+(`qualitySize`, Selawik 400, since 0.19.1); the count was `text.muted`, which read as smaller, and is
+`text.secondary` now, as the quality is. Spec §5 item 4 updated.
+
 2026-11-23, no build (a one-off on this PC, nothing in the app or the repo): **the user's Peace
 presets converted for Wavelet's import** (the user asked whether they would be in the APK: no, they
 are files the user imports in Wavelet, which keeps them privately; AudioFool can't hand them over).
@@ -1703,6 +1708,21 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### Audio path (from the next build, 0.25.0 proposed)
+
+- [ ] Now Playing: the track count "3 / 10" is now the same grey as the quality line beside it, in
+  both themes. Does it read as one line now?
+- [ ] A tap on the line at the bottom of Now Playing ("Speaker · 48 kHz") opens the Audio Path panel
+  over the cover; back, or a tap outside it, closes it. Does the press feel right on the small line?
+- [ ] On the speaker, a 16/44.1 FLAC: "44.1 kHz → Android → 48 kHz" and "Android resamples it to 48
+  kHz." (as in your Poweramp screenshot). The Decoder line names BASSFLAC.
+- [ ] With the USB DAC and Bit-Perfect on: Output "AudioFool's own USB driver", Volume "The DAC's own
+  volume", Device the DAC's name and "straight to the DAC", and the bit-perfect sentence. Switch
+  Bit-Perfect off with the panel open: it changes to the shared output.
+- [ ] Over Bluetooth: "Then the Bluetooth codec (Android doesn't say which)".
+- [ ] Leave it open into the next song: it follows. Do the words read clearly? Anything you'd add from
+  Poweramp's?
+
 ### Wavelet (from 0.24.0)
 
 - [ ] Wavelet's experimental session detection and legacy mode off: play in AudioFool with
@@ -2119,6 +2139,15 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### Audio path (from the next build, 0.25.0 proposed)
+
+- [ ] Now Playing: the track count "3 / 10" is now the same grey as the quality line beside it, in
+  both themes. Does it read as one line now?
+- [ ] A tap on the readout opens the panel; it scrolls to the sentence at its end (the M21 is too short
+  for all of it). On the 4.4 mm jack with Bit-Perfect on, a 24/96 FLAC: Output "Android's output at the
+  song's rate", "24-Bit in 32-bit slots · 96 kHz", Device "4.4mm" and "96 kHz, no resampling" once FiiO
+  reports its rate (before that, "→ Android → 48 kHz"). Unplugged: "No Output", "Nothing plugged in".
 
 ### Wavelet (from 0.24.0)
 

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.mpaulrenlund.audiofool.core.library.Paths
 import com.mpaulrenlund.audiofool.core.model.Track
+import com.mpaulrenlund.audiofool.core.playback.AudioPathFacts
 import com.mpaulrenlund.audiofool.core.playback.RepeatMode
 
 /**
@@ -38,6 +39,10 @@ class NowPlaying {
 
     /** The output readout (spec 6.3). */
     var readout: String by mutableStateOf("")
+        internal set
+
+    /** What the audio path panel says (spec 6.5), from the same moment as [readout]; null with no song. */
+    var audioPath: AudioPathFacts? by mutableStateOf(null)
         internal set
 
     /** The Bit-Perfect setting (spec 6.2, 6.4): the BP button's label and the Settings chip's dot. */
@@ -108,6 +113,7 @@ class NowPlaying {
         readout: String = "",
         bitPerfect: Boolean = false,
         bitPerfectGreyed: Boolean = false,
+        audioPath: AudioPathFacts? = null,
     ) {
         this.bitPerfect = bitPerfect
         this.bitPerfectGreyed = bitPerfectGreyed
@@ -120,5 +126,6 @@ class NowPlaying {
         live = false
         this.waveform = waveform
         this.readout = readout
+        this.audioPath = audioPath
     }
 }

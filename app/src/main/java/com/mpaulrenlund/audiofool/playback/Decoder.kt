@@ -190,6 +190,7 @@ class Decoder private constructor(
                 return null
             }
 
+            BassRuntime.noteDecoded(track, info.plugin)
             val decoder = Decoder(track, handle, module, PcmFormat(info.freq, info.chans, encodingFor(track)), 0)
             if (startMs > 0) decoder.seek(startMs)
             return decoder
@@ -208,6 +209,7 @@ class Decoder private constructor(
                 BASS.BASS_StreamFree(handle)
                 return null
             }
+            BassRuntime.noteDecoded(track, info.plugin)
             return Decoder(track, handle, false, PcmFormat(info.freq, info.chans, AudioFormat.ENCODING_PCM_24BIT_PACKED, dop = true), 0)
         }
 

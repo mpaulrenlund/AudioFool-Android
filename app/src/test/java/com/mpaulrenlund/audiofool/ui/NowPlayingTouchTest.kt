@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.mpaulrenlund.audiofool.core.model.Track
+import com.mpaulrenlund.audiofool.core.playback.AudioPathFacts
+import com.mpaulrenlund.audiofool.core.playback.OutputPath
+import com.mpaulrenlund.audiofool.core.playback.OutputRoute
 import com.mpaulrenlund.audiofool.core.playback.QualityLines
 import com.mpaulrenlund.audiofool.playback.NowPlaying
 import com.mpaulrenlund.audiofool.theme.AppTheme
@@ -216,6 +219,53 @@ class NowPlayingTouchTest {
         compose.onNodeWithText(QualityLines.of(song)).performClick()
         compose.waitForIdle()
         assertEquals(listOf("analyze ${song.title}"), pressed)
+    }
+
+    private val speakerPath = AudioPathFacts(
+        format = "FLAC", channels = 2, bitrateKbps = 1140, songRate = 96000, songBits = 24, isDsd = false,
+        bassVersion = "2.4.17.0", addOn = "BASSFLAC", decodedRate = 96000, dop = false,
+        outputName = "Speaker", route = OutputRoute.Speaker, path = OutputPath.Shared, byDriver = false,
+        sentRate = 96000, sentBits = 32, sentFloat = true, deviceRate = 48000, eqApps = true,
+    )
+
+    /**
+     * 2026-11-23, the user's request: a tap on the output readout opens the audio path panel
+     * (spec 6.5), which follows the output while open; a screen reader names the tap "Audio path".
+     */
+    @Test fun a_tap_on_the_readout_opens_the_audio_path() {
+        nowPlaying.showForPictures(song, index = 2, size = 10, readout = "Speaker · 48 kHz", audioPath = speakerPath)
+        show()
+        compose.onNodeWithText("Audio Path").assertDoesNotExist()
+        compose.onNodeWithText("Speaker · 48 kHz")
+            .assert(SemanticsMatcher("named Audio path") { it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.OnClick) { null }?.label == "Audio path" })
+            .performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Audio Path").assertExists()
+        compose.onNodeWithText("Android resamples it to 48 kHz.").assertExists()
+        compose.onNodeWithText("96 kHz → Android → 48 kHz").assertExists()
+        // The output changes while it is open (Bit-Perfect on, a DAC through the driver): it follows.
+        compose.runOnIdle {
+            nowPlaying.audioPath = speakerPath.copy(
+                outputName = "Shanling UA2 Plus", route = OutputRoute.Usb, path = OutputPath.BitPerfect, byDriver = true,
+                sentBits = 24, sentFloat = false, deviceRate = 96000, eqApps = false,
+            )
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("AudioFool's own USB driver").assertExists()
+        compose.onNodeWithText("Bit-perfect: the file's samples reach the DAC unchanged.").assertExists()
+        // The queue cleared: the panel goes with the song.
+        compose.runOnIdle { nowPlaying.audioPath = null }
+        compose.waitForIdle()
+        compose.onNodeWithText("Audio Path").assertDoesNotExist()
+        assertEquals(emptyList<String>(), pressed)
+    }
+
+    @Test fun without_the_paths_facts_the_readout_does_nothing() {
+        nowPlaying.showForPictures(song, index = 2, size = 10, readout = "Speaker · 48 kHz")
+        show()
+        compose.onNodeWithText("Speaker · 48 kHz").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Audio Path").assertDoesNotExist()
     }
 
     private fun textBounds(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot

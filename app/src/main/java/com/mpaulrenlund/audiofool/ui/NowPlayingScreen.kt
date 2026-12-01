@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -51,7 +52,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -159,9 +163,13 @@ fun albumRouteFor(track: Track, library: MusicLibrary?): Route.Album? =
  * ([AppTheme.coverAccent]); a black and white cover's is a grey (2026-11-11). No cover
  * leaves them the theme's. The mini player's buttons take the same colour ([MiniPlayerBar]).
  *
+ * A tap on the output readout opens the audio path panel ([AudioPathPanel], spec 6.5; 2026-11-23,
+ * the user's request), over the screen from the cover's top to the seekbar's times.
+ *
  * [artMenuForPictures] is ThemeLab's: the menu open in the art's middle, showing that resolution.
- * So are [coverForPictures], a made-up cover shown as if it had been read from the song, and
- * [scrubForPictures], a finger held on the seekbar that far along it.
+ * So are [coverForPictures], a made-up cover shown as if it had been read from the song,
+ * [scrubForPictures], a finger held on the seekbar that far along it, and [audioPathForPictures],
+ * the audio path panel open, scrolled that far (`Int.MAX_VALUE`: to its end).
  */
 @Composable
 fun NowPlayingScreen(
@@ -172,9 +180,17 @@ fun NowPlayingScreen(
     artMenuForPictures: String? = null,
     coverForPictures: Bitmap? = null,
     scrubForPictures: Float? = null,
+    audioPathForPictures: Int? = null,
 ) {
     val t = LocalAppTheme.current
     val track = nowPlaying.shownTrack
+    // The audio path panel (spec 6.5): open or not, and where it goes, measured from the screen as laid out.
+    var pathOpen by remember { mutableStateOf(audioPathForPictures != null) }
+    var coverTop by remember { mutableFloatStateOf(Float.NaN) }
+    var seekBounds by remember { mutableStateOf<Rect?>(null) }
+    val pathFacts = nowPlaying.audioPath
+    // No song any more (the queue cleared): closed, so it doesn't come back with the next one.
+    LaunchedEffect(pathFacts == null) { if (pathFacts == null) pathOpen = false }
 
     // The whole screen, bars included: the spec's sizes are fractions of it.
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -207,25 +223,36 @@ fun NowPlayingScreen(
         WindowBackground(t, Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(barInsets().only(WindowInsetsSides.Vertical))) {
                 SwipeToSkip(track, art, actions) { moving ->
-                    Box(Modifier.fillMaxWidth().padding(top = t.dp("nowPlaying.artTop")).then(moving), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier.fillMaxWidth().padding(top = t.dp("nowPlaying.artTop")).onGloballyPositioned { coverTop = it.positionInWindow().y }.then(moving),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         BigArt(nowPlaying, art, cover, actions, appActions, version, artMenuForPictures)
                     }
                     TitleBlock(track, accent, actions)
                 }
                 Spacer(Modifier.weight(aboveWeight))
-                Column(Modifier.padding(horizontal = padX)) {
+                Column(Modifier.onGloballyPositioned { seekBounds = it.boundsInWindow() }.padding(horizontal = padX)) {
                     track?.let { Quality(nowPlaying, it, actions.analyze) }
                     Seekbar(nowPlaying, actions.seek, t.dp("nowPlaying.waveformHeight") + waveformGrowth, accent, scrubForPictures)
                 }
                 Spacer(Modifier.weight(belowWeight + (aboveWeight - belowWeight) * evenness))
                 Controls(nowPlaying, actions, screenHeight, accent)
                 Spacer(Modifier.height(controlsLift - readoutLift))
+                // A tap opens the audio path panel (spec 6.5; 2026-11-23, the user's request), the press shown as the quality line's.
                 Line(
                     nowPlaying.readout,
                     t.text("nowPlaying.outputSize", "color.text.muted").copy(textAlign = TextAlign.Center),
-                    Modifier.fillMaxWidth().padding(start = padX, end = padX, bottom = t.dp("nowPlaying.outputBottom") + readoutLift),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = padX, end = padX, bottom = t.dp("nowPlaying.outputBottom") + readoutLift)
+                        .tappable(RoundedCornerShape(t.radius("radius.row")), "Audio path", pathFacts?.let { { pathOpen = true } }),
                 )
             }
+        }
+        val bounds = seekBounds
+        if (pathOpen && pathFacts != null && bounds != null && !coverTop.isNaN()) {
+            AudioPathPopup(pathFacts, coverTop, bounds, padX, audioPathForPictures ?: 0, onClose = { pathOpen = false })
         }
     }
 }
@@ -567,8 +594,9 @@ private fun Quality(nowPlaying: NowPlaying, track: Track, analyze: (Track) -> Un
             Line(
                 // With thousands separators: the whole library shuffled is 27,115 on the M21 (0.9.0).
                 "${Display.count(nowPlaying.queueIndex + 1)} / ${Display.count(nowPlaying.queueSize)}",
-                // The quality's size (2026-11-12, the user's call; 15 before), in its own grey.
-                t.text("nowPlaying.qualitySize", "color.text.muted"),
+                // The quality's size (2026-11-12, the user's call; 15 before) and its grey
+                // (2026-12-01, the user's call; `text.muted` before).
+                t.text("nowPlaying.qualitySize", "color.text.secondary"),
                 Modifier.alignByBaseline(),
             )
         }

@@ -132,4 +132,36 @@ object AppIcons {
      * notes in this app's stroked style.
      */
     val MUSIC_NOTE = stroked("M9 17.5V6l10.5-2.5v12M4 17.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M14.5 15.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0")
+
+    // The audio path panel's steps (spec 6.5, 2026-11-23): drawn for it in this set's stroked
+    // style, in place of Poweramp's format and Android logos. The Track step uses MUSIC_NOTE.
+
+    /** The decoder: a chip with two pins on each side. */
+    val CHIP = stroked("M7 7h10v10H7zM10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3")
+
+    /** Effects: three sliders, their knobs at different places. */
+    val SLIDERS = stroked(
+        "M4 6h9M17 6h3M13 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" +
+            "M4 12h3M11 12h9M7 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" +
+            "M4 18h11M19 18h1M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+    )
+
+    /** Volume: a round knob with a notch at its rim, three marks round its top. */
+    val KNOB = stroked("M5.5 13.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0M8.9 10.4l1.8 1.8M12 3v1.6M4.6 6.1l1.1 1.1M19.4 6.1l-1.1 1.1")
+
+    /** The output: an arrow leaving a box. */
+    val OUTPUT = stroked("M14 4h6v6M20 4l-8.5 8.5M18 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5.5")
+
+    /** The device, the phone's speaker: a speaker with two waves. */
+    val SPEAKER = stroked("M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11")
+
+    /** The device, a headphone jack or a USB DAC: headphones. */
+    val HEADPHONES = stroked(
+        "M4 16v-4a8 8 0 0 1 16 0v4" +
+            "M4 14.5h2.5a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" +
+            "M20 14.5h-2.5a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1H19a1 1 0 0 0 1-1z",
+    )
+
+    /** The device, over Bluetooth: its rune. */
+    val BLUETOOTH = stroked("M7 7.5l10 9-5 4.5V3l5 4.5-10 9")
 }

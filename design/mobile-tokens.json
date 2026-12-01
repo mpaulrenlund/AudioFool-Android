@@ -410,5 +410,26 @@
     "swipeSkipDistance": 56,
     "swipeSkipVelocity": 500,
     "swipeFadeTo": 0.35
+  },
+  "audioPath": {
+    "$note": "The audio path panel (spec 6.5; 2026-11-23, the user's request, after Poweramp's Audio Info): a tap on Now Playing's output readout opens it over the screen, from the cover's top to the bottom of the seekbar's times, as wide as the seekbar, on the menus' surface (menu.*'s panel). Inside, padding all round; the header (headerSize at headerWeight), headerToSteps below it; then each step: its icon (icon, in a column iconColumn wide) and iconToText to its text, the title (titleSize at titleWeight) over its lines (lineSize, lineTop below the title), stepGap to the next step. A line connectorWidth wide joins each icon to the next, connectorGap clear of both, ending in an arrowhead arrowHead long. The sentence on what happened to the music (verdictSize at verdictWeight) comes verdictTop below the last step, in line with the steps' text.",
+    "padding": 12,
+    "headerSize": 18,
+    "headerWeight": 600,
+    "headerToSteps": 14,
+    "iconColumn": 28,
+    "icon": 22,
+    "iconToText": 12,
+    "titleSize": 16,
+    "titleWeight": 600,
+    "lineSize": 14,
+    "lineTop": 2,
+    "stepGap": 14,
+    "connectorWidth": 1.5,
+    "connectorGap": 4,
+    "arrowHead": 4,
+    "verdictTop": 4,
+    "verdictSize": 15,
+    "verdictWeight": 600
   }
 }

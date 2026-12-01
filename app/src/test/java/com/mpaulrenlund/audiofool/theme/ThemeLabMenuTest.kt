@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import com.mpaulrenlund.audiofool.core.playback.AudioPathFacts
 import com.mpaulrenlund.audiofool.core.playback.OutputPath
 import com.mpaulrenlund.audiofool.core.playback.OutputReadout
 import com.mpaulrenlund.audiofool.core.playback.OutputRoute
@@ -108,6 +109,74 @@ class ThemeLabMenuTest {
     @Test @Config(qualifiers = ThemeLabTest.S24) fun edit_tags_prompt_s24_light() = unsavedPrompt("s24", dark = false)
     @Test @Config(qualifiers = ThemeLabTest.M21) fun edit_tags_prompt_m21_dark() = unsavedPrompt("m21", dark = true)
     @Test @Config(qualifiers = ThemeLabTest.M21) fun edit_tags_prompt_m21_light() = unsavedPrompt("m21", dark = false)
+
+    /**
+     * The audio path panel (spec 6.5; 2026-11-23, the user's request, after Poweramp's Audio
+     * Info), opened by a tap on the readout, on the mockup's 24/96 FLAC: the phone's speaker
+     * ("audio-path", Android's mixer at 48 kHz), the S24's own USB driver to a DAC
+     * ("audio-path-usb", and "audio-path-usb-end" scrolled to its end), the M21's 4.4 mm jack
+     * at the song's rate ("audio-path-jack"), and Bluetooth ("audio-path-bluetooth").
+     */
+    private fun audioPath(device: String, dark: Boolean, name: String, facts: AudioPathFacts, readout: String, scroll: Int = 0) {
+        val nowPlaying = NowPlaying().apply {
+            showForPictures(ThemeLabFixtures.nowPlayingTrack, playing = true, index = 2, size = 10, positionMs = ThemeLabFixtures.NOW_PLAYING_POSITION_MS, waveform = ThemeLabFixtures.mockupWaveform,
+                readout = readout, bitPerfect = facts.path == OutputPath.BitPerfect || facts.path == OutputPath.SourceRate, bitPerfectGreyed = facts.route == OutputRoute.Speaker || facts.route == OutputRoute.Bluetooth, audioPath = facts)
+        }
+        compose.setContent {
+            AudioFoolTheme(AppTheme(dark, tokens)) {
+                CompositionLocalProvider(LocalBarInsets provides WindowInsets(top = 28.dp, bottom = 20.dp)) {
+                    NowPlayingScreen(nowPlaying, NowPlayingActions(), AppActions(), version = "0.7.0", audioPathForPictures = scroll)
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("screenshots/$device-${if (dark) "dark" else "light"}-$name.png")
+    }
+
+    private val speakerPath = AudioPathFacts(
+        format = "FLAC", channels = 2, bitrateKbps = 1140, songRate = 96000, songBits = 24, isDsd = false,
+        bassVersion = "2.4.17.0", addOn = "BASSFLAC", decodedRate = 96000, dop = false,
+        outputName = OutputRoute.Speaker.label, route = OutputRoute.Speaker, path = OutputPath.Shared, byDriver = false,
+        sentRate = 96000, sentBits = 32, sentFloat = true, deviceRate = 48000, eqApps = true,
+    )
+    private val speakerReadout = OutputReadout.describe(OutputRoute.Speaker.label, OutputPath.Shared, 48000, 0, 96000, false)
+    private val usbPath = speakerPath.copy(
+        outputName = "Shanling UA2 Plus", route = OutputRoute.Usb, path = OutputPath.BitPerfect, byDriver = true,
+        sentBits = 24, sentFloat = false, deviceRate = 96000, eqApps = false,
+    )
+    private val usbReadout = OutputReadout.describe("Shanling UA2 Plus", OutputPath.BitPerfect, 96000, 24, 96000, false)
+    private val jackPath = speakerPath.copy(
+        outputName = "4.4mm", route = OutputRoute.Headphones, path = OutputPath.SourceRate,
+        sentBits = 32, sentFloat = false, deviceRate = 96000, eqApps = false,
+    )
+    private val jackReadout = OutputReadout.describe("4.4mm", OutputPath.SourceRate, 96000, 24, 96000, false)
+    private val bluetoothPath = speakerPath.copy(outputName = OutputRoute.Bluetooth.label, route = OutputRoute.Bluetooth)
+    private val bluetoothReadout = OutputReadout.describe(OutputRoute.Bluetooth.label, OutputPath.Shared, 48000, 0, 96000, false)
+
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun audio_path_s24_dark() = audioPath("s24", true, "audio-path", speakerPath, speakerReadout)
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun audio_path_s24_light() = audioPath("s24", false, "audio-path", speakerPath, speakerReadout)
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun audio_path_m21_dark() = audioPath("m21", true, "audio-path", speakerPath, speakerReadout)
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun audio_path_m21_light() = audioPath("m21", false, "audio-path", speakerPath, speakerReadout)
+
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun audio_path_usb_s24_dark() = audioPath("s24", true, "audio-path-usb", usbPath, usbReadout)
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun audio_path_usb_s24_light() = audioPath("s24", false, "audio-path-usb", usbPath, usbReadout)
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun audio_path_usb_m21_dark() = audioPath("m21", true, "audio-path-usb", usbPath, usbReadout)
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun audio_path_usb_m21_light() = audioPath("m21", false, "audio-path-usb", usbPath, usbReadout)
+
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun audio_path_usb_end_s24_dark() = audioPath("s24", true, "audio-path-usb-end", usbPath, usbReadout, Int.MAX_VALUE)
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun audio_path_usb_end_s24_light() = audioPath("s24", false, "audio-path-usb-end", usbPath, usbReadout, Int.MAX_VALUE)
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun audio_path_usb_end_m21_dark() = audioPath("m21", true, "audio-path-usb-end", usbPath, usbReadout, Int.MAX_VALUE)
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun audio_path_usb_end_m21_light() = audioPath("m21", false, "audio-path-usb-end", usbPath, usbReadout, Int.MAX_VALUE)
+
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun audio_path_jack_s24_dark() = audioPath("s24", true, "audio-path-jack", jackPath, jackReadout)
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun audio_path_jack_s24_light() = audioPath("s24", false, "audio-path-jack", jackPath, jackReadout)
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun audio_path_jack_m21_dark() = audioPath("m21", true, "audio-path-jack", jackPath, jackReadout)
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun audio_path_jack_m21_light() = audioPath("m21", false, "audio-path-jack", jackPath, jackReadout)
+
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun audio_path_bluetooth_s24_dark() = audioPath("s24", true, "audio-path-bluetooth", bluetoothPath, bluetoothReadout)
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun audio_path_bluetooth_s24_light() = audioPath("s24", false, "audio-path-bluetooth", bluetoothPath, bluetoothReadout)
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun audio_path_bluetooth_m21_dark() = audioPath("m21", true, "audio-path-bluetooth", bluetoothPath, bluetoothReadout)
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun audio_path_bluetooth_m21_light() = audioPath("m21", false, "audio-path-bluetooth", bluetoothPath, bluetoothReadout)
 
     @Test @Config(qualifiers = ThemeLabTest.S24) fun art_menu_bp_greyed_s24_dark() = artMenu("s24", dark = true, name = "art-menu-bp-greyed", bitPerfect = true, greyed = true)
     @Test @Config(qualifiers = ThemeLabTest.S24) fun art_menu_bp_greyed_s24_light() = artMenu("s24", dark = false, name = "art-menu-bp-greyed", bitPerfect = true, greyed = true)
