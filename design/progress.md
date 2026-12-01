@@ -89,7 +89,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-01, for 0.25.0: **Now Playing's track count takes the quality line's grey** (the user's call:
+2026-12-01, for 0.24.1: **Now Playing's track count takes the quality line's grey** (the user's call:
 "the same size and font as the track quality information"). Size and font already matched
 (`qualitySize`, Selawik 400, since 0.19.1); the count was `text.muted`, which read as smaller, and is
 `text.secondary` now, as the quality is. Spec §5 item 4 updated.
@@ -1708,7 +1708,7 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
-### Audio path (from the next build, 0.25.0 proposed)
+### Audio path; the track count's grey (from 0.24.1)
 
 - [ ] Now Playing: the track count "3 / 10" is now the same grey as the quality line beside it, in
   both themes. Does it read as one line now?
@@ -2140,7 +2140,7 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 
 Sorted on 2026-10-30, as the S24's list above.
 
-### Audio path (from the next build, 0.25.0 proposed)
+### Audio path; the track count's grey (from 0.24.1)
 
 - [ ] Now Playing: the track count "3 / 10" is now the same grey as the quality line beside it, in
   both themes. Does it read as one line now?
