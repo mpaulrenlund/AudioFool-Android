@@ -18,34 +18,18 @@ listed under *Other docs* at the end: read each only when the work touches it.
   Effects → Volume → Output → Device, and a sentence on what happened to the music. And **the track
   count in the quality line's grey** (`text.secondary`; spec 5). Committed (`104d0b5`, bump
   `d37c09d`), on the emulator; not yet on a phone (*To test on the S24* and *the M21*, "Audio path").
-- **0.24.0** (versionCode 73), published 2026-11-23 as the pre-release
-  [`v0.24.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.24.0) (APK in
-  `dist/AudioFool-0.24.0.apk`, SHA-256 `3b755a02…1466e93a`, notes in `dist/notes-0.24.0.md`):
-  **EQ apps such as Wavelet reach the shared output** (the user's call; spec 6.1 *Equalizer apps*;
-  `design/progress.md`, its newest decision). One audio session (`playback/EffectsSession.kt`),
-  announced to EQ apps while playing; the Bit-Perfect ways never play in it. Built, published, on
-  the emulator, committed (`4955fce`, bump `1238d2e`); Wavelet itself only on the S24 (*To test on
-  the S24*, "Wavelet"), not yet tried. Still open if the user wants it: a built-in EQ ported from
-  the desktop (`C:\MusicPlayer\docs\equalizer-plan.md`; works with Bit-Perfect on). The user's Peace
-  presets are converted for Wavelet's import (one-off, not tried yet): `dist/wavelet-presets/`.
-- **Before it:** 0.23.4 (72), 0.23.3 (71), 0.23.2 (70), 0.23.1 (69), 0.23.0 (68), 0.22.1 (67) and
-  0.22.0 (66), each in `design/progress.md` (Sessions, and its decision), newest first.
-- **0.21.0** (65): **Playlists and the heart** (spec 4.1, 4.8, 5): ARTISTS and PLAYLISTS tabs,
-  the desktop's Liked and Recently Added, the heart in Repeat's place, saved in
-  `no_backup/playlists.json`. Making other playlists is for later (the user's words). Details:
-  `design/progress.md`, under 0.21.0.
+- **0.24.0** (73, 2026-11-23): EQ apps such as Wavelet reach the shared output (spec 6.1;
+  `playback/EffectsSession.kt`). Wavelet not yet tried on the S24. Still open if the user wants it:
+  a built-in EQ ported from the desktop (`C:\MusicPlayer\docs\equalizer-plan.md`). The user's Peace
+  presets for Wavelet's import (not tried yet): `dist/wavelet-presets/`.
+- **Before it:** 0.23.4 (72) back to 0.21.0 (65, playlists and the heart; making other playlists
+  is for later, the user's words) and older: `design/progress.md` (Sessions, and each decision).
 - **Next build:** 0.24.2 for fixes, 0.25.0 for new features (confirm the number with the user);
   **versionCode 75**. The emulator has 0.24.1. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
   went out in 0.23.3; next on its roadmap: 3, 4, 5 (and 9, 10, 11). Mark each one built there with its version.
-- **0.18.1** (57): **no Last.fm key in the APK** (the user's call, so the repo can be public
-  again). Connect asks for the API key and shared secret while the phone has none saved; a
-  phone that signed in before keeps its key. `tools/build.sh` fails an APK that holds the key.
-  Details: `design/progress.md`, its tenth decision. Before it, 0.18.0 (56: Edit Tags and
-  Lyrics, below), 0.17.2 (55), 0.17.1 (54), 0.17.0 (53), 0.16.0 (52), 0.15.1 (51), 0.15.0 (50)
-  and 0.14.0 (48); 49 went to the unpublished 0.14.1. Build by build: `design/progress.md` (Sessions).
 - **Waiting on the user's phone tests:** the unticked items in *To test on the S24* and *To test
   on the M21* in `design/progress.md`, newest build first. Nothing from 0.9.0 to 0.24.1 has been
   reported yet (the last report, on 0.8.1: "looks its working on both devices"). When the user
@@ -80,11 +64,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
 
 - Sends a few UI requests at a time, often several in one message, and says when to release:
   build them all into one version, then show the release notes and ask before publishing.
-  For 0.9.0: one request, built and pushed, then "Let's build it" (taking the proposed
-  number), then "can we create a release for this".
 - **Installs from GitHub releases, not over USB** ("installing via ADB isn't my preferred
-  process", 0.9.0). To make that safe with the key in the APK, they made the repo private
-  themselves (only the owner account can). Don't ask them to plug a phone in to install a build;
+  process", 0.9.0). Don't ask them to plug a phone in to install a build;
   USB is for debugging or when they ask.
 - **Likes a new way to start music to behave like the existing one**: 0.9.0's shuffle button
   first left Artists on screen (my call); asked as a yes/no after it was built, they chose
@@ -164,4 +145,4 @@ install over the last one, and uninstalling wipes the cache and settings.
 - `design/usb-bit-perfect.md`: before touching the USB driver.
 - `design/progress-archive.md`: not read up front; search it before changing a feature built
   earlier. It holds this file's build-by-build narrative up to 0.17.0 and the numbered build
-  routine (*HANDOFF.md as of 2026-11-11*).
+  routine (*HANDOFF.md as of 2026-11-11*), and the build bullets moved out since (*From HANDOFF.md*).

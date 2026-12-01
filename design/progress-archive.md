@@ -11,6 +11,36 @@ both test lists as they stood at 0.5.1, with every result the user reported.
 
 ## From HANDOFF.md
 
+### Moved out of HANDOFF.md on 2026-12-01 (0.24.1)
+
+- **0.24.0** (versionCode 73), published 2026-11-23 as the pre-release
+  [`v0.24.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.24.0) (APK in
+  `dist/AudioFool-0.24.0.apk`, SHA-256 `3b755a02…1466e93a`, notes in `dist/notes-0.24.0.md`):
+  **EQ apps such as Wavelet reach the shared output** (the user's call; spec 6.1 *Equalizer apps*;
+  `design/progress.md`, its newest decision). One audio session (`playback/EffectsSession.kt`),
+  announced to EQ apps while playing; the Bit-Perfect ways never play in it. Built, published, on
+  the emulator, committed (`4955fce`, bump `1238d2e`); Wavelet itself only on the S24 (*To test on
+  the S24*, "Wavelet"), not yet tried. Still open if the user wants it: a built-in EQ ported from
+  the desktop (`C:\MusicPlayer\docs\equalizer-plan.md`; works with Bit-Perfect on). The user's Peace
+  presets are converted for Wavelet's import (one-off, not tried yet): `dist/wavelet-presets/`.
+- **Before it:** 0.23.4 (72), 0.23.3 (71), 0.23.2 (70), 0.23.1 (69), 0.23.0 (68), 0.22.1 (67) and
+  0.22.0 (66), each in `design/progress.md` (Sessions, and its decision), newest first.
+- **0.21.0** (65): **Playlists and the heart** (spec 4.1, 4.8, 5): ARTISTS and PLAYLISTS tabs,
+  the desktop's Liked and Recently Added, the heart in Repeat's place, saved in
+  `no_backup/playlists.json`. Making other playlists is for later (the user's words). Details:
+  `design/progress.md`, under 0.21.0.
+- **0.18.1** (57): **no Last.fm key in the APK** (the user's call, so the repo can be public
+  again). Connect asks for the API key and shared secret while the phone has none saved; a
+  phone that signed in before keeps its key. `tools/build.sh` fails an APK that holds the key.
+  Details: `design/progress.md`, its tenth decision. Before it, 0.18.0 (56: Edit Tags and
+  Lyrics, below), 0.17.2 (55), 0.17.1 (54), 0.17.0 (53), 0.16.0 (52), 0.15.1 (51), 0.15.0 (50)
+  and 0.14.0 (48); 49 went to the unpublished 0.14.1. Build by build: `design/progress.md` (Sessions).
+- From *How the user works*: For 0.9.0: one request, built and pushed, then "Let's build it"
+  (taking the proposed number), then "can we create a release for this". On installing from
+  GitHub releases: to make that safe with the key in the APK, they made the repo private
+  themselves (only the owner account can). (Stale since 2026-11-12: no APK carries the key and
+  the repo is public again.)
+
 ### Moved out of HANDOFF.md on 2026-11-20 (0.19.x)
 
 - **0.20.0** (64): a tap on Version checks for updates (spec 9, 4.1); the app no longer looks by
