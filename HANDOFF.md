@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-02 (Last.fm replaced by AudioFool's own listening record and its GitHub sync; not yet released). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-02 (0.25.0 released: Last.fm replaced by AudioFool's own listening record and its GitHub sync). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -10,33 +10,28 @@ listed under *Other docs* at the end: read each only when the work touches it.
 
 - **Read:** `CLAUDE.md`, then this file. Before UI work, the "Decisions made for the build"
   section of `design/progress.md` from the top.
-- **Latest build: 0.24.1** (versionCode 74), published 2026-12-01 as the pre-release
-  [`v0.24.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.24.1) (APK in
-  `dist/AudioFool-0.24.1.apk`, SHA-256 `8736cb75…4dbca`, notes in `dist/notes-0.24.1.md`; the user
-  chose 0.24.1 over 0.25.0): **the audio path panel** (the user's request, after Poweramp's Audio
-  Info; spec 6.5). A tap on Now Playing's output readout opens it over the cover: Track → Decoder →
-  Effects → Volume → Output → Device, and a sentence on what happened to the music. And **the track
-  count in the quality line's grey** (`text.secondary`; spec 5). Committed (`104d0b5`, bump
-  `d37c09d`), on the emulator; not yet on a phone (*To test on the S24* and *the M21*, "Audio path").
-- **Built since 0.24.1, not released (2026-12-02): Last.fm replaced by AudioFool's own listening
-  record** (the user's call; the desktop did it the same day, its `docs/listening-history.md` is the
-  contract). Every listen recorded as device `phone` (both phones), synced with the desktop's
-  through the private repo `mpaulrenlund/audiofool-listens` with a token typed in Settings ›
-  History Sync; Listening History rebuilt on it (spec 4.5, 4.7, 7; decisions in
-  `design/progress.md`). Core tests pass; ThemeLab and the emulator checked (see the Sessions
-  entry once released). **Waiting on the user:** (1) the release, version and notes (0.25.0
-  suggested: a new feature); (2) whether to delete Last.fm's leftovers on the phones
-  (SharedPreferences `lastfm`, `no_backup/scrobbles.json`: unread, kept for now); (3) whether
-  `tools/build.sh`'s Last.fm key check should go, now that no build has Last.fm. After
-  installing, the user types the token on each phone (the desktop's can be reused).
+- **Latest build: 0.25.0** (versionCode 75), published 2026-12-02 as the pre-release
+  [`v0.25.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.25.0) (APK in
+  `dist/AudioFool-0.25.0.apk`, SHA-256 `b2003df8…98cbc53`, notes in `dist/notes-0.25.0.md`):
+  **Last.fm replaced by AudioFool's own listening record** (the user's call; the desktop did it the
+  same day, its `docs/listening-history.md` is the contract). Every listen recorded as device
+  `phone` (both phones), synced with the desktop's through the private repo
+  `mpaulrenlund/audiofool-listens` with a token typed in Settings › History Sync; Listening History
+  rebuilt on it (spec 4.5, 4.7, 7). Committed (`bac4cbd`, `3f96c2a`, bump `d81789b`), on the
+  emulator; not yet on a phone, and the real GitHub sync is untried until the user types the token
+  (*To test on the S24* and *the M21*, "Listening History on the record"). The user's calls: keep
+  `tools/build.sh`'s Last.fm key check; Last.fm's leftovers on the phones (SharedPreferences
+  `lastfm`, `no_backup/scrobbles.json`) stay, unread. No separate Last.fm import on the phone: the
+  desktop's `lastfm-*` files arrive by sync.
+- **0.24.1** (74, 2026-12-01): the audio path panel (spec 6.5); the track count in the quality's grey.
 - **0.24.0** (73, 2026-11-23): EQ apps such as Wavelet reach the shared output (spec 6.1;
   `playback/EffectsSession.kt`). Wavelet not yet tried on the S24. Still open if the user wants it:
   a built-in EQ ported from the desktop (`C:\MusicPlayer\docs\equalizer-plan.md`). The user's Peace
   presets for Wavelet's import (not tried yet): `dist/wavelet-presets/`.
 - **Before it:** 0.23.4 (72) back to 0.21.0 (65, playlists and the heart; making other playlists
   is for later, the user's words) and older: `design/progress.md` (Sessions, and each decision).
-- **Next build:** 0.24.2 for fixes, 0.25.0 for new features (confirm the number with the user);
-  **versionCode 75**. The emulator has 0.24.1. ThemeLab's menu pictures use a fixed "0.7.0", so a
+- **Next build:** 0.25.1 for fixes, 0.26.0 for new features (confirm the number with the user);
+  **versionCode 76**. The emulator has 0.25.0. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)

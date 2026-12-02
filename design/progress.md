@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.25.0** (versionCode 75): Last.fm replaced by AudioFool's own listening record, synced with the desktop's through the user's GitHub repository; Settings' History Sync panel; Listening History rebuilt on the record (spec 4.5, 4.7, 7) — 2026-12-02, released as pre-release [`v0.25.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.25.0) (APK SHA-256 `b2003df8…98cbc53`, the uploaded copy checked). Core 637 and app 175 tests, 428 screenshots; on the emulator: a 84 s play recorded and shown with "· Phone", a short listen counted as minutes only, the Set Up form, installs over 0.24.1, no crash. The real sync waits on the token typed on a phone
 - [x] **0.24.1** (versionCode 74): the audio path panel, a tap on Now Playing's output readout (spec 6.5); the track count in the quality line's grey (spec 5) — 2026-12-01, released as pre-release [`v0.24.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.24.1). A new feature in a last-number build: the user chose 0.24.1 over 0.25.0. On the emulator: installs over 0.24.0, the panel opens and closes, the count and quality the same grey in both themes, no crash
 - [x] **0.24.0** (versionCode 73): EQ apps such as Wavelet reach the shared output; the Bit-Perfect ways stay out of their session (spec 6.1) — 2026-11-23, released as pre-release [`v0.24.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.24.0)
 - [x] **0.23.4** (versionCode 72): a tap on Now Playing's quality line opens Analyze; no Analyze button (spec 5, 5.1) — 2026-11-23, released as pre-release [`v0.23.4`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.23.4)
@@ -90,7 +91,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-02, for the next build: **Last.fm replaced by AudioFool's own listening record** (the user's
+2026-12-02, for 0.25.0: **Last.fm replaced by AudioFool's own listening record** (the user's
 call, after Last.fm put reading a user's history behind Pro on 2026-12-01; the desktop did it first,
 the same day, and its `docs/listening-history.md` is the contract both apps follow). Ported from the
 desktop's `AudioFool.Core/History` with its tests (`core/.../history/`): every listen recorded as
@@ -1747,7 +1748,7 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
-### Listening History on the record; History Sync (from the next build)
+### Listening History on the record; History Sync (from 0.25.0)
 
 - [ ] Settings › History Sync › Set Up: paste the repository (`mpaulrenlund/audiofool-listens`) and a
   fine-grained token for it (Contents: read and write; the desktop's can be reused, or make one with
@@ -2193,7 +2194,7 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 
 Sorted on 2026-10-30, as the S24's list above.
 
-### Listening History on the record; History Sync (from the next build)
+### Listening History on the record; History Sync (from 0.25.0)
 
 - [ ] Set up History Sync as on the S24 (the same repository; a token typed here too). Plays from the
   M21 show "· Phone" too, the same as the S24's (both phones are `phone`).
