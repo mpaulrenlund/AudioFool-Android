@@ -81,6 +81,8 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         // Out of sight: the place is saved, in case the phone ends the process (spec 6.1, Resume).
         app.player.save()
+        // The listen so far too, and a sync of Listening History's record (2026-12-02).
+        if (!isChangingConfigurations) app.listens.wentOutOfSight()
         // Paused and out of sight, the Bit-Perfect driver's DAC goes back to Android at once, not after
         // the minute (0.4.8, the user's call): Samsung ends the app the moment it is swiped from recents,
         // before it could give the DAC back, and the DAC stayed silent until the app was opened again.

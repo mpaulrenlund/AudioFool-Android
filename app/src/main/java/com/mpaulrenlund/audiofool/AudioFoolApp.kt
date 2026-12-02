@@ -16,6 +16,8 @@ import com.mpaulrenlund.audiofool.genius.Genius
 import com.mpaulrenlund.audiofool.core.lyrics.LrcLibClient
 import com.mpaulrenlund.audiofool.core.lyrics.OnlineLyrics
 import com.mpaulrenlund.audiofool.lyrics.SongLyrics
+import com.mpaulrenlund.audiofool.history.HistoryStore
+import com.mpaulrenlund.audiofool.history.Listens
 import com.mpaulrenlund.audiofool.lastfm.LastFm
 import com.mpaulrenlund.audiofool.lastfm.ListeningHistory
 import com.mpaulrenlund.audiofool.library.LibraryRepository
@@ -88,6 +90,7 @@ class AudioFoolApp : Application() {
             usbDriver.onAllowed = p::usbAllowed
             p.watchers.add(lastFm)
             p.watchers.add(listening)
+            p.watchers.add(listens)
             p.onChange = {
                 systemControls.update()
                 PlaybackService.sync(this, p.state.isPlaying)
@@ -106,6 +109,12 @@ class AudioFoolApp : Application() {
 
     /** The listening time Statistics shows (spec 4.6), counted from the first run of this version on. */
     val listening: Listening by lazy { Listening(File(noBackupFilesDir, "listening.json").path, scope) }
+
+    /**
+     * AudioFool's own listening record (2026-12-02): every listen, in `no_backup/listens/`, synced
+     * with the desktop's through the user's GitHub repository once Settings has its token.
+     */
+    val listens: Listens by lazy { Listens(noBackupFilesDir, HistoryStore(this), scope) }
 
     /** Last.fm (spec 7): the connection Settings shows, and the scrobbles, queued in the app's own storage. */
     val lastFm: LastFm by lazy { LastFm(this, noBackupFilesDir) }
