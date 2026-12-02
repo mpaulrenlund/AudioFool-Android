@@ -214,7 +214,7 @@ private fun RowScope.NumberPair(state: EditTagsState, number: TagField, total: T
 }
 
 /**
- * A box, drawn as the search field and Last.fm's fields are (`panel.bg`,
+ * A box, drawn as the search field and History Sync's fields are (`panel.bg`,
  * `panel.border`, `shadow.searchInset`). A cleared detail's empty box says
  * "Will be cleared", as the desktop's placeholder does.
  */
@@ -324,7 +324,7 @@ private fun UnsavedPrompt(save: () -> Unit, discard: () -> Unit, cancel: () -> U
         ) {
             Line("Unsaved Changes", t.text("tagEdit.promptTitleSize", "color.text.heading", weight = 600))
             BasicText("Save your changes before closing?", style = t.text("tagEdit.promptTextSize", "color.text.secondary"))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(t.dp("lastFm.buttonGap"), Alignment.End)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(t.dp("form.buttonGap"), Alignment.End)) {
                 ChipButton("Save", onClick = save)
                 ChipButton("Don't Save", onClick = discard)
                 ChipButton("Cancel", onClick = cancel)

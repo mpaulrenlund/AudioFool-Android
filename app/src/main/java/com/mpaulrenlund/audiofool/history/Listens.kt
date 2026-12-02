@@ -58,6 +58,12 @@ class Listens(noBackup: File, private val store: HistoryStore, private val scope
         val syncedAtMs: Long? = null,
         /** The last sync's failure, in plain words; null when it worked. */
         val error: String? = null,
+        /** Set Up was tapped: Settings shows the repository and token fields. */
+        val settingUp: Boolean = false,
+        /** Save and Sync was tapped: the first sync with them is running. */
+        val sending: Boolean = false,
+        /** Why Save and Sync didn't work, over the fields. */
+        val formError: String? = null,
     )
 
     var status: SyncStatus by mutableStateOf(SyncStatus())
@@ -104,27 +110,45 @@ class Listens(noBackup: File, private val store: HistoryStore, private val scope
 
     // ---- the sync ----
 
+    /** Set Up (Settings): the repository and token fields. Main thread, as the rest of Settings' calls. */
+    fun startSettingUp() {
+        status = copy(settingUp = true, formError = null)
+    }
+
+    fun cancelSettingUp() {
+        status = copy(settingUp = false, formError = null)
+    }
+
     /**
-     * Saves the repository and token and syncs with them (Settings). Returns the
-     * problem in plain words, or null when the sync worked.
+     * Save and Sync: saves the repository and token, as the desktop's window does, and
+     * syncs with them. The fields close once the sync worked; otherwise they stay, with
+     * the problem in plain words over them.
      */
-    suspend fun connect(repoInput: String, token: String): String? {
+    fun saveAndSync(repoInput: String, token: String) {
         val repo = GitHubContents.repoFromInput(repoInput)
-            ?: return "That isn't a repository. Type it as owner/name, or paste its address from GitHub."
         val trimmed = token.trim()
-        if (trimmed.isEmpty()) return "Paste the token GitHub gave you."
-        withContext(Dispatchers.IO) {
-            syncJob?.join()
-            store.save(repo, trimmed)
-            configure(store.read())
+        when {
+            repo == null -> status = copy(formError = "That isn't a repository. Type it as owner/name, or paste its address from GitHub.")
+            trimmed.isEmpty() -> status = copy(formError = "Paste the token GitHub gave you.")
+            else -> {
+                status = copy(sending = true, formError = null)
+                scope.launch(Dispatchers.Main) {
+                    withContext(Dispatchers.IO) {
+                        syncJob?.join()
+                        store.save(repo, trimmed)
+                        configure(store.read(), keepForm = true)
+                    }
+                    syncNow()?.join()
+                    val error = status.error
+                    status = copy(sending = false, settingUp = error != null, formError = error)
+                }
+            }
         }
-        syncNow()?.join()
-        return status.error
     }
 
     /** Stop Syncing: the token is forgotten on this phone; the repository and its listens stay as they are. */
-    suspend fun stopSyncing() {
-        withContext(Dispatchers.IO) {
+    fun stopSyncing() {
+        scope.launch(Dispatchers.IO) {
             syncJob?.join()
             store.forgetToken()
             configure(store.read())
@@ -163,7 +187,7 @@ class Listens(noBackup: File, private val store: HistoryStore, private val scope
     }
 
     /** Picks up the repository and token saved. IO dispatcher. */
-    private suspend fun configure(saved: HistoryStore.Saved?) {
+    private suspend fun configure(saved: HistoryStore.Saved?, keepForm: Boolean = false) {
         val token = saved?.token
         sync = if (saved != null && token != null && GitHubContents.isRepoName(saved.repo)) {
             ListenSync(log, GitHubContents(saved.repo, token), statePath)
@@ -171,7 +195,13 @@ class Listens(noBackup: File, private val store: HistoryStore, private val scope
             null
         }
         withContext(Dispatchers.Main) {
-            status = SyncStatus(setUp = sync != null, repo = saved?.repo)
+            val form = status.takeIf { keepForm }
+            status = SyncStatus(
+                setUp = sync != null,
+                repo = saved?.repo,
+                settingUp = form?.settingUp ?: false,
+                sending = form?.sending ?: false,
+            )
         }
     }
 
@@ -187,7 +217,10 @@ class Listens(noBackup: File, private val store: HistoryStore, private val scope
         syncing: Boolean = status.syncing,
         syncedAtMs: Long? = status.syncedAtMs,
         error: String? = status.error,
-    ) = SyncStatus(status.setUp, status.repo, syncing, syncedAtMs, error)
+        settingUp: Boolean = status.settingUp,
+        sending: Boolean = status.sending,
+        formError: String? = status.formError,
+    ) = SyncStatus(status.setUp, status.repo, syncing, syncedAtMs, error, settingUp, sending, formError)
 
     companion object {
         /**

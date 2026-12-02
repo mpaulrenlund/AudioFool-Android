@@ -90,6 +90,44 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-02, for the next build: **Last.fm replaced by AudioFool's own listening record** (the user's
+call, after Last.fm put reading a user's history behind Pro on 2026-12-01; the desktop did it first,
+the same day, and its `docs/listening-history.md` is the contract both apps follow). Ported from the
+desktop's `AudioFool.Core/History` with its tests (`core/.../history/`): every listen recorded as
+device `phone` in `no_backup/listens/phone-<yyyy-MM>.json`, saved every 30 s heard; a play = a minute
+heard (a shorter song to its end), minutes = every second heard; synced through the user's private
+repository `mpaulrenlund/audiofool-listens` with a fine-grained token typed on each phone
+(Keystore-encrypted, SharedPreferences `history`), at start, after a play when the last sync is
+5 minutes old, when the queue runs out, when the app goes out of sight, and when Listening History
+opens. The user's answers (2026-12-02): the screen plan as proposed ("Yes, build it"); the period
+switch **1W · 1M · 3M · YTD · 2025 · All**; **both phones as `phone`**; **Statistics' listening
+time kept as it is** (`listening.json`, its own counter). Built:
+- **Settings › History Sync** in the Last.fm panel's place (spec 4.5): status and dot, the
+  repository, Set Up's form (Repository, Token as dots, New Repository / New Token chips, Cancel,
+  Save and Sync), Stop Syncing. The form tokens are `form.*` (were `lastFm.*`; Edit Tags' button gap
+  uses them too). **My calls, open to change:** the dot is `status.lastFmDot` when set up and the
+  last sync worked, `status.lastFmOff` otherwise (the desktop's window has no dot; those are the
+  desktop's colours, kept identical); the form stays open with the problem over the fields when the
+  first sync fails, the token kept saved (as the desktop's window, which saves first).
+- **Listening History on the record** (spec 4.7): the period switch first (the totals follow it, as
+  on the desktop), TOTALS (Plays, Minutes; Artists, Albums, Songs), the top lists with "312 plays ·
+  1,040 min", RECENTLY PLAYED with "· Phone" on the phone's own, and a HISTORY SYNC panel with the
+  sync line (a tap opens Settings when not set up). Opens on YTD, as the desktop's. No loading line:
+  added up off the main thread, then a sync and again. **My call:** the sync line sits in its own
+  panel (the desktop's is beside Close), so it reads as the other panels do and gets a row's touch
+  target; no "Now playing" row in RECENTLY PLAYED any more (the desktop's list is plays only: a song
+  shows once it has played a minute).
+- **Last.fm removed**: `core/.../scrobbling/` (`ListeningMatch` moved to `core/.../history/` with its
+  tests; `HttpAnswer` to `core/.../net/`), the app's `lastfm/`, its tests and ThemeLab cases. Its
+  stored values on the phones (SharedPreferences `lastfm`, `no_backup/scrobbles.json`) are **left as
+  they are, unread**, until the user says whether to delete them. `tools/build.sh`'s key check is
+  still there (the plan's question 4, not yet asked).
+- **A sync fix of the phone's own** over the desktop's port: the local file's sha is taken from the
+  same bytes that are uploaded, so a listen saved during a sync goes up with the next one instead of
+  being marked as synced (the desktop takes it again after the upload). The log reads its files in
+  the background at start (`ListenLog.open` / `readSaved`), and saves wait for that read, so a
+  listen recorded in the first moment never overwrites a month file unread.
+
 2026-12-01, for 0.24.1: **Now Playing's track count takes the quality line's grey** (the user's call:
 "the same size and font as the track quality information"). Size and font already matched
 (`qualitySize`, Selawik 400, since 0.19.1); the count was `text.muted`, which read as smaller, and is
@@ -1709,6 +1747,20 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### Listening History on the record; History Sync (from the next build)
+
+- [ ] Settings › History Sync › Set Up: paste the repository (`mpaulrenlund/audiofool-listens`) and a
+  fine-grained token for it (Contents: read and write; the desktop's can be reused, or make one with
+  New Token). Save and Sync: "Last synced at …" and the repository under it.
+- [ ] Listening History: the desktop's plays and the Last.fm history are there (All: about 13,000
+  plays from Dec 2025); 1W · 1M · 3M · YTD · 2025 · All each change the totals and lists.
+- [ ] Play a song for over a minute, then open Listening History: it is at the top of RECENTLY
+  PLAYED with "· Phone". On the desktop, open Listening History: the same play is there.
+- [ ] Skip a song after 20 s: no play, but Minutes goes up.
+- [ ] Swipe the app away mid-song after a minute: reopened, the play is kept (saved every 30 s).
+- [ ] A wrong token: the reason in plain words; Stop Syncing forgets it.
+- [ ] Last.fm's panel is gone from Settings. Nothing on the phone scrobbles any more.
+
 ### Audio path; the track count's grey (from 0.24.1)
 
 - [ ] Now Playing: the track count "3 / 10" is now the same grey as the quality line beside it, in
@@ -2140,6 +2192,12 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### Listening History on the record; History Sync (from the next build)
+
+- [ ] Set up History Sync as on the S24 (the same repository; a token typed here too). Plays from the
+  M21 show "· Phone" too, the same as the S24's (both phones are `phone`).
+- [ ] The period switch's six words fit one row; the form's fields stay clear of the keyboard.
 
 ### Audio path; the track count's grey (from 0.24.1)
 

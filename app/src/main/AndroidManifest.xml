@@ -7,7 +7,7 @@
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
 
-    <!-- Last.fm (spec 7): scrobbles and the connect flow. -->
+    <!-- History Sync (spec 4.5), Genius, LRCLIB and the update check. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Playback (spec 6.1): a foreground media service keeps playing out of sight. -->

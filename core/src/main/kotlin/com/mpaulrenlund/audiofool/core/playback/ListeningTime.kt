@@ -23,7 +23,7 @@ data class ListeningTime(val totalMs: Long = 0, val sinceUtc: Long = 0) {
 
 /**
  * Turns the heard position, reported every 250 ms while playing, into time
- * listened, by the rule [com.mpaulrenlund.audiofool.core.scrobbling.PlayTracker]
+ * listened, by the rule of the desktop's `PlayTracker` (as `history/ListenTracker`)
  * counts a play with: only small forward steps of the same track count. A seek
  * forward is not listening, and a pause adds nothing.
  */

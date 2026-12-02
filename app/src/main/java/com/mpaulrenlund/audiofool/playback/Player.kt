@@ -95,7 +95,7 @@ class Player(
     /** Called on any change the system's controls show (the media session). */
     var onChange: () -> Unit = {}
 
-    /** Told what is heard while playing: Last.fm and the listening time. */
+    /** Told what is heard while playing: the listening record (Listening History) and the listening time. */
     val watchers = ArrayList<PlayWatcher>()
 
     /** The track the watchers were last told started, by identity. */
@@ -288,7 +288,7 @@ class Player(
 
     /**
      * Edit Tags saved [track]'s file (spec 5.4): the screens and the system's
-     * controls show its new tags at once, and a play of it carries on, scrobbled
+     * controls show its new tags at once, and a listen of it carries on, recorded
      * under them (the desktop's `TrackRetagged`). The queue keeps its own copies:
      * playback matches songs by identity, and a song saved on a copy keeps playing
      * from the file it opened.

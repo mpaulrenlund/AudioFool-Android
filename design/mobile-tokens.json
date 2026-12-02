@@ -225,8 +225,8 @@
     "folderNameSize": 16,
     "folderPathSize": 12.5
   },
-  "lastFm": {
-    "$note": "Settings' Last.fm panel while connecting (spec 7). No mockup: the username and password fields (the key and secret until 0.8.0) are drawn as the search field is, the buttons as chips (session 5).",
+  "form": {
+    "$note": "Settings' History Sync panel while setting up (spec 4.5; Last.fm's Connect form until 2026-12-02, named lastFm then). No mockup: the repository and token fields are drawn as the search field is, the buttons as chips (session 5). Edit Tags' buttons use buttonGap too.",
     "formPaddingBottom": 12,
     "formGap": 8,
     "fieldHeight": 40,

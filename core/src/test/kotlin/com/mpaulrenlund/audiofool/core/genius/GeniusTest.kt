@@ -1,6 +1,6 @@
 package com.mpaulrenlund.audiofool.core.genius
 
-import com.mpaulrenlund.audiofool.core.scrobbling.HttpAnswer
+import com.mpaulrenlund.audiofool.core.net.HttpAnswer
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement

@@ -1,6 +1,5 @@
 package com.mpaulrenlund.audiofool.core.history
 
-import com.mpaulrenlund.audiofool.core.scrobbling.ListeningMatch
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate

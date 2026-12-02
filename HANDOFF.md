@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-01 (0.24.1 released: the audio path panel; the track count in the quality's grey). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-02 (Last.fm replaced by AudioFool's own listening record and its GitHub sync; not yet released). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -18,6 +18,17 @@ listed under *Other docs* at the end: read each only when the work touches it.
   Effects → Volume → Output → Device, and a sentence on what happened to the music. And **the track
   count in the quality line's grey** (`text.secondary`; spec 5). Committed (`104d0b5`, bump
   `d37c09d`), on the emulator; not yet on a phone (*To test on the S24* and *the M21*, "Audio path").
+- **Built since 0.24.1, not released (2026-12-02): Last.fm replaced by AudioFool's own listening
+  record** (the user's call; the desktop did it the same day, its `docs/listening-history.md` is the
+  contract). Every listen recorded as device `phone` (both phones), synced with the desktop's
+  through the private repo `mpaulrenlund/audiofool-listens` with a token typed in Settings ›
+  History Sync; Listening History rebuilt on it (spec 4.5, 4.7, 7; decisions in
+  `design/progress.md`). Core tests pass; ThemeLab and the emulator checked (see the Sessions
+  entry once released). **Waiting on the user:** (1) the release, version and notes (0.25.0
+  suggested: a new feature); (2) whether to delete Last.fm's leftovers on the phones
+  (SharedPreferences `lastfm`, `no_backup/scrobbles.json`: unread, kept for now); (3) whether
+  `tools/build.sh`'s Last.fm key check should go, now that no build has Last.fm. After
+  installing, the user types the token on each phone (the desktop's can be reused).
 - **0.24.0** (73, 2026-11-23): EQ apps such as Wavelet reach the shared output (spec 6.1;
   `playback/EffectsSession.kt`). Wavelet not yet tried on the S24. Still open if the user wants it:
   a built-in EQ ported from the desktop (`C:\MusicPlayer\docs\equalizer-plan.md`). The user's Peace
@@ -50,7 +61,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   - Bit-Perfect items still open but not asked for (don't start them unasked): `docs/background.md`.
 - **Publishing:** builds go out as GitHub pre-releases with the APK attached. No APK may carry
   AudioFool's Last.fm key (since 2026-11-12): upload only one `tools/build.sh` passed. The APKs
-  of 0.8.1 to 0.18.0 carry it: never anywhere public.
+  of 0.8.1 to 0.18.0 carry it: never anywhere public. The History Sync token is never in code,
+  a test, a log or an APK (`docs/traps.md`).
 
 ## Build and release
 
@@ -98,11 +110,11 @@ listed under *Other docs* at the end: read each only when the work touches it.
 |---|---|
 | Source | `C:\AudioFool-Android`, GitHub `mpaulrenlund/AudioFool-Android`, branch `main` |
 | The desktop app (read-only) | `C:\MusicPlayer`; its `src/AudioFool.Core` is what gets ported |
-| Ported Core (plain Kotlin, JVM tests) | `core/` — `library/`, `model/`, `theme/`, `art/`, `format/`, `playback/`, `analysis/` |
+| Ported Core (plain Kotlin, JVM tests) | `core/` — `library/`, `model/`, `theme/`, `art/`, `format/`, `playback/`, `analysis/`, `history/` |
 | The Android app | `app/` — `theme/`, `library/`, `settings/`, `storage/`, `art/` (thumbnails), `playback/`, `ui/` (screens, navigation) |
 | The library | `library/LibraryRepository`: the cache first, then a background rescan; the scan reuses tags for files whose size and date haven't changed, and carries over every track of a folder it can't reach |
 | Covers | `art/Thumbnails` (one per size: the lists' 64 dp, the album header's 72 dp) keeps small copies on disk and decoded ones in memory; `AudioFoolApp.prefillCovers` makes the list copies after each scan. Now Playing, the media session and Statistics' cover check read the full cover with `CoverArt.read` |
-| Each part's code (playback, the screens, the cover colour, Now Playing's ideas, the USB DAC and driver, Last.fm, Listening History, Genius, Analyze, Edit Tags, Lyrics, Statistics, what is heard) | `docs/code-map.md` |
+| Each part's code (playback, the screens, the cover colour, Now Playing's ideas, the USB DAC and driver, the listening record and its sync, Listening History, Genius, Analyze, Edit Tags, Lyrics, Statistics, what is heard) | `docs/code-map.md` |
 | **AudioFool's Last.fm key** | `~/.gradle/gradle.properties`: `audiofool.lastfm.apiKey=` and `audiofool.lastfm.secret=` (32 hex characters each, the user's own API account at last.fm/api/accounts). **Outside the repo**, put there by the user. Since 2026-11-12 no build reads them: they're kept only so `tools/build.sh` can check no APK carries them. Check they're set with `grep -c '^audiofool.lastfm.apiKey=..*'`, never by printing them |
 | BASS 2.4 for Android (vendored unchanged) | `third_party/bass/`: `libs/arm64-v8a`, `libs/x86_64`, `java/com/un4seen/bass` (added to the app's source sets in `app/build.gradle.kts`), licence texts. Where each zip comes from: README |
 | Launcher icon | `res/mipmap-anydpi/ic_launcher.xml`; the foreground PNG is the desktop's `icon_preview.png` scaled with ffmpeg (228 px in a 432 px canvas) |
@@ -114,7 +126,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
 | Signing pointer | `~/.gradle/gradle.properties`: `audiofool.signing=<path to the .properties>` |
 | On the phone: library cache | `/data/data/com.mpaulrenlund.audiofool/no_backup/library.bin` (+ `.bak`) |
 | On the phone: settings | SharedPreferences `settings` (theme, music folders, `bitPerfect`, `fiioJack`: the last jack a FiiO named, since 0.2.5; `updateCheckedAt`, `updateSkipped`: the update pop-up, spec 9) |
-| On the phone: Last.fm | SharedPreferences `lastfm` (API key, secret, user, session: each AES-GCM encrypted with the Keystore key `audiofool.lastfm`; the key and secret as typed on the phone, or built in by 0.9.0 to 0.18.0); `no_backup/scrobbles.json` (+ `.bak`): the queue |
+| On the phone: the listening record | `no_backup/listens/<device>-<yyyy-MM>.json` (+ `.bak`): the phone's (`phone-…`), and the desktop's and Last.fm's imported history once synced; `no_backup/listens-sync.json`: what the last sync saw. SharedPreferences `history`: the repository and the token (AES-GCM, Keystore key `audiofool.history`) |
+| On the phone: Last.fm's leftovers | SharedPreferences `lastfm`, `no_backup/scrobbles.json`: no longer read since 2026-12-02; deleting them waits on the user |
 | On the phone: listening time | `no_backup/listening.json` (+ `.bak`): total ms and since when |
 | On the phone: cover copies | `/data/data/com.mpaulrenlund.audiofool/no_backup/art/*.art` (ArtDiskCache; empty file = no cover) |
 | On the phone: resume point | `no_backup/resume.json` (+ `.bak`): the queue, song, place, shuffle, repeat (always off since the heart, 2026-11-12) |

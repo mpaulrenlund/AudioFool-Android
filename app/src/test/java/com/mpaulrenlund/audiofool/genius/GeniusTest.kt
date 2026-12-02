@@ -9,7 +9,7 @@ import com.mpaulrenlund.audiofool.core.genius.GeniusHit
 import com.mpaulrenlund.audiofool.core.genius.GeniusLookup
 import com.mpaulrenlund.audiofool.core.genius.GeniusTransport
 import com.mpaulrenlund.audiofool.core.model.Track
-import com.mpaulrenlund.audiofool.core.scrobbling.HttpAnswer
+import com.mpaulrenlund.audiofool.core.net.HttpAnswer
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf

@@ -1,7 +1,7 @@
 package com.mpaulrenlund.audiofool.core.lyrics
 
 import com.mpaulrenlund.audiofool.core.net.NetworkError
-import com.mpaulrenlund.audiofool.core.scrobbling.HttpAnswer
+import com.mpaulrenlund.audiofool.core.net.HttpAnswer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException

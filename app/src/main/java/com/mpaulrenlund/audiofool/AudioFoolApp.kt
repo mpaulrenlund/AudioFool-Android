@@ -18,8 +18,7 @@ import com.mpaulrenlund.audiofool.core.lyrics.OnlineLyrics
 import com.mpaulrenlund.audiofool.lyrics.SongLyrics
 import com.mpaulrenlund.audiofool.history.HistoryStore
 import com.mpaulrenlund.audiofool.history.Listens
-import com.mpaulrenlund.audiofool.lastfm.LastFm
-import com.mpaulrenlund.audiofool.lastfm.ListeningHistory
+import com.mpaulrenlund.audiofool.history.ListeningHistory
 import com.mpaulrenlund.audiofool.library.LibraryRepository
 import com.mpaulrenlund.audiofool.playlists.Playlists
 import com.mpaulrenlund.audiofool.settings.AppSettings
@@ -88,7 +87,6 @@ class AudioFoolApp : Application() {
                 PlaybackService.running?.update()
             }
             usbDriver.onAllowed = p::usbAllowed
-            p.watchers.add(lastFm)
             p.watchers.add(listening)
             p.watchers.add(listens)
             p.onChange = {
@@ -116,11 +114,8 @@ class AudioFoolApp : Application() {
      */
     val listens: Listens by lazy { Listens(noBackupFilesDir, HistoryStore(this), scope) }
 
-    /** Last.fm (spec 7): the connection Settings shows, and the scrobbles, queued in the app's own storage. */
-    val lastFm: LastFm by lazy { LastFm(this, noBackupFilesDir) }
-
-    /** Listening History (spec 4.7): Last.fm's view of what was played, kept while its screen is under another. */
-    val history: ListeningHistory by lazy { ListeningHistory(reader = { lastFm.historyReader() }, library = { library.state.value.library }) }
+    /** Listening History (spec 4.7): the record added up, kept while its screen is under another. */
+    val history: ListeningHistory by lazy { ListeningHistory(listens, library = { library.state.value.library }) }
 
     /** The Genius screen (spec 5.2): what genius.com has on a song, each song's lookup kept for the run (nothing saved). */
     val genius: Genius by lazy { Genius(GeniusLookup(GeniusClient())) }

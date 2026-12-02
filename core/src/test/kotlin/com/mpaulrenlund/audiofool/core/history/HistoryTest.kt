@@ -414,6 +414,31 @@ class HistoryTest {
         assertEquals("Dec 7, 2025", HistoryTime.ago(utc(2025, 12, 7, 12), t0, zone))
     }
 
+    @Test fun the_period_switch_has_six_short_words_last_year_as_the_year() {
+        val zone = ZoneId.of("UTC")
+        assertEquals(
+            listOf("1W", "1M", "3M", "YTD", "2025", "All"),
+            HistoryPeriods.all.map { HistoryWords.shortLabel(it, t0, zone) },
+        )
+    }
+
+    @Test fun rows_and_lines_are_worded_as_the_desktop_words_them() {
+        val zone = ZoneId.of("UTC")
+        assertEquals("312 plays · 1,040 min", HistoryWords.figure(HistoryEntry("Opeth", null, 312, 1_040 * minute + 59_000)))
+        assertEquals("1 play · 4 min", HistoryWords.figure(HistoryEntry("Opeth", null, 1, 4 * minute)))
+        assertEquals("Nothing played this year yet.", HistoryWords.emptyText(HistoryPeriod.YearToDate))
+
+        assertEquals("Synced with GitHub 12 min ago.", HistoryWords.syncLine(true, false, null, t0 - 12 * minute, t0, zone))
+        assertEquals("Synced with GitHub yesterday.", HistoryWords.syncLine(true, false, null, t0 - day, t0, zone))
+        assertEquals("Synced with GitHub on Oct 30.", HistoryWords.syncLine(true, false, null, utc(2026, 10, 30, 12), t0, zone))
+        assertEquals("Couldn't sync with GitHub. No internet connection.", HistoryWords.syncLine(true, false, "No internet connection.", null, t0, zone))
+        assertTrue(HistoryWords.syncLine(false, false, null, null, t0, zone).startsWith("Recorded on this phone only."))
+
+        assertEquals("Last synced at 19:48.", HistoryWords.syncStatus(true, false, t0 - 12 * minute, t0, zone))
+        assertEquals("Last synced on Dec 1 at 20:00.", HistoryWords.syncStatus(true, false, t0 - day, t0, zone))
+        assertEquals("Not set up: your listens are kept on this phone only.", HistoryWords.syncStatus(false, false, null, t0, zone))
+    }
+
     // ------------------------------------------------------------ the recorder
 
     @Test fun the_recorder_saves_a_listen_in_progress_and_the_finished_one() {

@@ -1,6 +1,6 @@
 package com.mpaulrenlund.audiofool.core.updates
 
-import com.mpaulrenlund.audiofool.core.scrobbling.HttpAnswer
+import com.mpaulrenlund.audiofool.core.net.HttpAnswer
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import java.io.ByteArrayInputStream

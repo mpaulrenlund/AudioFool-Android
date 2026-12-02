@@ -1,6 +1,6 @@
 package com.mpaulrenlund.audiofool.core.genius
 
-import com.mpaulrenlund.audiofool.core.scrobbling.ListeningMatch
+import com.mpaulrenlund.audiofool.core.history.ListeningMatch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import java.util.concurrent.ConcurrentHashMap

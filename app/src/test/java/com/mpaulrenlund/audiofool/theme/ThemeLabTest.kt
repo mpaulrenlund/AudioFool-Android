@@ -59,10 +59,8 @@ import com.mpaulrenlund.audiofool.core.playback.OutputPath
 import com.mpaulrenlund.audiofool.core.playback.OutputReadout
 import com.mpaulrenlund.audiofool.core.playback.OutputRoute
 import com.mpaulrenlund.audiofool.core.playback.ListeningTime
-import com.mpaulrenlund.audiofool.core.scrobbling.ScrobblerState
-import com.mpaulrenlund.audiofool.lastfm.LastFm
-import com.mpaulrenlund.audiofool.lastfm.HistoryState
-import com.mpaulrenlund.audiofool.core.scrobbling.ListeningPeriod
+import com.mpaulrenlund.audiofool.core.history.HistoryPeriod
+import com.mpaulrenlund.audiofool.history.Listens
 import com.mpaulrenlund.audiofool.ui.HistoryActions
 import com.mpaulrenlund.audiofool.ui.GeniusActions
 import com.mpaulrenlund.audiofool.ui.GeniusScreen
@@ -302,39 +300,31 @@ class ThemeLabTest {
                 bitPerfectGreyed = true,
             )
         }
-        // Last.fm (spec 7): connected, and Connect tapped: the username and password form.
-        shoot(device, "settings-lastfm-connected") {
+        // History Sync (spec 4.5, 2026-12-02, in Last.fm's place): set up and synced; Set Up tapped
+        // (the repository and token fields); and a token GitHub turned down, the reason over the fields.
+        shoot(device, "settings-history-sync") {
             SettingsScreen(
                 folders = listOf(FolderLine(MusicFolder(ThemeLabFixtures.INTERNAL), "Internal storage · Music", unavailable = false)),
                 actions = SettingsActions(),
-                lastFm = LastFm.Status(state = ScrobblerState.Scrobbling, userName = "mpaulrenlund"),
+                sync = ThemeLabFixtures.synced,
+                nowMs = ThemeLabFixtures.historyNowMs,
+                zone = ThemeLabFixtures.historyZone,
             )
         }
-        shoot(device, "settings-lastfm-connect") {
+        shoot(device, "settings-history-setup") {
             SettingsScreen(
                 folders = listOf(FolderLine(MusicFolder(ThemeLabFixtures.INTERNAL), "Internal storage · Music", unavailable = false)),
                 actions = SettingsActions(),
-                lastFm = LastFm.Status(signingIn = true),
-            )
-        }
-        // No API key saved on the phone (2026-11-12, no build carries one): the key and secret first.
-        shoot(device, "settings-lastfm-connect-key") {
-            SettingsScreen(
-                folders = listOf(FolderLine(MusicFolder(ThemeLabFixtures.INTERNAL), "Internal storage · Music", unavailable = false)),
-                actions = SettingsActions(),
-                lastFm = LastFm.Status(signingIn = true, needsKey = true),
+                sync = Listens.SyncStatus(settingUp = true),
                 scroll = rememberScrollState(Int.MAX_VALUE),
             )
         }
-        // The sign-in turned down, connecting again: the name filled in, the reason over the fields.
-        shoot(device, "settings-lastfm-signin-failed") {
+        shoot(device, "settings-history-setup-failed") {
+            val refused = "GitHub didn't accept the token. It may have expired: make a new one."
             SettingsScreen(
                 folders = listOf(FolderLine(MusicFolder(ThemeLabFixtures.INTERNAL), "Internal storage · Music", unavailable = false)),
                 actions = SettingsActions(),
-                lastFm = LastFm.Status(
-                    state = ScrobblerState.NeedsReconnect, userName = "questinnn", signingIn = true,
-                    error = LastFm.signInError(com.mpaulrenlund.audiofool.core.scrobbling.LastFmException(4, "Authentication Failed")),
-                ),
+                sync = Listens.SyncStatus(setUp = true, repo = "mpaulrenlund/audiofool-listens", error = refused, settingUp = true, formError = refused),
                 scroll = rememberScrollState(Int.MAX_VALUE),
             )
         }
@@ -371,26 +361,30 @@ class ThemeLabTest {
                 }
             }
         }
-        // Listening History (spec 4.7, no mockup): made-up Last.fm answers over the sample
-        // library; the top, then scrolled to the end (TOP TRACKS, RECENTLY PLAYED).
-        shoot(device, "listening-history") { ListeningHistoryScreen(ThemeLabFixtures.history(), HistoryActions()) }
+        // Listening History (spec 4.7, no mockup): made-up listens over the sample library, synced;
+        // the top, then scrolled to the end (TOP TRACKS, RECENTLY PLAYED, the sync line).
+        val now = ThemeLabFixtures.historyNowMs
+        val zone = ThemeLabFixtures.historyZone
+        shoot(device, "listening-history") {
+            ListeningHistoryScreen(ThemeLabFixtures.history(), ThemeLabFixtures.synced, HistoryActions(), nowMs = now, zone = zone)
+        }
         shoot(device, "listening-history-end") {
-            ListeningHistoryScreen(ThemeLabFixtures.history(), HistoryActions(), rememberScrollState(Int.MAX_VALUE))
+            ListeningHistoryScreen(ThemeLabFixtures.history(), ThemeLabFixtures.synced, HistoryActions(), rememberScrollState(Int.MAX_VALUE), now, zone)
         }
-        // Another period chosen, being fetched.
-        shoot(device, "listening-history-period-loading") {
+        // Last week chosen: fewer plays; and the sync that failed, at the end.
+        shoot(device, "listening-history-week-sync-failed") {
             ListeningHistoryScreen(
-                ThemeLabFixtures.history().copy(period = ListeningPeriod.Week, topArtists = emptyList(), topAlbums = emptyList(), topTracks = emptyList(), topEmptyText = "Loading…"),
+                ThemeLabFixtures.history(HistoryPeriod.LastWeek),
+                Listens.SyncStatus(setUp = true, repo = "mpaulrenlund/audiofool-listens", error = "No internet connection."),
                 HistoryActions(),
+                rememberScrollState(Int.MAX_VALUE),
+                now,
+                zone,
             )
         }
-        shoot(device, "listening-history-loading") { ListeningHistoryScreen(HistoryState(user = "questinnn"), HistoryActions()) }
-        shoot(device, "listening-history-not-connected") { ListeningHistoryScreen(HistoryState.NotConnected, HistoryActions()) }
-        shoot(device, "listening-history-failed") {
-            ListeningHistoryScreen(
-                HistoryState(user = "questinnn", phase = HistoryState.Phase.Failed, error = "No internet connection."),
-                HistoryActions(),
-            )
+        // A first run: nothing recorded yet, History Sync not set up.
+        shoot(device, "listening-history-empty") {
+            ListeningHistoryScreen(ThemeLabFixtures.history(listens = emptyList()), Listens.SyncStatus(), HistoryActions(), nowMs = now, zone = zone)
         }
         // A Listening History song row opens its album with the song chosen.
         shoot(device, "album-chosen-song") { AlbumScreen("Aphelion Drive", "Second Sight", browse(), actions, chosenSong = ThemeLabFixtures.secondSightPath("Startup Chime")) }
@@ -508,7 +502,9 @@ class ThemeLabTest {
                     FolderLine(MusicFolder(ThemeLabFixtures.SD_CARD), "SD card · Music", unavailable = false),
                 ),
                 actions = SettingsActions(),
-                lastFm = LastFm.Status(state = ScrobblerState.Scrobbling, userName = "mpaulrenlund"),
+                sync = ThemeLabFixtures.synced,
+                nowMs = ThemeLabFixtures.historyNowMs,
+                zone = ThemeLabFixtures.historyZone,
             )
         }
         shoot(device, "font130-statistics") {
@@ -516,7 +512,9 @@ class ThemeLabTest {
                 stats = ThemeLabFixtures.fullLibraryStats, listening = ListeningTime(totalMs = 51_720_000, sinceUtc = 1_792_800_000_000))
         }
         // The period switch's six words, to see them fit.
-        shoot(device, "font130-listening-history") { ListeningHistoryScreen(ThemeLabFixtures.history(), HistoryActions()) }
+        shoot(device, "font130-listening-history") {
+            ListeningHistoryScreen(ThemeLabFixtures.history(), ThemeLabFixtures.synced, HistoryActions(), nowMs = ThemeLabFixtures.historyNowMs, zone = ThemeLabFixtures.historyZone)
+        }
         // The header, the entries' right-hand notes and the credit column, to see them fit.
         shoot(device, "font130-genius") { GeniusScreen(ThemeLabFixtures.genius(), ThemeLabFixtures.nowPlayingAlbum, GeniusActions()) }
         // The lines wrapping, and the line being sung grown inside the padding.

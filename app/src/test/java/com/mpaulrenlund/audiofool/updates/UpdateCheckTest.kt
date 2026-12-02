@@ -3,7 +3,7 @@ package com.mpaulrenlund.audiofool.updates
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.mpaulrenlund.audiofool.core.scrobbling.HttpAnswer
+import com.mpaulrenlund.audiofool.core.net.HttpAnswer
 import com.mpaulrenlund.audiofool.core.updates.ApkDownload
 import com.mpaulrenlund.audiofool.core.updates.GitHubReleases
 import com.mpaulrenlund.audiofool.core.updates.ReleasesTransport

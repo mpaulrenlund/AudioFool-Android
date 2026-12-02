@@ -1,6 +1,6 @@
 package com.mpaulrenlund.audiofool.core.genius
 
-import com.mpaulrenlund.audiofool.core.scrobbling.ListeningMatch
+import com.mpaulrenlund.audiofool.core.history.ListeningMatch
 
 /**
  * Decides which Genius page is a library song. Genius's search is strict

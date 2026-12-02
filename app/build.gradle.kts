@@ -52,8 +52,8 @@ android {
         versionCode = 74
         versionName = "0.24.1"
 
-        // No Last.fm key is built in (2026-11-12, spec 7): the user types it on each phone,
-        // so the repo and its releases can be public. tools/build.sh checks the APK has none.
+        // No Last.fm key is built in (2026-11-12; Last.fm itself gone since 2026-12-02), so the
+        // repo and its releases can be public. tools/build.sh checks the APK has none.
 
         // The update pop-up (spec 9) reads GitHub's releases. Only a throwaway emulator build
         // points it at a test server on this PC (-Paudiofool.updates.url=http://10.0.2.2:…),

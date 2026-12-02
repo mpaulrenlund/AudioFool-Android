@@ -15,73 +15,74 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import com.mpaulrenlund.audiofool.core.scrobbling.ListeningPeriod
-import com.mpaulrenlund.audiofool.lastfm.HistoryRow
-import com.mpaulrenlund.audiofool.lastfm.HistoryState
+import com.mpaulrenlund.audiofool.core.history.HistoryPeriod
+import com.mpaulrenlund.audiofool.core.history.HistoryPeriods
+import com.mpaulrenlund.audiofool.core.history.HistoryWords
+import com.mpaulrenlund.audiofool.history.HistoryRow
+import com.mpaulrenlund.audiofool.history.HistoryState
+import com.mpaulrenlund.audiofool.history.Listens
+import java.time.ZoneId
 import com.mpaulrenlund.audiofool.theme.LocalAppTheme
 
 /** What Listening History can ask for. */
 class HistoryActions(
-    val choose: (ListeningPeriod) -> Unit = {},
+    val choose: (HistoryPeriod) -> Unit = {},
     /** A row the library holds: its artist's albums, its album, or its album with the song chosen. */
     val go: (HistoryRow) -> Unit = {},
-    val retry: () -> Unit = {},
-    /** Not connected: Settings, where Last.fm is connected. */
+    /** Not set up: Settings, where History Sync is set up. */
     val openSettings: () -> Unit = {},
 )
 
 /**
- * Listening History (spec 4.7), from the logo menu and the cover menu: the desktop's
- * Listening History window (session 74) as a screen, built from Statistics' parts in
- * one column. The totals, the period switch, then TOP ARTISTS, TOP ALBUMS and TOP
- * TRACKS for that period, and RECENTLY PLAYED: the desktop's left column, then its
- * right. A row the library holds can be tapped; one it doesn't looks the same and does
- * nothing, as on the desktop.
+ * Listening History (spec 4.7), from the logo menu: plays and minutes from AudioFool's
+ * own record, this phone's and the desktop's (2026-12-02, in Last.fm's place), as the
+ * desktop's Listening History window, built from Statistics' parts in one column. The
+ * period switch first, since the totals follow it too; TOTALS, TOP ARTISTS, TOP ALBUMS
+ * and TOP TRACKS for that period; RECENTLY PLAYED; and how the sync with GitHub went
+ * ([sync]). A row the library holds can be tapped; one it doesn't looks the same and
+ * does nothing, as on the desktop.
  */
 @Composable
-fun ListeningHistoryScreen(state: HistoryState, actions: HistoryActions, scroll: ScrollState = rememberScrollState()) {
-    TitledScreen(if (state.user == null) "Listening History" else "Listening History · ${state.user}", scroll) {
-        when (state.phase) {
-            HistoryState.Phase.NotConnected -> Panel("Last.fm") {
-                SettingRow("Not connected to Last.fm", "Connect in Settings to see your listening history.", onClick = actions.openSettings)
+fun ListeningHistoryScreen(
+    state: HistoryState,
+    sync: Listens.SyncStatus,
+    actions: HistoryActions,
+    scroll: ScrollState = rememberScrollState(),
+    nowMs: Long = System.currentTimeMillis(),
+    zone: ZoneId = ZoneId.systemDefault(),
+) {
+    TitledScreen("Listening History", scroll) {
+        PeriodSwitch(state.period, state.periodLabels, actions.choose)
+        // Added up off the main thread: until then (a moment) the panels wait rather than say "nothing".
+        if (state.ready) {
+            Panel("Totals") {
+                // Statistics' two rows: plays and minutes, then the three counts.
+                Figures(state.tiles.take(2), state.tiles.drop(2))
             }
-            HistoryState.Phase.Loading -> Panel("Last.fm") {
-                SettingRow("Loading from Last.fm…")
-            }
-            HistoryState.Phase.Failed -> Panel("Last.fm") {
-                SettingRow("Couldn't load your listening history", "${state.error ?: ""} Tap to try again.".trim(), onClick = actions.retry)
-            }
-            HistoryState.Phase.Loaded -> {
-                Panel("Totals") {
-                    // Statistics' two rows: the scrobbles and since when, then the three counts.
-                    Figures(*state.tiles.chunkedForTiles().toTypedArray())
-                }
-                PeriodSwitch(state.period, actions.choose)
-                HistoryPanel("Top Artists", state.topArtists, state.topEmptyText, actions.go)
-                HistoryPanel("Top Albums", state.topAlbums, state.topEmptyText, actions.go)
-                HistoryPanel("Top Tracks", state.topTracks, state.topEmptyText, actions.go)
-                HistoryPanel("Recently Played", state.recent, "Nothing played yet.", actions.go)
-            }
+            HistoryPanel("Top Artists", state.topArtists, state.topEmptyText, actions.go)
+            HistoryPanel("Top Albums", state.topAlbums, state.topEmptyText, actions.go)
+            HistoryPanel("Top Tracks", state.topTracks, state.topEmptyText, actions.go)
+            HistoryPanel("Recently Played", state.recent, "Nothing played yet.", actions.go)
+        }
+        Panel("History Sync") {
+            val line = HistoryWords.syncLine(sync.setUp, sync.syncing, sync.error, sync.syncedAtMs, nowMs, zone)
+            SettingRow(line, onClick = actions.openSettings.takeUnless { sync.setUp })
         }
     }
 }
 
-/** The first two tiles on a row (Scrobbles, Scrobbling since), the rest (the counts) on the next. */
-private fun List<Pair<String, String>>.chunkedForTiles(): List<List<Pair<String, String>>> =
-    if (size <= 2) listOf(this) else listOf(take(2), drop(2))
-
 /**
- * The period the three top lists cover: the phone's six short words (the user's call)
- * in equal slots, so the row doesn't shift when the choice moves. As the desktop's
- * switch: the chosen one in `text.heading` at the dialogs' emphasis weight, the rest
- * `text.muted`.
+ * The period the page covers: the phone's six short words (the user's call, 2026-12-02:
+ * 1W · 1M · 3M · YTD · 2025 · All) in equal slots, so the row doesn't shift when the
+ * choice moves. As the desktop's switch: the chosen one in `text.heading` at the dialogs'
+ * emphasis weight, the rest `text.muted`.
  */
 @Composable
-private fun PeriodSwitch(chosen: ListeningPeriod, choose: (ListeningPeriod) -> Unit) {
+private fun PeriodSwitch(chosen: HistoryPeriod, labels: List<String>, choose: (HistoryPeriod) -> Unit) {
     val t = LocalAppTheme.current
     val shape = RoundedCornerShape(t.radius("radius.row"))
     Row(Modifier.fillMaxWidth().padding(horizontal = t.dp("panel.marginX"))) {
-        for (period in ListeningPeriod.entries) {
+        for ((i, period) in HistoryPeriods.all.withIndex()) {
             val on = period == chosen
             Box(
                 Modifier
@@ -91,7 +92,7 @@ private fun PeriodSwitch(chosen: ListeningPeriod, choose: (ListeningPeriod) -> U
                 contentAlignment = Alignment.Center,
             ) {
                 Line(
-                    period.shortLabel,
+                    labels.getOrElse(i) { "" },
                     t.text(
                         "listeningHistory.periodTextSize",
                         if (on) "color.text.heading" else "color.text.muted",

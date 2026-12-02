@@ -1,7 +1,7 @@
 package com.mpaulrenlund.audiofool.core.lyrics
 
 import com.mpaulrenlund.audiofool.core.genius.GeniusMatch
-import com.mpaulrenlund.audiofool.core.scrobbling.ListeningMatch
+import com.mpaulrenlund.audiofool.core.history.ListeningMatch
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 

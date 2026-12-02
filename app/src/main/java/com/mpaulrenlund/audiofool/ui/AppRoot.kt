@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -27,7 +28,7 @@ import com.mpaulrenlund.audiofool.core.playback.LibraryShuffle
 import com.mpaulrenlund.audiofool.genius.GeniusNote
 import com.mpaulrenlund.audiofool.genius.GeniusRows
 import com.mpaulrenlund.audiofool.genius.GeniusState
-import com.mpaulrenlund.audiofool.lastfm.historyTarget
+import com.mpaulrenlund.audiofool.history.historyTarget
 import com.mpaulrenlund.audiofool.library.TagEditing
 import com.mpaulrenlund.audiofool.lyrics.LyricsNote
 import com.mpaulrenlund.audiofool.lyrics.LyricsRows
@@ -110,7 +111,6 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
                     nav.open(if (d.album == null) Route.Albums(d.artist) else Route.Album(d.artist, d.album, d.song))
                 }
             },
-            retry = app.history::open,
             openSettings = { nav.open(Route.Settings) },
         )
     }
@@ -160,13 +160,20 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
         )
     }
     val lyricsActions = remember { LyricsActions(seek = player::seek, retry = app.lyrics::retry) }
-    val lastFmActions = remember {
-        val lastFm = app.lastFm
-        LastFmActions(
-            startConnecting = lastFm::startConnecting,
-            connect = lastFm::connect,
-            cancel = lastFm::cancel,
-            disconnect = lastFm::disconnect,
+    val syncActions = remember {
+        val listens = app.listens
+        HistorySyncActions(
+            startSettingUp = listens::startSettingUp,
+            saveAndSync = listens::saveAndSync,
+            cancel = listens::cancelSettingUp,
+            stopSyncing = listens::stopSyncing,
+            // GitHub's page in the browser; with none, the tap does nothing.
+            openLink = { url ->
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (_: ActivityNotFoundException) {
+                }
+            },
         )
     }
     // Statistics and its Debug screen (0.2.2) read the same numbers.
@@ -264,8 +271,8 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
                         readout = app.nowPlaying.readout,
                         bitPerfect = app.nowPlaying.bitPerfect,
                         bitPerfectGreyed = app.nowPlaying.bitPerfectGreyed,
-                        lastFm = app.lastFm.status,
-                        lastFmActions = lastFmActions,
+                        sync = app.listens.status,
+                        syncActions = syncActions,
                         scanText = scanHeaderText(state),
                     )
                     Route.Statistics -> StatisticsScreen(
@@ -276,8 +283,11 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
                         actions = debugActions,
                     )
                     Route.ListeningHistory -> {
-                        LaunchedEffect(Unit) { app.history.showing() }
-                        ListeningHistoryScreen(app.history.state, historyActions)
+                        DisposableEffect(Unit) {
+                            app.history.showing()
+                            onDispose { app.history.hidden() }
+                        }
+                        ListeningHistoryScreen(app.history.state, app.listens.status, historyActions)
                     }
                     Route.Debug -> DebugScreen(state, debugNumbers, debugActions)
                     is Route.TokenSheet -> TokenSheet(

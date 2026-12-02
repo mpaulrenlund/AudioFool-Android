@@ -78,17 +78,14 @@ every decision and what is still to be checked on the phones.
   ducking); unplugging headphones pauses it.
 - **Resume.** The queue, the song, the place heard (the desktop's `ReopenPoint`) and shuffle
   are saved (`resume.json`) and restored, paused, when the app opens again.
-- **Last.fm.** Scrobbling as on the desktop (its `LastFmApi`, `PlayTracker`,
-  `ScrobbleQueue` and `LastFmScrobbler`, ported with their tests): "now playing" when a song
-  starts, a scrobble once it has played for half its length or four minutes (counted from
-  what was heard, so seeking ahead doesn't count), and a queue on disk (`scrobbles.json`)
-  that waits out a lost network, sent in batches. Settings > Last.fm > Connect asks for
-  your Last.fm username and password, sends them once to Last.fm's sign-in for phone apps
-  and keeps only the session it gives back, encrypted with a key held in the Android
-  Keystore; the password is never saved. That sign-in needs an app's own Last.fm API key
-  and secret: the first time on each phone, the form asks for the ones from your Last.fm API
-  account (last.fm/api/accounts) and keeps them, encrypted, with the session. No build
-  carries a key (`tools/build.sh` checks), so the repo and its releases can be public.
+- **Listening record.** Every song heard is recorded, as the desktop's AudioFool does (its
+  `AudioFool.Core/History`, ported with its tests): when it started and how much of it was
+  heard (counted from the heard position, so seeking ahead or pausing doesn't count). A
+  minute heard is a play; minutes count every second. Listens are kept in month files on the
+  phone (`no_backup/listens/`) and, once Settings > History Sync has a private GitHub
+  repository and a token limited to it, synced with the desktop's through it, so each
+  sees the other's plays. The token is kept encrypted with a key held in the Android
+  Keystore, and never in the repo or a build. Last.fm was here until 2026-12-02.
 - **Analyze.** Tap Now Playing's quality line ("FLAC · 1,901 kbps · …") for Analyze,
   which decodes the whole song in the background and shows its spectrogram and AudioFool's
   opinion of whether the audio matches the file's format (a lossy source in a lossless file,
@@ -97,11 +94,12 @@ every decision and what is still to be checked on the phones.
 - **Statistics.** Tracks, albums, artists, play time and size on disk; tracks per format
   (the desktop's `LibraryStatistics`); and the time listened, counted by the app from the
   first run of 0.1.0 on (`listening.json`).
-- **Listening History.** From the logo menu: what you've played, as
-  Last.fm has it (the desktop's Listening History, ported with its tests). Your totals, the
-  top ten artists, albums and tracks for 7D, 1M, 3M, 6M, 12M or All, and the last 20 plays.
-  A row the library holds opens its artist, its album, or its album with the song
-  highlighted. It reads with the API key and your user name only; nothing is saved.
+- **Listening History.** From the logo menu: plays and minutes from the record, this
+  phone's, the desktop's and the Last.fm history imported into it (the desktop's Listening
+  History, ported with its tests). The totals and top ten artists, albums and tracks for the
+  last week, month or 3 months, the year to date, last year or all time, the last 20 plays,
+  and how the sync went. A row the library holds opens its artist, its album, or its album
+  with the song highlighted.
 - **Genius.** From the cover menu: what genius.com has on the song (the desktop's Genius
   window, ported with its tests): the write-up, questions and answers, explanations of the
   lyrics, credits, connections (samples, covers) and listeners' comments, 50 at a time. With

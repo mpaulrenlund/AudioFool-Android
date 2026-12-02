@@ -9,6 +9,15 @@ Traps worth not rediscovering: playback, the output stage, scanning, ThemeLab, J
   them anywhere public (their GitHub copies, v0.9.0 to v0.18.0, were removed on 2026-11-12). While the repo was
   public, Claude's safety check blocked 0.8.1's upload as a credential leak; if an upload is
   ever blocked that way, don't look for a way round it: tell the user.
+- **The History Sync token is the user's own key to a private repository** (2026-12-02): it
+  lives only in SharedPreferences `history`, Keystore-encrypted, typed on each phone. Never put
+  it in code, a test, a log line, an error message or `rememberSaveable` (saved state can reach
+  disk). `GitHubRequest.toString()` leaves the Authorization header out; keep it so. Tests use
+  a made-up token and a fake `GitHubTransport`, never the real repository.
+- **`listens/phone-*.json` is the phone's to add to; `desktop-*` and `lastfm-*` only arrive
+  by sync** (the merge keeps every listen of either copy). Never write the phone's listens into
+  another device's file, and never delete a month file to "fix" it: a sync would bring the
+  other copy back, and the merge can't take a listen away.
 - **`MSYS_NO_PATHCONV=1` stops Git Bash converting `/c/...` paths too**: a Windows program
   (ffmpeg) then can't open them. With it set, give files as `C:/...`.
 - **A ThemeLab picture of a screen's end**: `TitledScreen` (Settings, Listening History) takes a
@@ -41,7 +50,7 @@ Traps worth not rediscovering: playback, the output stage, scanning, ThemeLab, J
   Bash does reach lrclib.net (Windows' store trusts Zscaler). A JVM test can
   reach it (the Gradle trust store has Zscaler's root), but Cloudflare challenges desktop
   Java's requests about 1 in 4, so a JVM probe's 403s say nothing about the phones.
-- **The listening time and scrobbles count the heard position**, not the clock: anything
+- **The listening time and the listening record count the heard position**, not the clock: anything
   that changes how `positionMs()` behaves changes both.
 
 - **A song that opens but stops at once at 0:00** (the queue "ends") on the emulator is likely a
@@ -121,7 +130,7 @@ Traps worth not rediscovering: playback, the output stage, scanning, ThemeLab, J
   `TagLibSharp.dll` (`progress.md`, Edit Tags).
 - **The queue's songs keep the tags they were queued with** after Edit Tags saves one: show a
   playing song through `NowPlaying.shown` / `shownTrack`, never `track`, wherever its tags are
-  drawn or sent (the screens, the media session, Last.fm). `track` stays the identity playback
+  drawn or recorded (the screens, the media session, the listening record). `track` stays the identity playback
   matches by.
 - **Paths compare ignoring case** (the desktop's OrdinalIgnoreCase): Android's shared storage
   and SD cards are case-insensitive. `Paths.key()` for maps.

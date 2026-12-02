@@ -40,6 +40,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.autofill.ContentType
+import java.time.ZoneId
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -52,8 +53,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import com.mpaulrenlund.audiofool.core.scrobbling.ScrobblerState
-import com.mpaulrenlund.audiofool.lastfm.LastFm
+import com.mpaulrenlund.audiofool.core.history.HistoryWords
+import com.mpaulrenlund.audiofool.history.Listens
 import com.mpaulrenlund.audiofool.settings.MusicFolder
 import com.mpaulrenlund.audiofool.theme.LocalAppTheme
 import com.mpaulrenlund.audiofool.theme.tokenSurface
@@ -71,10 +72,10 @@ class SettingsActions(
 class FolderLine(val folder: MusicFolder, val name: String, val unavailable: Boolean)
 
 /**
- * Settings (spec 4.5): Appearance, Playback, Music folders and Last.fm.
+ * Settings (spec 4.5): Appearance, Playback, Music folders and History Sync.
  * [readout] is the output readout (spec 6.3); Bit-Perfect's row is the BP
  * button's setting ([bitPerfect]), greyed out in the same cases
- * ([bitPerfectGreyed]). [lastFm] is the connection (spec 7). [scanText] is what
+ * ([bitPerfectGreyed]). [sync] is History Sync's state (2026-12-02). [scanText] is what
  * the Music folders header says of a scan, left of its refresh button (0.7.0).
  */
 @Composable
@@ -84,10 +85,12 @@ fun SettingsScreen(
     readout: String = "",
     bitPerfect: Boolean = false,
     bitPerfectGreyed: Boolean = false,
-    lastFm: LastFm.Status = LastFm.Status(),
-    lastFmActions: LastFmActions = LastFmActions(),
+    sync: Listens.SyncStatus = Listens.SyncStatus(),
+    syncActions: HistorySyncActions = HistorySyncActions(),
+    nowMs: Long = System.currentTimeMillis(),
+    zone: ZoneId = ZoneId.systemDefault(),
     scanText: String? = null,
-    /** ThemeLab sets it to see the end of the Last.fm form. */
+    /** ThemeLab sets it to see the end of the History Sync form. */
     scroll: ScrollState = rememberScrollState(),
 ) {
     val t = LocalAppTheme.current
@@ -134,30 +137,30 @@ fun SettingsScreen(
                 onClick = actions.addFolder,
             )
         }
-        Panel("Last.fm") { LastFmPanel(lastFm, lastFmActions) }
+        Panel("History Sync") { HistorySyncPanel(sync, syncActions, nowMs, zone) }
     }
 }
 
-/** What the Last.fm panel can ask for (spec 7). */
-class LastFmActions(
-    val startConnecting: () -> Unit = {},
-    val connect: (apiKey: String, secret: String, userName: String, password: String) -> Unit = { _, _, _, _ -> },
+/** What the History Sync panel can ask for (spec 4.5). */
+class HistorySyncActions(
+    val startSettingUp: () -> Unit = {},
+    val saveAndSync: (repo: String, token: String) -> Unit = { _, _ -> },
     val cancel: () -> Unit = {},
-    val disconnect: () -> Unit = {},
+    val stopSyncing: () -> Unit = {},
+    /** A GitHub page in the browser: making a repository, or a token. */
+    val openLink: (String) -> Unit = {},
 )
 
 /**
- * Last.fm (spec 4.5, 7): the dot and "Last.fm: not connected" with Connect, or
- * "connected as <user>" with Disconnect. Connect opens a form in the panel for the
- * Last.fm username and password (the user's call, after 0.8.0), and the API key and
- * shared secret while the phone has none saved (2026-11-12). A failing send or an
- * error adds a line under the status.
+ * History Sync (spec 4.5, 2026-12-02, in Last.fm's place): where Listening History's
+ * record is synced with the desktop's, as the desktop's Settings › History Sync window.
+ * The dot and the status ("Last synced at 14:32."), the repository under it once set
+ * up, the last sync's problem in plain words, and Set Up or Stop Syncing. Set Up opens
+ * the repository and token fields in the panel, as Last.fm's Connect did.
  */
 @Composable
-private fun LastFmPanel(status: LastFm.Status, actions: LastFmActions) {
+private fun HistorySyncPanel(status: Listens.SyncStatus, actions: HistorySyncActions, nowMs: Long, zone: ZoneId) {
     val t = LocalAppTheme.current
-    val connected = status.state != ScrobblerState.Disconnected && status.state != ScrobblerState.NeedsReconnect
-    val busy = status.signingIn
     Row(
         Modifier
             .fillMaxWidth()
@@ -168,76 +171,76 @@ private fun LastFmPanel(status: LastFm.Status, actions: LastFmActions) {
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(t.dp("settings.lineGap"))) {
             Row(horizontalArrangement = Arrangement.spacedBy(t.dp("settings.dotGap")), verticalAlignment = Alignment.CenterVertically) {
-                StatusDot(if (status.state == ScrobblerState.Scrobbling) "color.status.lastFmDot" else "color.status.lastFmOff")
-                val text = when (status.state) {
-                    ScrobblerState.Disconnected -> "Last.fm: not connected"
-                    ScrobblerState.NeedsReconnect -> "Last.fm: connect again"
-                    else -> "Last.fm: connected as ${status.userName}"
-                }
-                Line(text, t.text("settings.statusTextSize", "color.text.primary"), maxLines = 2)
+                val working = status.setUp && status.error == null
+                StatusDot(if (working) "color.status.lastFmDot" else "color.status.lastFmOff")
+                Line(
+                    HistoryWords.syncStatus(status.setUp, status.syncing, status.syncedAtMs, nowMs, zone),
+                    t.text("settings.statusTextSize", "color.text.primary"),
+                    maxLines = 2,
+                )
             }
-            val note = status.error ?: status.queue.takeIf { status.state == ScrobblerState.Failing }
-            if (note != null && !busy) Line(note, t.text("settings.valueSize", "color.text.muted"), maxLines = 4)
+            if (status.setUp && status.repo != null) Line(status.repo, t.text("settings.valueSize", "color.text.muted"))
+            if (status.error != null && !status.settingUp) Line(status.error, t.text("settings.valueSize", "color.text.muted"), maxLines = 4)
         }
         when {
-            busy -> {}
-            connected -> ChipButton("Disconnect", onClick = actions.disconnect)
-            else -> ChipButton("Connect", onClick = actions.startConnecting)
+            status.settingUp -> {}
+            status.setUp -> ChipButton("Stop Syncing", onClick = actions.stopSyncing.takeUnless { status.syncing })
+            else -> ChipButton("Set Up", onClick = actions.startSettingUp)
         }
     }
-    if (status.signingIn) ConnectForm(status, actions)
+    if (status.settingUp) SetUpForm(status, actions)
 }
 
 /**
- * The Last.fm username (or email) and password, sent once to Last.fm's sign-in for
- * phone apps; AudioFool keeps only the session. The name starts as the last one
- * connected ("connect again"). The password is held only while the form shows (not
- * in saved state), drawn as dots, and offered to the phone's password manager.
- *
- * While the phone has no API key saved ([LastFm.Status.needsKey]), the API key and
- * shared secret come first, labelled and shown in plain text as in the desktop's
- * Last.fm window and 0.8.x's form; they are saved with the session.
+ * The repository ("owner/name", or its address pasted from GitHub) and the token, a
+ * fine-grained one limited to that repository (Contents: read and write). The token is
+ * held only while the form shows (not in saved state), drawn as dots, and saved
+ * encrypted on this phone; it is never shown again.
  */
 @Composable
-private fun ConnectForm(status: LastFm.Status, actions: LastFmActions) {
+private fun SetUpForm(status: Listens.SyncStatus, actions: HistorySyncActions) {
     val t = LocalAppTheme.current
-    var apiKey by rememberSaveable { mutableStateOf("") }
-    var secret by rememberSaveable { mutableStateOf("") }
-    var userName by rememberSaveable(status.userName) { mutableStateOf(status.userName.orEmpty()) }
-    var password by remember { mutableStateOf("") }
-    val keysReady = !status.needsKey || (apiKey.isNotBlank() && secret.isNotBlank())
-    val canSend = keysReady && userName.isNotBlank() && password.isNotEmpty() && !status.sending
-    val send = { actions.connect(apiKey, secret, userName, password) }
+    var repo by rememberSaveable(status.repo) { mutableStateOf(status.repo.orEmpty()) }
+    var token by remember { mutableStateOf("") }
+    val canSend = repo.isNotBlank() && token.isNotBlank() && !status.sending
+    val send = { actions.saveAndSync(repo, token) }
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(start = t.dp("settings.rowPaddingX"), end = t.dp("settings.rowPaddingX"), bottom = t.dp("lastFm.formPaddingBottom")),
-        verticalArrangement = Arrangement.spacedBy(t.dp("lastFm.formGap")),
+            .padding(start = t.dp("settings.rowPaddingX"), end = t.dp("settings.rowPaddingX"), bottom = t.dp("form.formPaddingBottom")),
+        verticalArrangement = Arrangement.spacedBy(t.dp("form.formGap")),
     ) {
-        val message = t.text("lastFm.messageSize", "color.text.secondary")
-        if (status.needsKey) Line("The API key and shared secret from your Last.fm API account (the desktop's work here too).", message, maxLines = 4)
-        Line("Sign in with your Last.fm username and password. AudioFool keeps the session Last.fm gives back, never the password.", message, maxLines = 4)
-        if (status.error != null) Line(status.error, t.text("lastFm.messageSize", "color.text.primary"), maxLines = 4)
-        if (status.needsKey) {
-            FormField("API key", apiKey, null, KeyboardType.Ascii, ImeAction.Next) { apiKey = it.trim() }
-            FormField("Shared secret", secret, null, KeyboardType.Ascii, ImeAction.Next) { secret = it.trim() }
+        val message = t.text("form.messageSize", "color.text.secondary")
+        Line(
+            "Your listens sync through a private GitHub repository of yours, with a token that can read and write its contents. The token is kept on this phone, encrypted.",
+            message,
+            maxLines = 5,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(t.dp("form.buttonGap"))) {
+            ChipButton("New Repository", onClick = { actions.openLink(NEW_REPOSITORY_URL) })
+            ChipButton("New Token", onClick = { actions.openLink(NEW_TOKEN_URL) })
         }
-        FormField("Username", userName, ContentType.Username, KeyboardType.Email, ImeAction.Next) { userName = it.trim() }
-        FormField("Password", password, ContentType.Password, KeyboardType.Password, ImeAction.Done, hidden = true, onDone = send.takeIf { canSend }) { password = it }
+        if (status.formError != null) Line(status.formError, t.text("form.messageSize", "color.text.primary"), maxLines = 4)
+        FormField("Repository", repo, null, KeyboardType.Uri, ImeAction.Next) { repo = it.trim() }
+        FormField("Token", token, null, KeyboardType.Password, ImeAction.Done, hidden = true, onDone = send.takeIf { canSend }) { token = it.trim() }
         ButtonRow {
-            if (status.sending) Line("Signing in…", message, Modifier.weight(1f))
-            ChipButton("Cancel", onClick = actions.cancel)
-            ChipButton("Connect", onClick = send.takeIf { canSend })
+            if (status.sending) Line("Syncing…", message, Modifier.weight(1f))
+            ChipButton("Cancel", onClick = actions.cancel.takeUnless { status.sending })
+            ChipButton("Save and Sync", onClick = send.takeIf { canSend })
         }
     }
 }
+
+/** GitHub's pages for a new repository and a new fine-grained token: the desktop's `HistorySyncViewModel`'s. */
+const val NEW_REPOSITORY_URL = "https://github.com/new"
+const val NEW_TOKEN_URL = "https://github.com/settings/personal-access-tokens/new"
 
 @Composable
 private fun ButtonRow(content: @Composable RowScope.() -> Unit) {
     val t = LocalAppTheme.current
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(t.dp("lastFm.buttonGap"), Alignment.End),
+        horizontalArrangement = Arrangement.spacedBy(t.dp("form.buttonGap"), Alignment.End),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
@@ -261,7 +264,7 @@ private fun FormField(
 ) {
     val t = LocalAppTheme.current
     val shape = RoundedCornerShape(t.radius("radius.surface"))
-    // Focused, the whole box and `lastFm.formGap` under it stay above the keyboard (the UI/UX review
+    // Focused, the whole box and `form.formGap` under it stay above the keyboard (the UI/UX review
     // of 2026-11-22, finding 7): Android shows only the line being typed, and settled with the
     // box's foot under the keyboard. Asked again at each step of the keyboard sliding up.
     val density = LocalDensity.current
@@ -269,22 +272,22 @@ private fun FormField(
     var focused by remember { mutableStateOf(false) }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val keyboard = WindowInsets.ime.getBottom(density)
-    val clearance = with(density) { t.dp("lastFm.formGap").toPx() }
+    val clearance = with(density) { t.dp("form.formGap").toPx() }
     LaunchedEffect(focused, keyboard, size) {
         if (focused && size != IntSize.Zero) requester.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + clearance))
     }
-    Column(verticalArrangement = Arrangement.spacedBy(t.dp("lastFm.fieldLabelGap"))) {
-        Line(label, t.text("lastFm.fieldLabelSize", "color.text.muted"))
+    Column(verticalArrangement = Arrangement.spacedBy(t.dp("form.fieldLabelGap"))) {
+        Line(label, t.text("form.fieldLabelSize", "color.text.muted"))
         BasicTextField(
             value = value,
             onValueChange = onValue,
-            modifier = Modifier.fillMaxWidth().height(t.dp("lastFm.fieldHeight"))
+            modifier = Modifier.fillMaxWidth().height(t.dp("form.fieldHeight"))
                 .bringIntoViewRequester(requester)
                 .onSizeChanged { size = it }
                 .onFocusChanged { focused = it.isFocused }
                 .then(if (contentType != null) Modifier.semantics { this.contentType = contentType } else Modifier),
             singleLine = true,
-            textStyle = t.text("lastFm.fieldTextSize", "color.text.primary"),
+            textStyle = t.text("form.fieldTextSize", "color.text.primary"),
             cursorBrush = SolidColor(t.color("color.accent.playback")),
             visualTransformation = if (hidden) PasswordVisualTransformation() else VisualTransformation.None,
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = keyboardType, imeAction = imeAction),
@@ -294,7 +297,7 @@ private fun FormField(
                     Modifier
                         .fillMaxWidth()
                         .tokenSurface(shape, t.color("color.panel.bg"), t.shadow("shadow.searchInset"), t.color("color.panel.border"), t.dp("borderWidth"))
-                        .padding(horizontal = t.dp("lastFm.fieldPaddingX")),
+                        .padding(horizontal = t.dp("form.fieldPaddingX")),
                     contentAlignment = Alignment.CenterStart,
                 ) { field() }
             },
