@@ -11,6 +11,28 @@ both test lists as they stood at 0.5.1, with every result the user reported.
 
 ## From HANDOFF.md
 
+### Moved out of HANDOFF.md on 2026-12-03 (after 0.25.0)
+
+From *How the user works*, shortened there:
+
+- **Asks before a change to the spec or to stored data is fine; they expect it** (CLAUDE.md).
+  The username-and-password sign-in was asked as a trade-off first (the key inside every APK),
+  then built on "Yes, build it".
+- **Copies example lines literally:** given `audiofool.lastfm.apiKey=<your API key>`, they kept
+  the `<` `>` around the value. Write placeholders that can't be pasted wrongly (say "after the
+  `=`, nothing else"), and check a pasted config line by its shape (masked, or a regex count),
+  never by printing it. Asked first, then stripped the brackets with `sed` in place.
+- Plugs a phone in when asked (for debugging; installs come from releases now), with debugging
+  on. Its first connection needs "Allow USB debugging" on the phone (both done by 2026-11-05).
+
+- **0.24.1** (74, 2026-12-01): the audio path panel (spec 6.5); the track count in the quality's grey.
+- **0.24.0** (73, 2026-11-23): EQ apps such as Wavelet reach the shared output (spec 6.1;
+  `playback/EffectsSession.kt`). Wavelet not yet tried on the S24. Still open if the user wants it:
+  a built-in EQ ported from the desktop (`C:\MusicPlayer\docs\equalizer-plan.md`). The user's Peace
+  presets for Wavelet's import (not tried yet): `dist/wavelet-presets/`.
+- **Before it:** 0.23.4 (72) back to 0.21.0 (65, playlists and the heart; making other playlists
+  is for later, the user's words) and older: `design/progress.md` (Sessions, and each decision).
+
 ### Moved out of HANDOFF.md on 2026-12-01 (0.24.1)
 
 - **0.24.0** (versionCode 73), published 2026-11-23 as the pre-release

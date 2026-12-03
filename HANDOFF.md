@@ -30,13 +30,10 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
   `gh api repos/mpaulrenlund/audiofool-listens/contents/listens/<file> -H "Accept:
   application/vnd.github.raw+json"` shows what the phones and the desktop uploaded. Never write there.
-- **0.24.1** (74, 2026-12-01): the audio path panel (spec 6.5); the track count in the quality's grey.
-- **0.24.0** (73, 2026-11-23): EQ apps such as Wavelet reach the shared output (spec 6.1;
-  `playback/EffectsSession.kt`). Wavelet not yet tried on the S24. Still open if the user wants it:
-  a built-in EQ ported from the desktop (`C:\MusicPlayer\docs\equalizer-plan.md`). The user's Peace
-  presets for Wavelet's import (not tried yet): `dist/wavelet-presets/`.
-- **Before it:** 0.23.4 (72) back to 0.21.0 (65, playlists and the heart; making other playlists
-  is for later, the user's words) and older: `design/progress.md` (Sessions, and each decision).
+- **Before it:** 0.24.1 (74, the audio path panel) back to 0.21.0 (65, playlists and the heart;
+  making other playlists is for later, the user's words) and older: `design/progress.md`. Still
+  open from 0.24.0: Wavelet untried on the S24; a built-in EQ if the user wants it
+  (`C:\MusicPlayer\docs\equalizer-plan.md`); the Peace presets in `dist/wavelet-presets/`.
 - **Next build:** 0.25.1 for fixes, 0.26.0 for new features (confirm the number with the user);
   **versionCode 76**. The emulator has 0.25.0. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
@@ -95,14 +92,10 @@ listed under *Other docs* at the end: read each only when the work touches it.
   the matching items in `design/progress.md` and push, leaving open what the sentence doesn't
   cover.
 - **Asks before a change to the spec or to stored data is fine; they expect it** (CLAUDE.md).
-  The username-and-password sign-in was asked as a trade-off first (the key inside every APK),
-  then built on "Yes, build it".
-- **Copies example lines literally:** given `audiofool.lastfm.apiKey=<your API key>`, they kept
-  the `<` `>` around the value. Write placeholders that can't be pasted wrongly (say "after the
-  `=`, nothing else"), and check a pasted config line by its shape (masked, or a regex count),
-  never by printing it. Asked first, then stripped the brackets with `sed` in place.
-- Plugs a phone in when asked (for debugging; installs come from releases now), with debugging
-  on. Its first connection needs "Allow USB debugging" on the phone (both done by 2026-11-05).
+- **Copies example lines literally** (kept the `<` `>` of a placeholder once): write
+  placeholders that can't be pasted wrongly, and check a pasted secret by its shape, never by
+  printing it.
+- Plugs a phone in when asked (for debugging), with USB debugging allowed on both.
 - Label any comparison picture (which phone, which theme) and leave a gap between its parts: an
   unlabelled stack of the S24's seekbar over the M21's read as "two waveforms".
 
