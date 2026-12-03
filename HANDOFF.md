@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-02 (0.25.0 released: Last.fm replaced by AudioFool's own listening record and its GitHub sync). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-03 (0.25.0 on both phones: their listens reach GitHub and the desktop). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -17,12 +17,19 @@ listed under *Other docs* at the end: read each only when the work touches it.
   same day, its `docs/listening-history.md` is the contract). Every listen recorded as device
   `phone` (both phones), synced with the desktop's through the private repo
   `mpaulrenlund/audiofool-listens` with a token typed in Settings › History Sync; Listening History
-  rebuilt on it (spec 4.5, 4.7, 7). Committed (`bac4cbd`, `3f96c2a`, bump `d81789b`), on the
-  emulator; not yet on a phone, and the real GitHub sync is untried until the user types the token
-  (*To test on the S24* and *the M21*, "Listening History on the record"). The user's calls: keep
+  rebuilt on it (spec 4.5, 4.7, 7). Committed (`bac4cbd`, `3f96c2a`, bump `d81789b`), installed on
+  both phones, **sync confirmed by the user** (2026-12-02): the S24's two Casiopea plays and the
+  M21's two 311 plays are in the repo's one `phone-2026-12.json`, and the desktop shows them. The
+  rest of "Listening History on the record" in the test lists is still open. The user's calls: keep
   `tools/build.sh`'s Last.fm key check; Last.fm's leftovers on the phones (SharedPreferences
   `lastfm`, `no_backup/scrobbles.json`) stay, unread. No separate Last.fm import on the phone: the
-  desktop's `lastfm-*` files arrive by sync.
+  desktop's `lastfm-*` files arrive by sync. **No sync on pause** (2026-12-03, "It's fine as is"):
+  a phone sends its listens at start, after a play once 5 minutes have passed, when the queue ends,
+  when the app goes out of sight and when Listening History opens; don't offer more triggers.
+- **Reading the sync repo from this PC:** `marcusrenlund` is a collaborator on the private
+  `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
+  `gh api repos/mpaulrenlund/audiofool-listens/contents/listens/<file> -H "Accept:
+  application/vnd.github.raw+json"` shows what the phones and the desktop uploaded. Never write there.
 - **0.24.1** (74, 2026-12-01): the audio path panel (spec 6.5); the track count in the quality's grey.
 - **0.24.0** (73, 2026-11-23): EQ apps such as Wavelet reach the shared output (spec 6.1;
   `playback/EffectsSession.kt`). Wavelet not yet tried on the S24. Still open if the user wants it:
@@ -38,7 +45,7 @@ listed under *Other docs* at the end: read each only when the work touches it.
   went out in 0.23.3; next on its roadmap: 3, 4, 5 (and 9, 10, 11). Mark each one built there with its version.
 - **Waiting on the user's phone tests:** the unticked items in *To test on the S24* and *To test
   on the M21* in `design/progress.md`, newest build first. Nothing from 0.9.0 to 0.24.1 has been
-  reported yet (the last report, on 0.8.1: "looks its working on both devices"). When the user
+  reported yet (0.25.0's sync has: see above) (the last report, on 0.8.1: "looks its working on both devices"). When the user
   says how a build feels, tick the matching items in both lists and push, leaving open what the
   sentence doesn't cover. What to listen for and ask for each build is in the archived handoff:
   `design/progress-archive.md`, *HANDOFF.md as of 2026-11-11*, the bullet *First thing in the

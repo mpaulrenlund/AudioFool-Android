@@ -91,6 +91,13 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-03, after 0.25.0 (no build): **the sync timing stays as it is** (the user's call: "It's fine
+as is"). Offered: a sync when playback pauses, after the M21's two 311 plays waited from 15:47 to
+15:53 for Listening History to open (pausing starts no sync). Turned down; don't offer it again.
+First phone results, 2026-12-02 (the repo read from this PC): both phones set up, the S24's two
+Casiopea plays and the M21's two 311 plays merged into one `phone-2026-12.json` without loss, the
+desktop shows them.
+
 2026-12-02, for 0.25.0: **Last.fm replaced by AudioFool's own listening record** (the user's
 call, after Last.fm put reading a user's history behind Pro on 2026-12-01; the desktop did it first,
 the same day, and its `docs/listening-history.md` is the contract both apps follow). Ported from the
@@ -1750,13 +1757,13 @@ its own section at the top, as before. (From …) says which build first asked.
 
 ### Listening History on the record; History Sync (from 0.25.0)
 
-- [ ] Settings › History Sync › Set Up: paste the repository (`mpaulrenlund/audiofool-listens`) and a
+- [x] Settings › History Sync › Set Up: paste the repository (`mpaulrenlund/audiofool-listens`) and a
   fine-grained token for it (Contents: read and write; the desktop's can be reused, or make one with
   New Token). Save and Sync: "Last synced at …" and the repository under it.
 - [ ] Listening History: the desktop's plays and the Last.fm history are there (All: about 13,000
   plays from Dec 2025); 1W · 1M · 3M · YTD · 2025 · All each change the totals and lists.
-- [ ] Play a song for over a minute, then open Listening History: it is at the top of RECENTLY
-  PLAYED with "· Phone". On the desktop, open Listening History: the same play is there.
+- [x] Play a song for over a minute, then open Listening History: it is at the top of RECENTLY
+  PLAYED with "· Phone". On the desktop, open Listening History: the same play is there. (2026-12-02: Casiopea, in the repo and on the desktop)
 - [ ] Skip a song after 20 s: no play, but Minutes goes up.
 - [ ] Swipe the app away mid-song after a minute: reopened, the play is kept (saved every 30 s).
 - [ ] A wrong token: the reason in plain words; Stop Syncing forgets it.
@@ -2196,8 +2203,8 @@ Sorted on 2026-10-30, as the S24's list above.
 
 ### Listening History on the record; History Sync (from 0.25.0)
 
-- [ ] Set up History Sync as on the S24 (the same repository; a token typed here too). Plays from the
-  M21 show "· Phone" too, the same as the S24's (both phones are `phone`).
+- [x] Set up History Sync as on the S24 (the same repository; a token typed here too). Plays from the
+  M21 show "· Phone" too, the same as the S24's (both phones are `phone`). (2026-12-02: 311, on the M21 and the desktop)
 - [ ] The period switch's six words fit one row; the form's fields stay clear of the keyboard.
 
 ### Audio path; the track count's grey (from 0.24.1)
