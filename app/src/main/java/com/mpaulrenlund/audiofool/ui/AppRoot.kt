@@ -143,6 +143,8 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
             // Spec 5: the artist's and the album's names open them; back returns to Now Playing.
             openArtist = { track -> artistRouteFor(track, app.library.state.value.library)?.let(nav::open) },
             openAlbum = { track -> albumRouteFor(track, app.library.state.value.library)?.let(nav::open) },
+            // Spec 6.6 (2026-12-04): the cover menu's Play On, where Google Cast is there.
+            playOn = app.casting,
         )
     }
     val geniusActions = remember {

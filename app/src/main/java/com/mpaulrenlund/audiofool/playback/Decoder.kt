@@ -135,8 +135,11 @@ class Decoder private constructor(
     }
 
     /** Moves to [ms] into the track. False when BASS can't seek there. */
-    fun seek(ms: Long): Boolean {
-        val bytes = BASS.BASS_ChannelSeconds2Bytes(handle, maxOf(0L, ms) / 1000.0)
+    fun seek(ms: Long): Boolean = seekSeconds(maxOf(0L, ms) / 1000.0)
+
+    /** Moves to [seconds] into the track, to the frame (Play On's WAV, whose byte ranges map to frames). */
+    fun seekSeconds(seconds: Double): Boolean {
+        val bytes = BASS.BASS_ChannelSeconds2Bytes(handle, maxOf(0.0, seconds))
         if (bytes < 0 || !BASS.BASS_ChannelSetPosition(handle, bytes, BASS.BASS_POS_BYTE)) return false
         startSeconds = BASS.BASS_ChannelBytes2Seconds(handle, bytes)
         framesDecoded = 0

@@ -154,6 +154,10 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
+    // Play On (2026-12-04, the user's call): Google Cast to speakers and TVs, through Google Play
+    // services. The first library from outside AndroidX and Kotlin; the user chose it over our own client.
+    implementation(libs.play.services.cast.framework)
+    implementation(libs.androidx.mediarouter)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 

@@ -19,6 +19,8 @@ import com.mpaulrenlund.audiofool.ui.Browse
 import com.mpaulrenlund.audiofool.ui.LocalBarInsets
 import com.mpaulrenlund.audiofool.ui.NowPlayingActions
 import com.mpaulrenlund.audiofool.ui.NowPlayingScreen
+import com.mpaulrenlund.audiofool.ui.PlayOnDevice
+import com.mpaulrenlund.audiofool.ui.PlayOnModel
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,20 +62,30 @@ class ThemeLabMenuTest {
      * phone's speaker ("art-menu"), checked through a USB DAC's bit-perfect path
      * ("art-menu-bp-on"), and checked but greyed out over Bluetooth ("art-menu-bp-greyed").
      */
-    private fun artMenu(device: String, dark: Boolean, name: String = "art-menu", bitPerfect: Boolean = false, greyed: Boolean = false) {
+    private fun artMenu(
+        device: String,
+        dark: Boolean,
+        name: String = "art-menu",
+        bitPerfect: Boolean = false,
+        greyed: Boolean = false,
+        playOn: PlayOnModel? = null,
+        playOnList: Boolean = false,
+    ) {
+        val casting = playOn?.playingOn
         val readout = when {
-            greyed -> OutputReadout.describe(OutputRoute.Bluetooth.label, OutputPath.Shared, 48000, 0, 96000, false)
+            casting != null -> "$casting · Google Cast"
+            greyed ->OutputReadout.describe(OutputRoute.Bluetooth.label, OutputPath.Shared, 48000, 0, 96000, false)
             bitPerfect -> OutputReadout.describe("Shanling UA2 Plus", OutputPath.BitPerfect, 96000, 24, 96000, false)
             else -> OutputReadout.describe(OutputRoute.Speaker.label, OutputPath.Shared, 48000, 0, 96000, false)
         }
         val nowPlaying = NowPlaying().apply {
             showForPictures(ThemeLabFixtures.nowPlayingTrack, playing = true, index = 2, size = 10, positionMs = ThemeLabFixtures.NOW_PLAYING_POSITION_MS, waveform = ThemeLabFixtures.mockupWaveform,
-                readout = readout, bitPerfect = bitPerfect, bitPerfectGreyed = greyed)
+                readout = readout, bitPerfect = bitPerfect, bitPerfectGreyed = greyed || casting != null, castingTo = casting)
         }
         compose.setContent {
             AudioFoolTheme(AppTheme(dark, tokens)) {
                 CompositionLocalProvider(LocalBarInsets provides WindowInsets(top = 28.dp, bottom = 20.dp)) {
-                    NowPlayingScreen(nowPlaying, NowPlayingActions(), AppActions(), version = "0.7.0", artMenuForPictures = "1200 × 1200")
+                    NowPlayingScreen(nowPlaying, NowPlayingActions(playOn = playOn), AppActions(), version = "0.7.0", artMenuForPictures = "1200 × 1200", playOnListForPictures = playOnList)
                 }
             }
         }
@@ -85,6 +97,34 @@ class ThemeLabMenuTest {
     @Test @Config(qualifiers = ThemeLabTest.S24) fun art_menu_s24_light() = artMenu("s24", dark = false)
     @Test @Config(qualifiers = ThemeLabTest.M21) fun art_menu_m21_dark() = artMenu("m21", dark = true)
     @Test @Config(qualifiers = ThemeLabTest.M21) fun art_menu_m21_light() = artMenu("m21", dark = false)
+
+    /**
+     * Play On (spec 6.6, 2026-12-04): the cover menu with its Play On row where Google Cast is
+     * there, the phone playing ("art-menu-play-on"); and its list with two made-up devices, the
+     * Living Room playing ("play-on-list"; the readout says so, Bit-Perfect greyed).
+     */
+    private class PictureDevices(override val playingOn: String?, override val devices: List<PlayOnDevice>) : PlayOnModel {
+        override val available = true
+        override val connectingTo: String? = null
+        override val needsPermission = false
+        override fun refreshPermission() {}
+        override fun startLooking() {}
+        override fun stopLooking() {}
+        override fun choose(id: String) {}
+        override fun choosePhone() {}
+    }
+
+    private val twoDevices = listOf(PlayOnDevice("1", "Living Room"), PlayOnDevice("2", "Office TV"))
+
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun art_menu_play_on_s24_dark() = artMenu("s24", true, "art-menu-play-on", playOn = PictureDevices(null, twoDevices))
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun art_menu_play_on_s24_light() = artMenu("s24", false, "art-menu-play-on", playOn = PictureDevices(null, twoDevices))
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun art_menu_play_on_m21_dark() = artMenu("m21", true, "art-menu-play-on", playOn = PictureDevices(null, twoDevices))
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun art_menu_play_on_m21_light() = artMenu("m21", false, "art-menu-play-on", playOn = PictureDevices(null, twoDevices))
+
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun play_on_list_s24_dark() = artMenu("s24", true, "play-on-list", playOn = PictureDevices("Living Room", twoDevices), playOnList = true)
+    @Test @Config(qualifiers = ThemeLabTest.S24) fun play_on_list_s24_light() = artMenu("s24", false, "play-on-list", playOn = PictureDevices("Living Room", twoDevices), playOnList = true)
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun play_on_list_m21_dark() = artMenu("m21", true, "play-on-list", playOn = PictureDevices("Living Room", twoDevices), playOnList = true)
+    @Test @Config(qualifiers = ThemeLabTest.M21) fun play_on_list_m21_light() = artMenu("m21", false, "play-on-list", playOn = PictureDevices("Living Room", twoDevices), playOnList = true)
 
     @Test @Config(qualifiers = ThemeLabTest.S24) fun art_menu_bp_on_s24_dark() = artMenu("s24", dark = true, name = "art-menu-bp-on", bitPerfect = true)
     @Test @Config(qualifiers = ThemeLabTest.S24) fun art_menu_bp_on_s24_light() = artMenu("s24", dark = false, name = "art-menu-bp-on", bitPerfect = true)

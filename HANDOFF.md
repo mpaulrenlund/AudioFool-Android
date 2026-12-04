@@ -34,6 +34,12 @@ listed under *Other docs* at the end: read each only when the work touches it.
   making other playlists is for later, the user's words) and older: `design/progress.md`. Still
   open from 0.24.0: Wavelet untried on the S24; a built-in EQ if the user wants it
   (`C:\MusicPlayer\docs\equalizer-plan.md`); the Peace presets in `dist/wavelet-presets/`.
+- **Built, not released (2026-12-04): Play On**, Google Cast from Now Playing's cover menu to the
+  user's Sony HT-A7000 soundbar (spec 6.6; decisions in `design/progress.md`, code in
+  `docs/code-map.md`). Adds Google's Cast library (the user's call). Core tests, app tests and
+  screenshots pass; **nothing of it has met a real Cast device** (none here, and the emulator can't
+  see one): the S24 list *Play On* in `design/progress.md` is what to try. Release it as 0.26.0
+  once the user says so.
 - **Next build:** 0.25.1 for fixes, 0.26.0 for new features (confirm the number with the user);
   **versionCode 76**. The emulator has 0.25.0. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.

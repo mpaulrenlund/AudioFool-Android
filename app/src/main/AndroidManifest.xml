@@ -22,6 +22,13 @@
          the user once to let AudioFool install apps ("Install unknown apps"). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Play On (2026-12-04): a Cast device on the Wi-Fi fetches the song from the phone. Android 17
+         asks before an app talks to the local network (asked when Play On first opens); the phone's
+         address, and the Wi-Fi and CPU kept awake while casting with the screen off. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <application
         android:name=".AudioFoolApp"
         android:allowBackup="false"
@@ -32,6 +39,11 @@
         android:supportsRtl="false"
         android:theme="@style/Theme.AudioFool"
         android:usesCleartextTraffic="${usesCleartextTraffic}">
+
+        <!-- Play On: Google Cast's options (the Default Media Receiver, no Cast notification of its own). -->
+        <meta-data
+            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="com.mpaulrenlund.audiofool.cast.CastOptionsProvider" />
 
         <service
             android:name=".playback.PlaybackService"

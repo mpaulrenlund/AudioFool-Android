@@ -63,8 +63,18 @@ class Player(
     private val waveforms: WaveformReader,
     private val routes: OutputRoutes,
     private val settings: AppSettings,
-) : OutputStage.Listener {
+) : OutputStage.Listener, RemoteOutput.Listener {
     private val main = Handler(Looper.getMainLooper())
+
+    /**
+     * The Cast device playing in the phone's place (Play On, 2026-12-04), or null. While it is
+     * set the output stage is stopped: the queue, the order and the listening record stay
+     * here, and each song goes to the device ([RemoteOutput.load]) as the last one ends.
+     */
+    private var remote: RemoteOutput? = null
+
+    /** Songs in a row the device couldn't play: past [MAX_REMOTE_FAILURES], it stops trying. */
+    private var remoteFailures = 0
 
     /** The session the shared output plays in, announced to EQ apps such as Wavelet while playing (2026-11-23). */
     private val effects = EffectsSession.create(context)
@@ -173,14 +183,15 @@ class Player(
      * from the speaker to a just-plugged DAC by itself, loud).
      */
     private fun pluggedIn() {
-        if (!state.isPlaying) return
+        // Casting, the phone plays nothing: a plug changes nothing.
+        if (!state.isPlaying || remote != null) return
         android.util.Log.i(TAG, "paused: a USB DAC or headphones were plugged in")
         pause()
     }
 
     /** A USB or wired device came or went (main thread): a play from outside just before it is undone. */
     private fun plugged() {
-        if (plugGuard.plugged(SystemClock.elapsedRealtime()) && state.isPlaying) {
+        if (plugGuard.plugged(SystemClock.elapsedRealtime()) && state.isPlaying && remote == null) {
             android.util.Log.i(TAG, "play from outside undone: a device was plugged in or out")
             pause()
         }
@@ -195,6 +206,11 @@ class Player(
             startAt(index, state.heldPositionMs)
             return
         }
+        remote?.let {
+            it.play()
+            setPlaying(true)
+            return
+        }
         if (!requestFocus()) return
         engine.resume()
         setPlaying(true)
@@ -202,7 +218,7 @@ class Player(
 
     fun pause() {
         plugGuard.settled()
-        if (engaged) engine.pause()
+        if (engaged) remote?.pause() ?: engine.pause()
         state.heldPositionMs = positionMs()
         setPlaying(false)
         save()
@@ -244,8 +260,13 @@ class Player(
         val to = ms.coerceIn(0, maxOf(0, track.durationMs))
         state.heldPositionMs = to
         if (engaged) {
-            seeksAsked++
-            engine.seek(to)
+            val r = remote
+            if (r != null) {
+                r.seek(to)
+            } else {
+                seeksAsked++
+                engine.seek(to)
+            }
         }
         save()
         onChange()
@@ -256,7 +277,8 @@ class Player(
         state.shuffle = !state.shuffle
         if (queue.isNotEmpty()) {
             order.reset(queue.size, heardIndex.coerceAtLeast(0), state.shuffle)
-            if (engaged) engine.setUpcoming(upcomingAfter(decodingIndex))
+            // Casting, the next song is worked out when this one ends.
+            if (engaged && remote == null) engine.setUpcoming(upcomingAfter(decodingIndex))
         }
         save()
         onChange()
@@ -272,6 +294,19 @@ class Player(
     fun letGoOf(root: String) {
         if (!engaged) return
         val on = { t: Track -> LibraryRelocator.isUnder(t.filePath, root) }
+        remote?.let { r ->
+            // Casting: the device stops fetching the song (the server lets go of the file itself).
+            val heard = queue.getOrNull(heardIndex)
+            if (heard != null && on(heard)) {
+                state.heldPositionMs = positionMs()
+                r.pause()
+                engaged = false
+                setPlaying(false)
+                save()
+                onChange()
+            }
+            return
+        }
         val heard = queue.getOrNull(heardIndex)
         val decoding = queue.getOrNull(decodingIndex)
         if ((heard != null && on(heard)) || (decoding != null && on(decoding))) {
@@ -303,6 +338,11 @@ class Player(
     /** Where in the heard track the speakers are. */
     fun positionMs(): Long {
         // Paused, the place is held (pause and seek set it), and the screens recompose on it.
+        remote?.let { r ->
+            if (!engaged || !state.isPlaying) return state.heldPositionMs
+            val track = state.track ?: return state.heldPositionMs
+            return r.positionMs().coerceIn(0, maxOf(0, track.durationMs))
+        }
         if (!engaged || !engineMade || !state.isPlaying) return state.heldPositionMs
         // A seek the output hasn't carried out yet: where it is going, not where it was (0.4.1, the S24).
         if (engine.seeksDone < seeksAsked) return state.heldPositionMs
@@ -325,7 +365,7 @@ class Player(
 
     /** The BP button and the Settings chip: on or off, saved; nothing where it is greyed out. */
     fun toggleBitPerfect() {
-        if (routes.greyed) return
+        if (routes.greyed || remote != null) return
         val on = !routes.bitPerfectOn
         // 0.4.4, the user's call after Bit-Perfect off came back far too loud on the S24: with the
         // driver holding the DAC, BP off pauses; Android then sets the DAC's volume its own way, and
@@ -343,12 +383,13 @@ class Player(
     private fun routeChanged() {
         // Android moves a shared output by itself; a bit-perfect one (or one that
         // could now be) is opened again the new route's way.
-        if (engaged && engineMade && (routes.bitPerfectOn || engine.openedPath != OutputPath.Shared)) engine.reconfigure()
+        if (remote == null && engaged && engineMade && (routes.bitPerfectOn || engine.openedPath != OutputPath.Shared)) engine.reconfigure()
         showRoute()
     }
 
     private fun showRoute() {
-        state.bitPerfectGreyed = routes.greyed
+        // Casting, the device does its own conversion: Bit-Perfect can't apply (spec 6.6).
+        state.bitPerfectGreyed = routes.greyed || remote != null
         showOutput()
         // The system output's rate settles once the track plays: look again shortly.
         main.removeCallbacks(readoutAgain)
@@ -457,7 +498,10 @@ class Player(
 
     // ---- the output stage's news (its thread) ----
 
+    // News the output stage sent before Play On stopped it is old by the time it lands: dropped while casting.
+
     override fun onDecoding(track: Track) = main.post {
+        if (remote != null) return@post
         val index = indexOf(track, near = decodingIndex)
         if (index < 0) return@post
         decodingIndex = index
@@ -465,7 +509,7 @@ class Player(
     }.let { }
 
     override fun onHeard(track: Track?) = main.post {
-        if (track == null) return@post
+        if (track == null || remote != null) return@post
         val index = indexOf(track, near = heardIndex)
         if (index < 0) return@post
         android.util.Log.i(TAG, "heard ${track.displayTitle} · ${outputStats()}")
@@ -490,11 +534,13 @@ class Player(
     }.let { }
 
     override fun onOutputLost() = main.post {
+        if (remote != null) return@post
         android.util.Log.i(TAG, "the USB DAC went away: paused")
         if (state.isPlaying) pause()
     }.let { }
 
     override fun onFinished() = main.post {
+        if (remote != null) return@post
         // The end of the queue: back to its start, paused, so Play plays it again.
         engaged = false
         setPlaying(false)
@@ -513,6 +559,19 @@ class Player(
     // ---- inside ----
 
     private fun startAt(index: Int, positionMs: Long) {
+        remote?.let { r ->
+            // Casting: no audio focus (the phone makes no sound); the device fetches the song.
+            engaged = true
+            heardIndex = index
+            decodingIndex = index
+            state.heldPositionMs = positionMs
+            showHeard(index)
+            r.load(queue[index], positionMs, play = true)
+            logSent(queue[index], r)
+            setPlaying(true)
+            save()
+            return
+        }
         if (!requestFocus()) return
         val wrap = state.repeat == RepeatMode.All
         val candidates = order.candidates(index, forward = true, wrap = wrap).map { queue[it] }
@@ -532,10 +591,140 @@ class Player(
         state.heldPositionMs = 0
         showHeard(index)
         if (engaged) {
-            engine.start(candidates, 0, play = state.isPlaying)
+            val r = remote
+            if (r != null) {
+                r.load(queue[index], 0, play = state.isPlaying)
+                logSent(queue[index], r)
+            } else {
+                engine.start(candidates, 0, play = state.isPlaying)
+            }
         }
         save()
         onChange()
+    }
+
+    // ---- Play On: a Cast device in the phone's place (spec 6.6; 2026-12-04, the user's request) ----
+
+    /** The device playing in the phone's place, or null. */
+    val castingTo: String? get() = remote?.name
+
+    /**
+     * Hands the queue to [output] (Play On): the phone stops, and the song goes on on the
+     * device from where it was heard, playing if it was. With nothing queued, the device
+     * waits for the first song.
+     */
+    fun castTo(output: RemoteOutput) {
+        if (remote === output) return
+        val wasPlaying = state.isPlaying
+        val at = positionMs()
+        remote?.let { it.listener = null }
+        if (engaged && engineMade && remote == null) engine.stop()
+        effects.close()
+        unregisterNoisy()
+        audioManager.abandonAudioFocusRequest(focusRequest)
+        resumeOnFocusGain = false
+        remote = output
+        remoteFailures = 0
+        output.listener = this
+        state.castingTo = output.name
+        engaged = false
+        state.heldPositionMs = at
+        android.util.Log.i(TAG, "casting to ${output.name}")
+        if (heardIndex in queue.indices && queue[heardIndex] === state.track) {
+            engaged = true
+            output.load(queue[heardIndex], at, play = wasPlaying)
+            logSent(queue[heardIndex], output)
+        }
+        // The state as it is: playing on the device if it was here.
+        if (!wasPlaying) setPlaying(false)
+        showRoute()
+        save()
+        onChange()
+    }
+
+    /**
+     * Back to the phone (Play On › This Phone, or the device went away): the song goes on here
+     * from where the device was, playing if it was and [playHere]; paused otherwise.
+     */
+    fun stopCasting(playHere: Boolean) {
+        val r = remote ?: return
+        val wasPlaying = state.isPlaying
+        val at = positionMs()
+        r.listener = null
+        remote = null
+        state.castingTo = null
+        engaged = false
+        state.heldPositionMs = at
+        android.util.Log.i(TAG, "casting to ${r.name} ended at ${Display.time(at)}")
+        setPlaying(false)
+        showRoute()
+        if (wasPlaying && playHere) resume() else {
+            save()
+            onChange()
+        }
+    }
+
+    override fun onRemoteEnded() {
+        remoteFailures = 0
+        advanceRemote()
+    }
+
+    override fun onRemoteFailed(why: String) {
+        val track = state.track
+        android.util.Log.i(TAG, "the Cast device couldn't play ${track?.displayTitle}: $why")
+        if (track != null) state.skippedLog = (listOf(track.filePath.substringAfterLast('/') + ": Cast: " + why) + state.skippedLog).take(LOG_SIZE)
+        // As a song that won't open is passed over here: the next one, unless several in a row failed.
+        if (++remoteFailures > MAX_REMOTE_FAILURES) {
+            state.heldPositionMs = 0
+            engaged = false
+            setPlaying(false)
+            onChange()
+            return
+        }
+        advanceRemote()
+    }
+
+    override fun onRemotePlaying(playing: Boolean) {
+        if (remote == null || !engaged || state.isPlaying == playing) return
+        if (!playing) state.heldPositionMs = positionMs()
+        setPlaying(playing)
+        save()
+    }
+
+    /** The device's song ended: the next in the play order (Repeat One: the same), or the queue's end as [onFinished]. */
+    private fun advanceRemote() {
+        val r = remote ?: return
+        val next = upcomingAfter(heardIndex).firstOrNull()?.let { indexOf(it, near = heardIndex) } ?: -1
+        if (next < 0) {
+            engaged = false
+            setPlaying(false)
+            watchedTrack = null
+            watchers.forEach { it.stopped() }
+            val first = order.order.firstOrNull() ?: return
+            heardIndex = first
+            decodingIndex = first
+            state.heldPositionMs = 0
+            showHeard(first)
+            save()
+            onChange()
+            return
+        }
+        heardIndex = next
+        decodingIndex = next
+        state.heldPositionMs = 0
+        showHeard(next)
+        r.load(queue[next], 0, play = true)
+        logSent(queue[next], r)
+        if (!state.isPlaying) setPlaying(true)
+        save()
+        onChange()
+    }
+
+    /** The debug panel's Opened log: how the song went to the device. */
+    private fun logSent(track: Track, r: RemoteOutput) {
+        val line = "${track.displayTitle} (${track.kind}) → ${r.name}: ${r.lastSent}"
+        android.util.Log.i(TAG, "cast $line")
+        state.openedLog = (listOf(line) + state.openedLog).take(LOG_SIZE)
     }
 
     /** What the output stage tries after [index]: the same song for Repeat One, else the play order's next ones. */
@@ -582,6 +771,8 @@ class Player(
      */
     private fun audioPathFor(track: Track?): AudioPathFacts? {
         track ?: return null
+        // Casting: the path is the device's own, and the panel has nothing true to say (spec 6.6).
+        if (remote != null) return null
         val route = routes.route
         val opened = if (engineMade) engine.openedFormat else null
         val asked = if (engineMade) engine.askedFormat else null
@@ -621,6 +812,8 @@ class Player(
      * readout leaves it out (the desktop's does the same when WASAPI doesn't say).
      */
     private fun readoutFor(track: Track?): String {
+        // Casting (spec 6.6): the device's name and how it is reached.
+        remote?.let { return "${it.name} · $CAST_NOTE" }
         val route = routes.route
         val opened = if (engineMade) engine.openedFormat else null
         val asked = if (engineMade) engine.askedFormat else null
@@ -652,8 +845,11 @@ class Player(
         state.isPlaying = playing
         main.removeCallbacks(letGoOfDac)
         if (playing) {
-            effects.open()
-            registerNoisy()
+            // Casting, the phone makes no sound: no effects session, and an unplug doesn't pause the device.
+            if (remote == null) {
+                effects.open()
+                registerNoisy()
+            }
             main.removeCallbacks(periodicSave)
             main.postDelayed(periodicSave, SAVE_EVERY_MS)
             main.removeCallbacks(tick)
@@ -734,6 +930,8 @@ class Player(
         audioManager.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
 
     private fun onFocusChange(change: Int) {
+        // Casting, the phone's own sounds don't touch the device (focus was given up at castTo).
+        if (remote != null) return
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS -> {
                 resumeOnFocusGain = false
@@ -768,7 +966,7 @@ class Player(
     private val noisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             // Not when the driver's own give-back drops the DAC for a moment (0.4.0).
-            if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && state.isPlaying && routes.driver?.handingBack() != true) pause()
+            if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && state.isPlaying && remote == null && routes.driver?.handingBack() != true) pause()
         }
     }
 
@@ -865,6 +1063,12 @@ class Player(
 
         /** How long after an output opens the readout looks at the system's rate again. */
         const val READOUT_SETTLE_MS = 1_000L
+
+        /** Play On (spec 6.6): the readout's note while a Cast device plays. */
+        const val CAST_NOTE = "Google Cast"
+
+        /** Songs in a row a Cast device may fail to play before Play On stops and waits. */
+        const val MAX_REMOTE_FAILURES = 3
 
         fun describe(f: PcmFormat) = OutputRoutes.describe(f)
     }

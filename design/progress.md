@@ -91,6 +91,27 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-04, for the next build (0.26.0 suggested; not built into a release yet): **Play On, Google Cast
+from the cover menu** (spec 6.6; the user's request: "mimic the Spotify Connect feature … add it as an
+option in the now playing screen > album art menu"). Their soundbar is a Sony HT-A7000 (Chromecast
+built-in; Spotify Connect is Spotify's alone, so not usable). The user's calls: **Cast speakers and
+TVs**, not the PC's AudioFool; **Google's Cast library** (`play-services-cast-framework` 23.0.0 and
+`androidx.mediarouter` 1.9.0), not a Cast client of our own: the app's first library from outside
+AndroidX and Kotlin; it needs Google Play services, so a phone without them (perhaps the M21) has no
+Play On row. My calls, open to change: the row reads **"Play On"** with the device as its value (not
+"Play On…"); the list replaces the menu in place, This Phone first, the check in
+`control.iconNeutral`; a refused local-network permission shows "Allow Local Network", which opens
+Android's page for the app; the readout says "Living Room · Google Cast"; the audio path panel doesn't
+open while casting; WAV is always rewritten (not sent as it is); a converted song is 16-bit only from a
+16-bit source, 24-bit otherwise; above 96 kHz the rate is halved or quartered by a 95-tap
+Blackman-windowed FIR (core `cast/Decimator`, its tests: < 0.05 dB change to 20 kHz, > 70 dB down
+where it would fold back); three failed songs in a row stop it; the device going away leaves the phone
+paused, This Phone plays on; the phone's volume keys don't reach the device (not built: Cast's remote
+volume needs its own media session, ours is the app's). The phone holds a Wi-Fi and a CPU wake lock
+while the device plays (nothing plays on the phone to keep them awake). Untested here: there is no
+Cast device on this PC's network and the emulator can't see one, so everything past the core's tests
+(the song server, WAV, ranges, the downsampling) and the screenshots waits on the S24 and the soundbar.
+
 2026-12-03, after 0.25.0 (no build): **the sync timing stays as it is** (the user's call: "It's fine
 as is"). Offered: a sync when playback pauses, after the M21's two 311 plays waited from 15:47 to
 15:53 for Listening History to open (pausing starts no sync). Turned down; don't offer it again.
@@ -1754,6 +1775,23 @@ Decisions for 0.2.6 and older (0.2.x, 0.1.x and sessions 2–5) are in
 Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-version lists with
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
+
+### Play On: Google Cast to the soundbar (from the next build, 0.26.0 suggested)
+
+- [ ] Now Playing › tap the cover: a **Play On** row after Edit Tags, "This Phone" at its right.
+  The first tap: Android asks to let AudioFool reach devices on the local network. Allow.
+- [ ] The list: This Phone (checked) and the soundbar under its Google Home name ("Living Room").
+  Nothing found within a few seconds: say what the list showed.
+- [ ] Choose it: the music moves to the soundbar from the same spot, the readout says
+  "Living Room · Google Cast". Play/Pause, Next, Previous and the seekbar work it; so do the lock
+  screen and the notification.
+- [ ] Each kind of song plays there: a FLAC (16/44 and 24/96), an MP3, an AAC .m4a, an ALAC .m4a,
+  a 24/192 FLAC (sent at 96 kHz), a DSD. Statistics › Debug › Opened says how each went.
+- [ ] A song ends: the next plays on its own (a short gap is expected).
+- [ ] Pause with the soundbar's own remote or Google Home: the phone shows paused.
+- [ ] Screen off for a whole album: it keeps going.
+- [ ] Play On › This Phone: the song goes on here from where it was.
+- [ ] Switch the soundbar off while casting: the phone takes the song back, paused.
 
 ### Listening History on the record; History Sync (from 0.25.0)
 

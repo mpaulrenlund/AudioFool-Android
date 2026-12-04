@@ -45,6 +45,10 @@ class NowPlaying {
     var audioPath: AudioPathFacts? by mutableStateOf(null)
         internal set
 
+    /** The Cast device playing in the phone's place (Play On, 2026-12-04), or null while the phone plays. */
+    var castingTo: String? by mutableStateOf(null)
+        internal set
+
     /** The Bit-Perfect setting (spec 6.2, 6.4): the BP button's label and the Settings chip's dot. */
     var bitPerfect: Boolean by mutableStateOf(false)
         internal set
@@ -114,7 +118,9 @@ class NowPlaying {
         bitPerfect: Boolean = false,
         bitPerfectGreyed: Boolean = false,
         audioPath: AudioPathFacts? = null,
+        castingTo: String? = null,
     ) {
+        this.castingTo = castingTo
         this.bitPerfect = bitPerfect
         this.bitPerfectGreyed = bitPerfectGreyed
         this.track = track

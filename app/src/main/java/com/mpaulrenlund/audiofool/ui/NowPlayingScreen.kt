@@ -1,7 +1,14 @@
 package com.mpaulrenlund.audiofool.ui
 
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -56,6 +63,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -128,6 +136,8 @@ class NowPlayingActions(
     val openArtist: (Track) -> Unit = {},
     /** A tap on the album's name (spec 5): opens the album, the song chosen. */
     val openAlbum: (Track) -> Unit = {},
+    /** The cover menu's Play On (spec 6.6, 2026-12-04): the Cast devices and the one playing; null (or not [PlayOnModel.available]) for no row. */
+    val playOn: PlayOnModel? = null,
 )
 
 /**
@@ -169,7 +179,8 @@ fun albumRouteFor(track: Track, library: MusicLibrary?): Route.Album? =
  * [artMenuForPictures] is ThemeLab's: the menu open in the art's middle, showing that resolution.
  * So are [coverForPictures], a made-up cover shown as if it had been read from the song,
  * [scrubForPictures], a finger held on the seekbar that far along it, and [audioPathForPictures],
- * the audio path panel open, scrolled that far (`Int.MAX_VALUE`: to its end).
+ * the audio path panel open, scrolled that far (`Int.MAX_VALUE`: to its end). [playOnListForPictures]:
+ * the cover menu open on its Play On list (spec 6.6).
  */
 @Composable
 fun NowPlayingScreen(
@@ -178,6 +189,7 @@ fun NowPlayingScreen(
     appActions: AppActions = AppActions(),
     version: String = "",
     artMenuForPictures: String? = null,
+    playOnListForPictures: Boolean = false,
     coverForPictures: Bitmap? = null,
     scrubForPictures: Float? = null,
     audioPathForPictures: Int? = null,
@@ -227,7 +239,7 @@ fun NowPlayingScreen(
                         Modifier.fillMaxWidth().padding(top = t.dp("nowPlaying.artTop")).onGloballyPositioned { coverTop = it.positionInWindow().y }.then(moving),
                         contentAlignment = Alignment.Center,
                     ) {
-                        BigArt(nowPlaying, art, cover, actions, appActions, version, artMenuForPictures)
+                        BigArt(nowPlaying, art, cover, actions, appActions, version, artMenuForPictures, playOnListForPictures)
                     }
                     TitleBlock(track, accent, actions)
                 }
@@ -360,7 +372,7 @@ private fun shownCover(track: Track?, side: Dp, forPictures: Bitmap?): BigCover?
  * press, with a haptic tick, as it did from 0.6.0.
  */
 @Composable
-private fun BigArt(nowPlaying: NowPlaying, side: Dp, cover: BigCover?, actions: NowPlayingActions, appActions: AppActions, version: String, menuForPictures: String?) {
+private fun BigArt(nowPlaying: NowPlaying, side: Dp, cover: BigCover?, actions: NowPlayingActions, appActions: AppActions, version: String, menuForPictures: String?, playOnListForPictures: Boolean) {
     val t = LocalAppTheme.current
     val track = nowPlaying.shownTrack
     val density = LocalDensity.current
@@ -430,6 +442,8 @@ private fun BigArt(nowPlaying: NowPlaying, side: Dp, cover: BigCover?, actions: 
                         actions.editTags(track)
                     }
                 } else null,
+                playOn = actions.playOn?.takeIf { it.available },
+                devicesFirst = playOnListForPictures,
             )
         }
     }
@@ -475,6 +489,12 @@ private class BigCover(val image: ImageBitmap?, val width: Int, val height: Int,
  * Rescan Library, Settings and Statistics are the logo menu's only since 2026-11-10,
  * the user's call), so all but the resolution are in alphabetical order with the
  * version last.
+ *
+ * **Play On** (spec 6.6; 2026-12-04, the user's request), after Edit Tags where Google Cast is
+ * there ([playOn]): the device the queue plays on as its value ("This Phone", "Living Room").
+ * A tap shows the Play On list in the menu's place ([PlayOnRows]); the first time, on Android
+ * 17, Android asks to let AudioFool reach the local network. [devicesFirst]: ThemeLab's, the
+ * list already showing.
  */
 @Composable
 private fun ArtMenu(
@@ -487,19 +507,42 @@ private fun ArtMenu(
     toggleBitPerfect: () -> Unit,
     openCover: (() -> Unit)?,
     editTags: (() -> Unit)?,
+    playOn: PlayOnModel? = null,
+    devicesFirst: Boolean = false,
 ) {
     val t = LocalAppTheme.current
     val density = LocalDensity.current
+    val context = LocalContext.current
     val room = with(density) { menuShadowRoom().roundToPx() }
     val margin = with(density) { t.dp("artMenu.edgeMargin").roundToPx() }
     val position = remember(at, room, margin) { AtFinger(at, room, margin) }
+    var showDevices by remember { mutableStateOf(devicesFirst && playOn != null) }
+    val askLocalNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { playOn?.refreshPermission() }
     Popup(popupPositionProvider = position, onDismissRequest = onClose, properties = PopupProperties(focusable = true)) {
         MenuSurface(t.dp("artMenu.width")) {
-            MenuRow("Resolution", value = resolution, onClick = openCover)
-            // The check in Bit-Perfect's own "on" colour, as Settings' dot (spec 4.5); greyed out where it can't work (spec 6.2).
-            MenuCheckRow("Bit-Perfect", nowPlaying.bitPerfect, "color.status.bitPerfectOn", toggleBitPerfect, greyed = nowPlaying.bitPerfectGreyed)
-            MenuRow("Edit Tags", onClick = editTags)
-            AppMenuRows(onClose, appActions, version, allRows = false)
+            if (showDevices && playOn != null) {
+                // Asked again from Android's page for the app: after a "Don't allow", Android won't ask itself.
+                PlayOnRows(playOn, onClose, askPermission = {
+                    onClose()
+                    try {
+                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+                    } catch (_: ActivityNotFoundException) {
+                    }
+                })
+            } else {
+                MenuRow("Resolution", value = resolution, onClick = openCover)
+                // The check in Bit-Perfect's own "on" colour, as Settings' dot (spec 4.5); greyed out where it can't work (spec 6.2).
+                MenuCheckRow("Bit-Perfect", nowPlaying.bitPerfect, "color.status.bitPerfectOn", toggleBitPerfect, greyed = nowPlaying.bitPerfectGreyed)
+                MenuRow("Edit Tags", onClick = editTags)
+                if (playOn != null) {
+                    MenuRow("Play On", value = playOn.shownTarget()) {
+                        playOn.refreshPermission()
+                        if (playOn.needsPermission) askLocalNetwork.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+                        showDevices = true
+                    }
+                }
+                AppMenuRows(onClose, appActions, version, allRows = false)
+            }
         }
     }
 }

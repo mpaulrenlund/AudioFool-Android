@@ -27,6 +27,7 @@ import com.mpaulrenlund.audiofool.storage.Storage
 import com.mpaulrenlund.audiofool.theme.AppTokens
 import com.mpaulrenlund.audiofool.art.CoverColors
 import com.mpaulrenlund.audiofool.art.Thumbnails
+import com.mpaulrenlund.audiofool.cast.Casting
 import com.mpaulrenlund.audiofool.core.playback.ResumePoint
 import com.mpaulrenlund.audiofool.playback.Listening
 import com.mpaulrenlund.audiofool.playback.NowPlaying
@@ -92,12 +93,17 @@ class AudioFoolApp : Application() {
             p.onChange = {
                 systemControls.update()
                 PlaybackService.sync(this, p.state.isPlaying)
+                // Play On: the Wi-Fi and the CPU stay awake while a Cast device plays.
+                casting.playbackChanged()
             }
         }
     }
 
     /** The queue and playback (spec 6.1); the output stage starts on the first play. */
     val player: Player by playerLazy
+
+    /** Play On (spec 6.6, 2026-12-04): Google Cast devices on the Wi-Fi, and the one the queue plays on. */
+    val casting: Casting by lazy { Casting(this, { player }, nowPlaying) }
 
     /** True Bit-Perfect on the S24: the app's own driver for the USB DAC (0.4.0), made with the player. */
     val usbDriver: UsbDriver by lazy { UsbDriver(this) }
@@ -176,12 +182,15 @@ class AudioFoolApp : Application() {
         startLibrary()
         prefillCovers()
         restoreQueue()
+        // Play On: Google Cast starts in the background where Google Play services are there.
+        casting.start()
         // A USB DAC the driver held when Android ended the app is silent until given back (0.4.7).
         // Android 14+ only, where the driver plays: the M21 never makes it.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) scope.launch(Dispatchers.IO) { usbDriver.repairIfLeftHeld() }
 
         Storage.watchVolumes(this, onEjecting = { root ->
             if (playerLazy.isInitialized()) player.letGoOf(root)
+            casting.letGoOf(root)
             TrackAnalyzer.letGoOf(root)
         }) { arrived ->
             val folders = settings.folders.value.filter { it.included }.map { it.path }
