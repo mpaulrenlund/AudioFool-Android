@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-03 (0.25.0 on both phones: their listens reach GitHub and the desktop). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-04 (0.26.0, Play On, published; untried on the soundbar so far). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -10,7 +10,7 @@ listed under *Other docs* at the end: read each only when the work touches it.
 
 - **Read:** `CLAUDE.md`, then this file. Before UI work, the "Decisions made for the build"
   section of `design/progress.md` from the top.
-- **Latest build: 0.25.0** (versionCode 75), published 2026-12-02 as the pre-release
+- **Before it: 0.25.0** (versionCode 75), published 2026-12-02 as the pre-release
   [`v0.25.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.25.0) (APK in
   `dist/AudioFool-0.25.0.apk`, SHA-256 `b2003df8…98cbc53`, notes in `dist/notes-0.25.0.md`):
   **Last.fm replaced by AudioFool's own listening record** (the user's call; the desktop did it the
@@ -34,14 +34,16 @@ listed under *Other docs* at the end: read each only when the work touches it.
   making other playlists is for later, the user's words) and older: `design/progress.md`. Still
   open from 0.24.0: Wavelet untried on the S24; a built-in EQ if the user wants it
   (`C:\MusicPlayer\docs\equalizer-plan.md`); the Peace presets in `dist/wavelet-presets/`.
-- **Built, not released (2026-12-04): Play On**, Google Cast from Now Playing's cover menu to the
-  user's Sony HT-A7000 soundbar (spec 6.6; decisions in `design/progress.md`, code in
-  `docs/code-map.md`). Adds Google's Cast library (the user's call). Core tests, app tests and
-  screenshots pass; **nothing of it has met a real Cast device** (none here, and the emulator can't
-  see one): the S24 list *Play On* in `design/progress.md` is what to try. Release it as 0.26.0
-  once the user says so.
-- **Next build:** 0.25.1 for fixes, 0.26.0 for new features (confirm the number with the user);
-  **versionCode 76**. The emulator has 0.25.0. ThemeLab's menu pictures use a fixed "0.7.0", so a
+- **Latest build: 0.26.0** (versionCode 76), published 2026-12-04 as the pre-release
+  [`v0.26.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.26.0) (APK in
+  `dist/AudioFool-0.26.0.apk`, SHA-256 `554d0f3d…98b3bd00`, notes in `dist/notes-0.26.0.md`):
+  **Play On**, Google Cast from Now Playing's cover menu to the user's Sony HT-A7000 soundbar
+  (spec 6.6; decisions in `design/progress.md`, code in `docs/code-map.md`). Adds Google's Cast
+  library (the user's call). **Nothing of it has met a real Cast device yet** (none here, and the
+  emulator can't see one): the *Play On* lists in `design/progress.md` are what the user tries.
+  0.25.0 (the listening record, below) came before it.
+- **Next build:** 0.26.1 for fixes, 0.27.0 for new features (confirm the number with the user);
+  **versionCode 77**. The emulator has 0.25.0. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)

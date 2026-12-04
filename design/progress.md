@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.26.0** (versionCode 76): Play On, Google Cast from Now Playing's cover menu (spec 6.6) — 2026-12-04, released as pre-release [`v0.26.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.26.0) (APK SHA-256 `554d0f3d…98b3bd00`, the uploaded copy checked). Core 649 and app 183 tests, 436 screenshots; on the emulator: the Play On row, Android's local-network question, the list with This Phone and "Looking for devices…", back to This Phone, no crash. Not yet on a real Cast device
 - [x] **0.25.0** (versionCode 75): Last.fm replaced by AudioFool's own listening record, synced with the desktop's through the user's GitHub repository; Settings' History Sync panel; Listening History rebuilt on the record (spec 4.5, 4.7, 7) — 2026-12-02, released as pre-release [`v0.25.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.25.0) (APK SHA-256 `b2003df8…98cbc53`, the uploaded copy checked). Core 637 and app 175 tests, 428 screenshots; on the emulator: a 84 s play recorded and shown with "· Phone", a short listen counted as minutes only, the Set Up form, installs over 0.24.1, no crash. The real sync waits on the token typed on a phone
 - [x] **0.24.1** (versionCode 74): the audio path panel, a tap on Now Playing's output readout (spec 6.5); the track count in the quality line's grey (spec 5) — 2026-12-01, released as pre-release [`v0.24.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.24.1). A new feature in a last-number build: the user chose 0.24.1 over 0.25.0. On the emulator: installs over 0.24.0, the panel opens and closes, the count and quality the same grey in both themes, no crash
 - [x] **0.24.0** (versionCode 73): EQ apps such as Wavelet reach the shared output; the Bit-Perfect ways stay out of their session (spec 6.1) — 2026-11-23, released as pre-release [`v0.24.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.24.0)
@@ -91,7 +92,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-04, for the next build (0.26.0 suggested; not built into a release yet): **Play On, Google Cast
+2026-12-04, for 0.26.0 (the user chose the number): **Play On, Google Cast
 from the cover menu** (spec 6.6; the user's request: "mimic the Spotify Connect feature … add it as an
 option in the now playing screen > album art menu"). Their soundbar is a Sony HT-A7000 (Chromecast
 built-in; Spotify Connect is Spotify's alone, so not usable). The user's calls: **Cast speakers and
@@ -1776,7 +1777,7 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
-### Play On: Google Cast to the soundbar (from the next build, 0.26.0 suggested)
+### Play On: Google Cast to the soundbar (from 0.26.0)
 
 - [ ] Now Playing › tap the cover: a **Play On** row after Edit Tags, "This Phone" at its right.
   The first tap: Android asks to let AudioFool reach devices on the local network. Allow.
@@ -2238,6 +2239,11 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### Play On (from 0.26.0)
+
+- [ ] Tap the cover on Now Playing: a Play On row if the M21 has Google Play services, the menu as
+  before if not. Either is right; note which.
 
 ### Listening History on the record; History Sync (from 0.25.0)
 
