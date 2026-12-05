@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-04 (0.26.0, Play On, published; untried on the soundbar so far). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-05 (0.26.0, Play On, published; a fix for its pause or skip after a few minutes committed, not yet built). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -10,22 +10,10 @@ listed under *Other docs* at the end: read each only when the work touches it.
 
 - **Read:** `CLAUDE.md`, then this file. Before UI work, the "Decisions made for the build"
   section of `design/progress.md` from the top.
-- **Before it: 0.25.0** (versionCode 75), published 2026-12-02 as the pre-release
-  [`v0.25.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.25.0) (APK in
-  `dist/AudioFool-0.25.0.apk`, SHA-256 `b2003df8…98cbc53`, notes in `dist/notes-0.25.0.md`):
-  **Last.fm replaced by AudioFool's own listening record** (the user's call; the desktop did it the
-  same day, its `docs/listening-history.md` is the contract). Every listen recorded as device
-  `phone` (both phones), synced with the desktop's through the private repo
-  `mpaulrenlund/audiofool-listens` with a token typed in Settings › History Sync; Listening History
-  rebuilt on it (spec 4.5, 4.7, 7). Committed (`bac4cbd`, `3f96c2a`, bump `d81789b`), installed on
-  both phones, **sync confirmed by the user** (2026-12-02): the S24's two Casiopea plays and the
-  M21's two 311 plays are in the repo's one `phone-2026-12.json`, and the desktop shows them. The
-  rest of "Listening History on the record" in the test lists is still open. The user's calls: keep
-  `tools/build.sh`'s Last.fm key check; Last.fm's leftovers on the phones (SharedPreferences
-  `lastfm`, `no_backup/scrobbles.json`) stay, unread. No separate Last.fm import on the phone: the
-  desktop's `lastfm-*` files arrive by sync. **No sync on pause** (2026-12-03, "It's fine as is"):
-  a phone sends its listens at start, after a play once 5 minutes have passed, when the queue ends,
-  when the app goes out of sight and when Listening History opens; don't offer more triggers.
+- **Before it: 0.25.0** (versionCode 75), published 2026-12-02: AudioFool's own listening record
+  in place of Last.fm, synced through `mpaulrenlund/audiofool-listens`; **sync confirmed by the user**
+  on both phones. **No sync on pause** (the user's call): don't offer more triggers. The full bullet:
+  `design/progress-archive.md`, *Moved out of HANDOFF.md on 2026-12-05*.
 - **Reading the sync repo from this PC:** `marcusrenlund` is a collaborator on the private
   `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
   `gh api repos/mpaulrenlund/audiofool-listens/contents/listens/<file> -H "Accept:
@@ -55,7 +43,13 @@ listed under *Other docs* at the end: read each only when the work touches it.
   sentence doesn't cover. What to listen for and ask for each build is in the archived handoff:
   `design/progress-archive.md`, *HANDOFF.md as of 2026-11-11*, the bullet *First thing in the
   next chat*.
-- **Open bugs:** none the user knows of. To watch for when reports come:
+- **Open bugs:** Play On paused or skipped to the next song after a few minutes (the user, on 0.26.0,
+  2026-12-05). **Fixed on `main`, not yet built** (goes in 0.26.1; decision in `design/progress.md`,
+  2026-12-05): a dropped Cast connection is ridden out for a minute instead of ending Play On,
+  and a song that errors partway goes again once. The cause is my reading of the code, not seen
+  on the phone (none plugged in): if it still happens, ask the user to plug in the S24 and read
+  `adb logcat -s AudioFoolCast` (each soundbar state, drop and reconnect is logged).
+  To watch for when reports come:
   - **Genius** has never reached the real genius.com on Android (the emulator can't get past
     this PC's Zscaler). Frequent "HTTP 403" or "didn't send" rows on the phones mean
     Cloudflare's check; what to do is the user's call, and never imitate a browser.

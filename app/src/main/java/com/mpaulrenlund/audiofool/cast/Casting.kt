@@ -5,7 +5,10 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +22,7 @@ import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.SessionManagerListener
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
+import com.mpaulrenlund.audiofool.core.cast.CastLink
 import com.mpaulrenlund.audiofool.playback.NowPlaying
 import com.mpaulrenlund.audiofool.playback.Player
 import com.mpaulrenlund.audiofool.ui.PlayOnDevice
@@ -56,6 +60,11 @@ class Casting(private val context: Context, private val player: () -> Player, pr
     private val songs = CastSongs(context)
     private var output: CastOutput? = null
     private var looking = false
+
+    /** A dropped connection is ridden out for a minute before Play On lets go (2026-12-05, core `cast/CastRecovery`). */
+    private val link = CastLink()
+    private val main = Handler(Looper.getMainLooper())
+    private val giveUp = Runnable { if (link.givenUp(SystemClock.elapsedRealtime())) letGo("didn't come back") }
 
     /** While casting and playing, the Wi-Fi and the CPU stay awake: nothing plays on the phone to keep them so. */
     private val wifiLock by lazy {
@@ -152,22 +161,25 @@ class Casting(private val context: Context, private val player: () -> Player, pr
 
     private val sessions = object : SessionManagerListener<CastSession> {
         override fun onSessionStarted(session: CastSession, sessionId: String) = began(session)
-        override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) = began(session)
+        override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) = resumed(session)
         override fun onSessionStartFailed(session: CastSession, error: Int) {
             Log.i(TAG, "couldn't connect: Cast error $error")
             connectingTo = null
         }
         override fun onSessionEnded(session: CastSession, error: Int) = ended("ended (Cast error $error)")
-        override fun onSessionSuspended(session: CastSession, reason: Int) = ended("suspended ($reason)")
+        override fun onSessionSuspended(session: CastSession, reason: Int) = suspended(reason)
         override fun onSessionStarting(session: CastSession) {}
         override fun onSessionEnding(session: CastSession) {}
         override fun onSessionResuming(session: CastSession, sessionId: String) {}
         override fun onSessionResumeFailed(session: CastSession, error: Int) {
             connectingTo = null
+            letGo("couldn't reconnect (Cast error $error)")
         }
     }
 
     private fun began(session: CastSession) {
+        link.back()
+        main.removeCallbacks(giveUp)
         output?.release()
         songs.start()
         val out = CastOutput(session, songs)
@@ -178,8 +190,42 @@ class Casting(private val context: Context, private val player: () -> Player, pr
         playbackChanged()
     }
 
+    /**
+     * The connection to the device dropped (the phone's Wi-Fi napping with the screen off, most
+     * often): the Cast library reconnects on its own. Until then the device plays on from the
+     * phone's song server, which keeps running, and the phone stays its remote. Ended in 0.26.0,
+     * which paused the phone and stopped the server under the device (the user's report: a pause
+     * or a skip after a few minutes).
+     */
+    private fun suspended(reason: Int) {
+        val out = output ?: return
+        Log.i(TAG, "lost touch with ${out.name} (Cast reason $reason): waiting for it to come back")
+        link.lost(SystemClock.elapsedRealtime())
+        main.removeCallbacks(giveUp)
+        main.postDelayed(giveUp, CastLink.GRACE_MS)
+    }
+
+    /** Back in touch after a drop: the same device and queue, caught up on what it did meanwhile. */
+    private fun resumed(session: CastSession) {
+        val out = output ?: return began(session)
+        Log.i(TAG, "back in touch with ${out.name}")
+        link.back()
+        main.removeCallbacks(giveUp)
+        connectingTo = null
+        out.reattach(session)
+    }
+
+    /** The device stayed away (switched off, the Wi-Fi gone): the session is ended here, and the queue comes back. */
+    private fun letGo(why: String) {
+        if (output == null) return
+        ended(why)
+        castContext?.sessionManager?.endCurrentSession(true)
+    }
+
     /** The session is over (This Phone, the device switched off, the Wi-Fi gone): back to the phone, paused unless This Phone was chosen. */
     private fun ended(why: String) {
+        link.back()
+        main.removeCallbacks(giveUp)
         val out = output ?: return
         Log.i(TAG, "session with ${out.name} $why")
         output = null

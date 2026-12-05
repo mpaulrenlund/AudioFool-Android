@@ -92,6 +92,23 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-05, after 0.26.0 (for 0.26.1, not yet built): **Play On rides out a dropped connection**
+(the user's report: "after a few minutes the song will either pause or the song will skip to the next
+track"). Found in the code, not on a phone (none plugged in): `Casting` took the Cast library's
+*suspended* (a dropped connection it reconnects from on its own, typical when the phone's Wi-Fi naps
+with the screen off) for the session ending, so it gave the queue back to the phone paused and
+stopped the song server under the soundbar; on the reconnect the song went back to the soundbar
+paused. Now (core `cast/CastRecovery`, tests in `CastRecoveryTest`): a drop is waited out for a
+minute (`CastLink.GRACE_MS`) with the server still serving; back in touch, `CastOutput.reattach` puts
+its callback on the session's new client and asks the soundbar's status, so a song that ended
+meanwhile moves on and one it lost goes again from where it was heard; still away after the minute
+(or the reconnect fails), the queue comes back paused as before. A song that stops with an error
+5 s or more in goes again once from there (`CastRetry`) before it is passed over: the skip. The Cast
+library's reconnection service is on (its default; 0.26.0 had it off). Each soundbar state change,
+drop and reconnect goes to logcat (`AudioFoolCast`). My calls, open to change: the minute, the 5 s,
+one retry. Spec 6.6 says so. Core 656 and app 183 tests, the screenshots unchanged; the fix itself
+waits on the S24 and the soundbar.
+
 2026-12-04, for 0.26.0 (the user chose the number): **Play On, Google Cast
 from the cover menu** (spec 6.6; the user's request: "mimic the Spotify Connect feature … add it as an
 option in the now playing screen > album art menu"). Their soundbar is a Sony HT-A7000 (Chromecast
@@ -1791,8 +1808,11 @@ its own section at the top, as before. (From …) says which build first asked.
 - [ ] A song ends: the next plays on its own (a short gap is expected).
 - [ ] Pause with the soundbar's own remote or Google Home: the phone shows paused.
 - [ ] Screen off for a whole album: it keeps going.
+- [ ] (0.26.1) Screen off, 20 minutes or more: no pause and no skip (0.26.0 paused or skipped after a
+  few minutes). If it still happens, plug the S24 in and say so: its log says what the soundbar did.
 - [ ] Play On › This Phone: the song goes on here from where it was.
-- [ ] Switch the soundbar off while casting: the phone takes the song back, paused.
+- [ ] Switch the soundbar off while casting: within a minute (0.26.1; at once in 0.26.0) the phone
+  takes the song back, paused.
 
 ### Listening History on the record; History Sync (from 0.25.0)
 

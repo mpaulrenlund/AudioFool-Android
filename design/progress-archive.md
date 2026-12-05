@@ -11,6 +11,27 @@ both test lists as they stood at 0.5.1, with every result the user reported.
 
 ## From HANDOFF.md
 
+### Moved out of HANDOFF.md on 2026-12-05 (Play On's drop fix)
+
+The 0.25.0 bullet from *Starting the next session*, as it stood:
+
+- **Before it: 0.25.0** (versionCode 75), published 2026-12-02 as the pre-release
+  [`v0.25.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.25.0) (APK in
+  `dist/AudioFool-0.25.0.apk`, SHA-256 `b2003df8…98cbc53`, notes in `dist/notes-0.25.0.md`):
+  **Last.fm replaced by AudioFool's own listening record** (the user's call; the desktop did it the
+  same day, its `docs/listening-history.md` is the contract). Every listen recorded as device
+  `phone` (both phones), synced with the desktop's through the private repo
+  `mpaulrenlund/audiofool-listens` with a token typed in Settings › History Sync; Listening History
+  rebuilt on it (spec 4.5, 4.7, 7). Committed (`bac4cbd`, `3f96c2a`, bump `d81789b`), installed on
+  both phones, **sync confirmed by the user** (2026-12-02): the S24's two Casiopea plays and the
+  M21's two 311 plays are in the repo's one `phone-2026-12.json`, and the desktop shows them. The
+  rest of "Listening History on the record" in the test lists is still open. The user's calls: keep
+  `tools/build.sh`'s Last.fm key check; Last.fm's leftovers on the phones (SharedPreferences
+  `lastfm`, `no_backup/scrobbles.json`) stay, unread. No separate Last.fm import on the phone: the
+  desktop's `lastfm-*` files arrive by sync. **No sync on pause** (2026-12-03, "It's fine as is"):
+  a phone sends its listens at start, after a play once 5 minutes have passed, when the queue ends,
+  when the app goes out of sight and when Listening History opens; don't offer more triggers.
+
 ### Moved out of HANDOFF.md on 2026-12-03 (after 0.25.0)
 
 From *How the user works*, shortened there:

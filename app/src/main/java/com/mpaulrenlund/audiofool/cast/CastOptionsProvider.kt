@@ -13,6 +13,8 @@ import com.google.android.gms.cast.framework.media.CastMediaOptions
  * own notification and media session are off: the app's ([com.mpaulrenlund.audiofool.playback.SystemControls])
  * already show the song and work the device through [com.mpaulrenlund.audiofool.playback.Player].
  * A session is never resumed at the next start: the phone's song server is gone by then.
+ * The reconnection service is on (2026-12-05; off in 0.26.0): it lets the Cast library
+ * reconnect after the phone's Wi-Fi naps with the screen off, which [Casting] now rides out.
  */
 class CastOptionsProvider : OptionsProvider {
     override fun getCastOptions(context: Context): CastOptions {
@@ -25,7 +27,7 @@ class CastOptionsProvider : OptionsProvider {
             .setCastMediaOptions(media)
             .setResumeSavedSession(false)
             .setStopReceiverApplicationWhenEndingSession(true)
-            .setEnableReconnectionService(false)
+            .setEnableReconnectionService(true)
             .build()
     }
 
