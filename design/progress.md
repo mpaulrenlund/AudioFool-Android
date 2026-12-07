@@ -93,7 +93,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-05, after 0.26.0 (released in 0.26.1): **Play On rides out a dropped connection**
+2026-12-05, after 0.26.0 (released in 0.26.1, 2026-12-07; the user chose the number and published the notes as shown, unchanged): **Play On rides out a dropped connection**
 (the user's report: "after a few minutes the song will either pause or the song will skip to the next
 track"). Found in the code, not on a phone (none plugged in): `Casting` took the Cast library's
 *suspended* (a dropped connection it reconnects from on its own, typical when the phone's Wi-Fi naps
