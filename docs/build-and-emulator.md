@@ -59,6 +59,17 @@ Leave out `-no-audio` now that it plays: the output stage needs an audio device.
 "$LOCALAPPDATA/Android/Sdk/emulator/emulator.exe" -avd Medium_Phone_API_37.0 -no-window -no-boot-anim -no-snapshot-save
 ```
 
+**Always shut it down when the check is done** (the user's call, 2026-12-07), even when it was
+already running before: its sound goes to the PC's own output, the user's headphones, and one
+left running after 0.26.1's check kept playing the sample songs into them. Pause, shut down, and
+check it is gone:
+
+```bash
+adb -s emulator-5554 shell input keyevent MEDIA_PAUSE
+adb -s emulator-5554 emu kill
+adb devices   # the emulator no longer listed
+```
+
 Playback, as the emulator shows it (release builds too):
 
 - `adb logcat -s AudioFoolPlay:I` logs each output opened ("44.1 kHz / 16-bit, 2 ch →

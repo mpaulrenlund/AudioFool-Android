@@ -59,7 +59,10 @@ build that may already be published.
 
 Install the build on the emulator (it should update over the last one and keep the
 library) and check what this build changed. Run this in a subagent and bring back pass or
-fail and the picture paths.
+fail and the picture paths. **The subagent shuts the emulator down at the end** (pause,
+`adb -s emulator-5554 emu kill`, then `adb devices` shows it gone; `docs/build-and-emulator.md`,
+*The emulator*): left running, it plays into the user's headphones. Tell it so in its prompt,
+and check `adb devices` yourself when it reports.
 
 ## 6. Write the notes and show them
 
