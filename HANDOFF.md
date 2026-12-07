@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-05 (0.26.0, Play On, published; a fix for its pause or skip after a few minutes committed, not yet built). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-07 (0.26.1, Play On's fix for a pause or skip after a few minutes, published; untried on the soundbar so far). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -22,7 +22,12 @@ listed under *Other docs* at the end: read each only when the work touches it.
   making other playlists is for later, the user's words) and older: `design/progress.md`. Still
   open from 0.24.0: Wavelet untried on the S24; a built-in EQ if the user wants it
   (`C:\MusicPlayer\docs\equalizer-plan.md`); the Peace presets in `dist/wavelet-presets/`.
-- **Latest build: 0.26.0** (versionCode 76), published 2026-12-04 as the pre-release
+- **Latest build: 0.26.1** (versionCode 77), published 2026-12-07 as the pre-release
+  [`v0.26.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.26.1) (APK in
+  `dist/AudioFool-0.26.1.apk`, SHA-256 `df561aef…f8c4ad`, notes in `dist/notes-0.26.1.md`):
+  Play On rides out a dropped Cast connection and retries a song lost partway (Open bugs, below).
+  Untried on the soundbar.
+- **Before it: 0.26.0** (versionCode 76), published 2026-12-04 as the pre-release
   [`v0.26.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.26.0) (APK in
   `dist/AudioFool-0.26.0.apk`, SHA-256 `554d0f3d…98b3bd00`, notes in `dist/notes-0.26.0.md`):
   **Play On**, Google Cast from Now Playing's cover menu to the user's Sony HT-A7000 soundbar
@@ -30,8 +35,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   library (the user's call). **Nothing of it has met a real Cast device yet** (none here, and the
   emulator can't see one): the *Play On* lists in `design/progress.md` are what the user tries.
   0.25.0 (the listening record, below) came before it.
-- **Next build:** 0.26.1 for fixes, 0.27.0 for new features (confirm the number with the user);
-  **versionCode 77**. The emulator has 0.25.0. ThemeLab's menu pictures use a fixed "0.7.0", so a
+- **Next build:** 0.26.2 for fixes, 0.27.0 for new features (confirm the number with the user);
+  **versionCode 78**. The emulator has 0.26.1. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
@@ -44,7 +49,7 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `design/progress-archive.md`, *HANDOFF.md as of 2026-11-11*, the bullet *First thing in the
   next chat*.
 - **Open bugs:** Play On paused or skipped to the next song after a few minutes (the user, on 0.26.0,
-  2026-12-05). **Fixed on `main`, not yet built** (goes in 0.26.1; decision in `design/progress.md`,
+  2026-12-05). **Fixed in 0.26.1, waiting on the user's soundbar test** (decision in `design/progress.md`,
   2026-12-05): a dropped Cast connection is ridden out for a minute instead of ending Play On,
   and a song that errors partway goes again once. The cause is my reading of the code, not seen
   on the phone (none plugged in): if it still happens, ask the user to plug in the S24 and read
