@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.27.0** (versionCode 78): Play On's volume keys, the phone's keys set the Cast device's volume (the user's request) — 2026-12-08, released as pre-release [`v0.27.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.27.0) (APK SHA-256 `a6ccf8ce…6ae763`, the uploaded copy checked). Core 660 and app 183 tests, 436 screenshots; on the emulator: installs over 0.26.1 with the library kept, the media session's volume local while not casting (a key moved the media volume 5 → 4 and back), the Play On row and list, no crash. The keys on the soundbar wait on the S24
 - [x] **0.26.1** (versionCode 77): Play On rides out a dropped Cast connection and retries a song lost partway (the user's report on 0.26.0: a pause or a skip after a few minutes) — 2026-12-07, released as pre-release [`v0.26.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.26.1) (APK SHA-256 `df561aef…f8c4ad`, the uploaded copy checked). Core 656 and app 183 tests, 436 screenshots; on the emulator: installs over 0.25.0 with the library kept, the Play On row and list, This Phone, playing on in the background, no crash. The fix itself waits on the soundbar
 - [x] **0.26.0** (versionCode 76): Play On, Google Cast from Now Playing's cover menu (spec 6.6) — 2026-12-04, released as pre-release [`v0.26.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.26.0) (APK SHA-256 `554d0f3d…98b3bd00`, the uploaded copy checked). Core 649 and app 183 tests, 436 screenshots; on the emulator: the Play On row, Android's local-network question, the list with This Phone and "Looking for devices…", back to This Phone, no crash. Not yet on a real Cast device
 - [x] **0.25.0** (versionCode 75): Last.fm replaced by AudioFool's own listening record, synced with the desktop's through the user's GitHub repository; Settings' History Sync panel; Listening History rebuilt on the record (spec 4.5, 4.7, 7) — 2026-12-02, released as pre-release [`v0.25.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.25.0) (APK SHA-256 `b2003df8…98cbc53`, the uploaded copy checked). Core 637 and app 175 tests, 428 screenshots; on the emulator: a 84 s play recorded and shown with "· Phone", a short listen counted as minutes only, the Set Up form, installs over 0.24.1, no crash. The real sync waits on the token typed on a phone
@@ -93,7 +94,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-08, after 0.26.1 (not built yet): **the phone's volume keys set the Cast device's volume
+2026-12-08, released in 0.27.0 the same day (the user chose the number and published the notes as shown, unchanged): **the phone's volume keys set the Cast device's volume
 while Play On plays** (the user's request: "can we make it so that I can adjust the volume of the
 music using the volume buttons on my phone?"; spec 6.6 changed). The app's own media session goes
 to remote volume while casting, as it already does for the USB DAC: the keys call the Cast
@@ -1825,7 +1826,7 @@ its own section at the top, as before. (From …) says which build first asked.
 - [ ] Play On › This Phone: the song goes on here from where it was.
 - [ ] Switch the soundbar off while casting: within a minute (0.26.1; at once in 0.26.0) the phone
   takes the song back, paused.
-- [ ] (next build) While casting, the volume keys turn the soundbar up and down, 5 % a press, with
+- [ ] (0.27.0) While casting, the volume keys turn the soundbar up and down, 5 % a press, with
   Android's volume slider showing it: in AudioFool, on the home screen or in another app, and with
   the screen locked. Change it with the soundbar's remote: the slider follows. Play On › This
   Phone: the keys are the phone's own volume again.
