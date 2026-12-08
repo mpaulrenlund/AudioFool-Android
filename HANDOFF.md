@@ -25,8 +25,9 @@ listed under *Other docs* at the end: read each only when the work touches it.
 - **Latest build: 0.27.0** (versionCode 78), published 2026-12-08 as the pre-release
   [`v0.27.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.27.0) (APK in
   `dist/AudioFool-0.27.0.apk`, SHA-256 `a6ccf8ce…6ae763`, notes in `dist/notes-0.27.0.md`):
-  while Play On casts, the phone's volume keys set the device's own volume (spec 6.6). Untried on
-  the soundbar; whether the keys reach it with the screen locked is the open question.
+  while Play On casts, the phone's volume keys set the device's own volume (spec 6.6). Built,
+  published, committed (`9b2c811`, bump `378c0a7`); **not yet seen by the user**. Whether the keys
+  reach the soundbar with the screen locked or another app in front is the open question.
 - **Before it: 0.26.1** (versionCode 77), published 2026-12-07: Play On rides out a dropped Cast
   connection and retries a song lost partway (Open bugs, below). Untried on the soundbar.
 - **Before it: 0.26.0** (versionCode 76), published 2026-12-04 (details in `design/progress.md`):
