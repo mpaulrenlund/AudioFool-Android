@@ -83,7 +83,7 @@ class AudioFoolApp : Application() {
         ).also { p ->
             usbDriver.onChange = {
                 p.usbChanged()
-                if (systemControlsLazy.isInitialized()) systemControls.syncVolume(usbDriver)
+                syncVolumeKeys()
                 // Taken or given back: the service stays in the foreground while the DAC is held (0.4.7).
                 PlaybackService.running?.update()
             }
@@ -103,7 +103,7 @@ class AudioFoolApp : Application() {
     val player: Player by playerLazy
 
     /** Play On (spec 6.6, 2026-12-04): Google Cast devices on the Wi-Fi, and the one the queue plays on. */
-    val casting: Casting by lazy { Casting(this, { player }, nowPlaying) }
+    val casting: Casting by lazy { Casting(this, { player }, nowPlaying).also { it.onKeysChanged = ::syncVolumeKeys } }
 
     /** True Bit-Perfect on the S24: the app's own driver for the USB DAC (0.4.0), made with the player. */
     val usbDriver: UsbDriver by lazy { UsbDriver(this) }
@@ -144,10 +144,17 @@ class AudioFoolApp : Application() {
     private val systemControlsLazy = lazy {
         SystemControls(this, player, scope).also {
             it.onArt = { PlaybackService.running?.update() }
-            it.syncVolume(usbDriver)
+            it.syncVolume(volumeKeys())
         }
     }
     val systemControls: SystemControls by systemControlsLazy
+
+    /** What the volume keys move: the Cast device while Play On plays (2026-12-08), else a held USB DAC, else (null) Android's media volume. */
+    private fun volumeKeys(): SystemControls.KeyVolume? = casting.keys ?: usbDriver.keys
+
+    private fun syncVolumeKeys() {
+        if (systemControlsLazy.isInitialized()) systemControls.syncVolume(volumeKeys())
+    }
 
     /**
      * Cover thumbnails (spec 8), kept in the app's own storage: the lists' size

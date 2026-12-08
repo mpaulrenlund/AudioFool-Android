@@ -42,38 +42,49 @@ class SystemControls(private val context: Context, private val player: Player, p
         isActive = true
     }
 
-    /** The volume keys while the driver holds a USB DAC with a volume control (0.4.0), else null. */
+    /** The volume keys while they move something other than Android's media volume, else null. */
     private var remoteVolume: VolumeProvider? = null
+    private var remoteFor: KeyVolume? = null
 
     /**
-     * While the app's own driver holds the USB DAC, Android's volume no longer reaches it:
-     * the volume keys move the DAC's own volume instead, through the session ([UsbDriver]'s
-     * steps). Given back, the keys are Android's media volume again.
+     * Where Android's media volume doesn't reach the music, the volume keys move [target]'s own
+     * volume instead, through the session: the USB DAC's while the app's own driver holds it
+     * (0.4.0), the Cast device's while Play On plays (2026-12-08). Null: the keys are Android's
+     * media volume again.
      */
-    fun syncVolume(driver: UsbDriver) {
-        val steps = driver.volumeSteps
-        if (steps == null) {
+    fun syncVolume(target: KeyVolume?) {
+        if (target == null) {
             if (remoteVolume != null) {
                 session.setPlaybackToLocal(OutputRoutes.MEDIA)
                 remoteVolume = null
+                remoteFor = null
             }
             return
         }
-        val provider = remoteVolume ?: object : VolumeProvider(VOLUME_CONTROL_ABSOLUTE, steps, driver.volumeStep) {
-            override fun onSetVolumeTo(volume: Int) {
-                driver.setVolumeStep(volume)
-                currentVolume = driver.volumeStep
-            }
+        val provider = remoteVolume?.takeIf { remoteFor === target && it.maxVolume == target.steps }
+            ?: object : VolumeProvider(VOLUME_CONTROL_ABSOLUTE, target.steps, target.step) {
+                override fun onSetVolumeTo(volume: Int) {
+                    target.setStep(volume)
+                    currentVolume = target.step
+                }
 
-            override fun onAdjustVolume(direction: Int) {
-                driver.setVolumeStep(driver.volumeStep + direction)
-                currentVolume = driver.volumeStep
+                override fun onAdjustVolume(direction: Int) {
+                    target.setStep(target.step + direction)
+                    currentVolume = target.step
+                }
+            }.also {
+                remoteVolume = it
+                remoteFor = target
+                session.setPlaybackToRemote(it)
             }
-        }.also {
-            remoteVolume = it
-            session.setPlaybackToRemote(it)
-        }
-        provider.currentVolume = driver.volumeStep
+        provider.currentVolume = target.step
+    }
+
+    /** A volume the keys move in steps, in place of Android's media volume ([syncVolume]). */
+    interface KeyVolume {
+        val steps: Int
+        val step: Int
+        fun setStep(step: Int)
     }
 
     /** The cover for the lock screen and the notification, once read. */

@@ -509,6 +509,15 @@ class UsbDriver(private val context: Context) {
 
     val volumeStep: Int get() = held?.volume?.step ?: 0
 
+    /** The volume keys while a DAC with a volume control is held ([SystemControls.syncVolume]), else null. */
+    val keys: SystemControls.KeyVolume? get() = if (volumeSteps != null) dacKeys else null
+
+    private val dacKeys = object : SystemControls.KeyVolume {
+        override val steps: Int get() = UsbVolume.STEPS
+        override val step: Int get() = volumeStep
+        override fun setStep(step: Int) = setVolumeStep(step)
+    }
+
     /** A volume key, or the volume slider (main thread). */
     @Synchronized fun setVolumeStep(step: Int) {
         val h = held ?: return

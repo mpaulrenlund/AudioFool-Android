@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-07 (0.26.1, Play On's fix for a pause or skip after a few minutes, published; untried on the soundbar so far). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-08 (unreleased on `main`: the volume keys set the soundbar's volume while casting). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -36,7 +36,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   emulator can't see one): the *Play On* lists in `design/progress.md` are what the user tries.
   0.25.0 (the listening record, below) came before it.
 - **Next build:** 0.26.2 for fixes, 0.27.0 for new features (confirm the number with the user);
-  **versionCode 78**. The emulator has 0.26.1. ThemeLab's menu pictures use a fixed "0.7.0", so a
+  **versionCode 78**. On `main` for it (2026-12-08): while Play On casts, the phone's volume keys
+  set the device's own volume (spec 6.6; decision and S24 test in `design/progress.md`). The emulator has 0.26.1. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)

@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.mediarouter.media.MediaRouteSelector
 import androidx.mediarouter.media.MediaRouter
+import com.google.android.gms.cast.Cast
 import com.google.android.gms.cast.CastMediaControlIntent
 import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
@@ -23,8 +24,10 @@ import com.google.android.gms.cast.framework.SessionManagerListener
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.mpaulrenlund.audiofool.core.cast.CastLink
+import com.mpaulrenlund.audiofool.core.cast.CastVolume
 import com.mpaulrenlund.audiofool.playback.NowPlaying
 import com.mpaulrenlund.audiofool.playback.Player
+import com.mpaulrenlund.audiofool.playback.SystemControls
 import com.mpaulrenlund.audiofool.ui.PlayOnDevice
 import com.mpaulrenlund.audiofool.ui.PlayOnModel
 import java.util.concurrent.Executors
@@ -65,6 +68,39 @@ class Casting(private val context: Context, private val player: () -> Player, pr
     private val link = CastLink()
     private val main = Handler(Looper.getMainLooper())
     private val giveUp = Runnable { if (link.givenUp(SystemClock.elapsedRealtime())) letGo("didn't come back") }
+
+    /**
+     * The device's own volume on the phone's volume keys while Play On plays (2026-12-08, the
+     * user's request), the one Google Home and the device's remote set; null otherwise.
+     * [onKeysChanged] says when it comes or goes, or the device's volume changes.
+     */
+    val keys: SystemControls.KeyVolume? get() = if (output != null) deviceKeys else null
+    var onKeysChanged: () -> Unit = {}
+
+    /** The session whose volume is followed: the Cast library may make a new one when it reconnects. */
+    private var volumeSession: CastSession? = null
+
+    /** The device's level, as last asked for here or reported by the device (0 to 1). */
+    @Volatile private var level = 0.0
+
+    private val deviceKeys = object : SystemControls.KeyVolume {
+        override val steps: Int get() = CastVolume.STEPS
+        override val step: Int get() = CastVolume.stepOf(level)
+        override fun setStep(step: Int) {
+            // Kept at once, so a second press before the device answers goes on from this one.
+            val to = CastVolume.levelOf(step)
+            level = to
+            main.post { setDeviceVolume(to) }
+        }
+    }
+
+    private val volumeListener = object : Cast.Listener() {
+        override fun onVolumeChanged() {
+            val s = volumeSession ?: return
+            level = s.volume
+            onKeysChanged()
+        }
+    }
 
     /** While casting and playing, the Wi-Fi and the CPU stay awake: nothing plays on the phone to keep them so. */
     private val wifiLock by lazy {
@@ -188,6 +224,7 @@ class Casting(private val context: Context, private val player: () -> Player, pr
         Log.i(TAG, "playing on ${out.name}")
         player().castTo(out)
         playbackChanged()
+        followVolume(session)
     }
 
     /**
@@ -213,6 +250,7 @@ class Casting(private val context: Context, private val player: () -> Player, pr
         main.removeCallbacks(giveUp)
         connectingTo = null
         out.reattach(session)
+        followVolume(session)
     }
 
     /** The device stayed away (switched off, the Wi-Fi gone): the session is ended here, and the queue comes back. */
@@ -234,6 +272,30 @@ class Casting(private val context: Context, private val player: () -> Player, pr
         player().stopCasting(playHere = false)
         songs.stop()
         playbackChanged()
+        followVolume(null)
+    }
+
+    /** The volume keys follow [session]'s device from now on; null gives them back to the phone. */
+    private fun followVolume(session: CastSession?) {
+        if (volumeSession !== session) {
+            volumeSession?.removeCastListener(volumeListener)
+            session?.addCastListener(volumeListener)
+            volumeSession = session
+        }
+        if (session != null) level = session.volume
+        onKeysChanged()
+    }
+
+    /** A volume key: the device's level, and its mute off when turned up (as Google Home does). */
+    private fun setDeviceVolume(to: Double) {
+        val s = volumeSession ?: return
+        try {
+            if (to > 0 && s.isMute) s.isMute = false
+            s.volume = to
+        } catch (e: Exception) {
+            // Out of touch (a Wi-Fi nap): the key is lost; the device's own level comes back with it.
+            Log.i(TAG, "couldn't set the volume: ${e.message}")
+        }
     }
 
     private companion object {

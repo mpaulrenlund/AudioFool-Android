@@ -93,6 +93,17 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-08, after 0.26.1 (not built yet): **the phone's volume keys set the Cast device's volume
+while Play On plays** (the user's request: "can we make it so that I can adjust the volume of the
+music using the volume buttons on my phone?"; spec 6.6 changed). The app's own media session goes
+to remote volume while casting, as it already does for the USB DAC: the keys call the Cast
+session's `setVolume`, and `Cast.Listener.onVolumeChanged` keeps Android's slider in step with the
+soundbar's remote and Google Home. 0.26.0's note that this needed a media session of its own was
+wrong: the DAC shows ours can do it. My calls, open to change: 20 steps of 5 % (Google Home's step;
+core `cast/CastVolume`, its tests); turning up takes the device off mute; casting comes before a
+held DAC, then Android's media volume. Untested here (no Cast device on this network): whether
+Android gives the keys to it with the screen locked or another app in front is for the S24 to say.
+
 2026-12-05, after 0.26.0 (released in 0.26.1, 2026-12-07; the user chose the number and published the notes as shown, unchanged): **Play On rides out a dropped connection**
 (the user's report: "after a few minutes the song will either pause or the song will skip to the next
 track"). Found in the code, not on a phone (none plugged in): `Casting` took the Cast library's
@@ -1814,6 +1825,10 @@ its own section at the top, as before. (From …) says which build first asked.
 - [ ] Play On › This Phone: the song goes on here from where it was.
 - [ ] Switch the soundbar off while casting: within a minute (0.26.1; at once in 0.26.0) the phone
   takes the song back, paused.
+- [ ] (next build) While casting, the volume keys turn the soundbar up and down, 5 % a press, with
+  Android's volume slider showing it: in AudioFool, on the home screen or in another app, and with
+  the screen locked. Change it with the soundbar's remote: the slider follows. Play On › This
+  Phone: the keys are the phone's own volume again.
 
 ### Listening History on the record; History Sync (from 0.25.0)
 
