@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-08 (the built-in equalizer, built and committed after 0.27.0, not released). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-08 (0.28.0, the built-in equalizer, published; not yet tried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -20,22 +20,22 @@ listed under *Other docs* at the end: read each only when the work touches it.
 - **Before it:** 0.24.1 (74, the audio path panel) back to 0.21.0 (65, playlists and the heart;
   making other playlists is for later, the user's words) and older: `design/progress.md`. Still
   open from 0.24.0: Wavelet untried on the S24; the Peace presets in `dist/wavelet-presets/`.
-- **Latest build: 0.27.0** (versionCode 78), published 2026-12-08 as the pre-release
-  [`v0.27.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.27.0) (APK in
-  `dist/AudioFool-0.27.0.apk`, SHA-256 `a6ccf8ce…6ae763`): while Play On casts, the volume keys set
-  the device's volume (spec 6.6); **not yet seen by the user**. Open: do the keys reach the soundbar
-  with the screen locked or another app in front?
+- **Latest build: 0.28.0** (versionCode 79), published 2026-12-08 as the pre-release
+  [`v0.28.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.28.0) (APK in
+  `dist/AudioFool-0.28.0.apk`, SHA-256 `7e582bc3…62fa85e`, notes in `dist/notes-0.28.0.md`): **the
+  built-in equalizer** (spec 6.7; decisions in `design/progress.md`, code in `docs/code-map.md`):
+  Peace's 13 bands, the preamp and presets from the cover menu's Equalizer row; the desktop's EQ,
+  on every way out, Bit-Perfect included, DoP never; the user's four Peace presets built in (both
+  the user's calls). Off until turned on. Commits `1c072bd`, `60c1852`, bump `6fa6c3d`. **Not yet
+  tried on the phones**: the *built-in equalizer* lists in `design/progress.md`. Left, small: the
+  band's box cuts the frequency labels beside it; Debug's Equalizer row reads once per opening.
+- **Before it: 0.27.0** (78): the volume keys set the Cast device's volume (spec 6.6); not yet seen
+  by the user (do the keys reach the soundbar with the screen locked or another app in front?).
 - **Before it:** 0.26.1 (77, Play On rides out a dropped connection; Open bugs, below) and 0.26.0
   (76, **Play On**, Google Cast to the user's soundbar, spec 6.6; nothing of it has met a real Cast
   device yet): `design/progress.md`; the bullets as they stood: `design/progress-archive.md`.
-- **Built since 0.27.0, not released: the built-in equalizer** (2026-12-08, the user's request;
-  spec 6.7; decisions in `design/progress.md`, code in `docs/code-map.md`): Peace's 13 bands, the
-  preamp and presets, from the cover menu's Equalizer row; the desktop's EQ ported, running on every
-  way out, Bit-Perfect included (the user's call), DoP never; the user's four Peace presets built in
-  (the user's call). Off until turned on. Emulator-checked (gapless, Bit-Perfect + EQ, DoP untouched). Next: the build (the `/release` skill), then the
-  *built-in equalizer* lists in `design/progress.md` on both phones.
-- **Next build:** 0.28.0 for the equalizer (a new feature; confirm the number with the user);
-  **versionCode 79**. The emulator has 0.27.0. ThemeLab's menu pictures use a fixed "0.7.0", so a
+- **Next build:** 0.28.1 for fixes, 0.29.0 for new features (confirm the number with the user);
+  **versionCode 80**. The emulator has 0.28.0, the EQ off. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)

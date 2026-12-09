@@ -14,7 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
-- [x] **The built-in equalizer** (no build yet): Peace's 13 bands, the preamp and presets, from the cover menu (spec 6.7) — 2026-12-08, committed, not released. Core 727 and app 226 tests, 468 screenshots; on the emulator: the row and the screen, "· EQ" on the readout, gapless, Bit-Perfect with the EQ, DoP untouched, kept across a restart, no crash
+- [x] **0.28.0** (versionCode 79): the built-in equalizer, Peace's 13 bands, the preamp and presets, from the cover menu (spec 6.7) — 2026-12-08, released as pre-release [`v0.28.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.28.0) (APK SHA-256 `7e582bc3…62fa85e`, the uploaded copy and GitHub's digest checked). Core 727 and app 226 tests, 468 screenshots; on the emulator: installs over 0.27.0 with the library kept (901 tracks), the row and the screen, "Speaker · 48 kHz · EQ", gapless, "USB · 24-Bit · 96 kHz · Exclusive · EQ", DoP untouched ("DoP left alone" in Debug), kept across a restart, no crash
 - [x] **0.27.0** (versionCode 78): Play On's volume keys, the phone's keys set the Cast device's volume (the user's request) — 2026-12-08, released as pre-release [`v0.27.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.27.0) (APK SHA-256 `a6ccf8ce…6ae763`, the uploaded copy checked). Core 660 and app 183 tests, 436 screenshots; on the emulator: installs over 0.26.1 with the library kept, the media session's volume local while not casting (a key moved the media volume 5 → 4 and back), the Play On row and list, no crash. The keys on the soundbar wait on the S24. Seen once in the check and not again: a tap on Now Playing's cover 2 s after the 4-second sample song ended opened Audio Path, not the cover menu (likely the tap landing as the screen changed; not chased, unrelated to this build)
 - [x] **0.26.1** (versionCode 77): Play On rides out a dropped Cast connection and retries a song lost partway (the user's report on 0.26.0: a pause or a skip after a few minutes) — 2026-12-07, released as pre-release [`v0.26.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.26.1) (APK SHA-256 `df561aef…f8c4ad`, the uploaded copy checked). Core 656 and app 183 tests, 436 screenshots; on the emulator: installs over 0.25.0 with the library kept, the Play On row and list, This Phone, playing on in the background, no crash. The fix itself waits on the soundbar
 - [x] **0.26.0** (versionCode 76): Play On, Google Cast from Now Playing's cover menu (spec 6.6) — 2026-12-04, released as pre-release [`v0.26.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.26.0) (APK SHA-256 `554d0f3d…98b3bd00`, the uploaded copy checked). Core 649 and app 183 tests, 436 screenshots; on the emulator: the Play On row, Android's local-network question, the list with This Phone and "Looking for devices…", back to This Phone, no crash. Not yet on a real Cast device
@@ -95,8 +95,9 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-08, built after 0.27.0, not released yet (committed; the version number waits on the
-user): **a built-in equalizer** (the user's request: "External EQ apps have been failing me recently.
+2026-12-08, 0.28.0 (versionCode 79; released the same day as pre-release
+[`v0.28.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.28.0), the user took the
+number and the notes as shown): **a built-in equalizer** (the user's request: "External EQ apps have been failing me recently.
 Can we build an EQ into AudioFool-Android? Mimicking a lot of the same features as peace apo would be
 nice. 12 or 13 band eq. Pre-amp gain setting. Saving presets"; spec 6.7, new; 6.1, 6.3, 6.5 and 5's
 cover menu changed). Option 2 of 2026-11-23, which the user had set aside for Wavelet. **The user's
@@ -140,6 +141,10 @@ thumbs) and the gains running together at font 1.3: fixed (the name has the row,
 screen's foot over the buttons, the labels shrink together), and the preamp now shows its plus. **Seen and
 left, open to change:** a 16-bit song on the shared output stays 16-bit with the EQ on, so the equalized
 sound is rounded to 16 bits (far below hearing); the shared output could open as float while the EQ runs.
+0.28.0's own emulator check (subagent, `eqcheck028/`) found two more, small, left as they are: the band's
+box, at the screen's foot, cuts the frequency labels beside it ("21" shows "2", "16k" "6k"); and Debug's
+Equalizer row is read once when Debug opens, so a toggle while it shows isn't seen until it opens again
+(and while paused, until play resumes: the output thread designs the filters as it decodes).
 
 2026-12-08, released in 0.27.0 the same day (the user chose the number and published the notes as shown, unchanged): **the phone's volume keys set the Cast device's volume
 while Play On plays** (the user's request: "can we make it so that I can adjust the volume of the
@@ -1854,7 +1859,7 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
-### The built-in equalizer (from the build after 0.27.0)
+### The built-in equalizer (from 0.28.0)
 
 - [ ] Now Playing › tap the cover: an **Equalizer** row after Edit Tags, "Off" at its right. A tap opens
   the Equalizer screen on **Marcus Bass Boost**, your four Peace presets in its menu.
@@ -2344,7 +2349,7 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 
 Sorted on 2026-10-30, as the S24's list above.
 
-### The built-in equalizer (from the build after 0.27.0)
+### The built-in equalizer (from 0.28.0)
 
 - [ ] The cover menu's **Equalizer** row; the screen fits (sliders usable, the buttons at the
   bottom in sight; at a large font it scrolls).
