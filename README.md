@@ -100,7 +100,7 @@ every decision and what is still to be checked on the phones.
   last week, month or 3 months, the year to date, last year or all time, the last 20 plays,
   and how the sync went. A row the library holds opens its artist, its album, or its album
   with the song highlighted.
-- **Genius.** Long-press the song's title on Now Playing: what genius.com has on the song (the desktop's Genius
+- **Genius.** Tap the song's title on Now Playing: what genius.com has on the song (the desktop's Genius
   window, ported with its tests): the write-up, questions and answers, explanations of the
   lyrics, credits, connections (samples, covers) and listeners' comments, 50 at a time. With
   no matching page, Genius's five nearest results to choose from. It reads genius.com's own

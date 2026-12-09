@@ -96,6 +96,14 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-09, not yet in a build: **a tap on Now Playing's title opens Genius** (the user's request:
+"tapping on the song title opens the genius page. Long pressing is unnecessary"; spec 5 changed). The
+title uses `tappable`, as the artist and album do, in place of 0.29.0's long-press (`longPressable`, now
+gone, and its buzz with it); the press shows while the finger is down. A finger held and let go is a
+tap, so it opens Genius once; a screen reader finds the tap as "Genius" and no long-press. A sideways
+swipe on it still skips. Tests: `NowPlayingTouchTest` (a tap opens Genius, a long-press is just a tap,
+the tap's name) and the rest of the app's tests and pictures passing.
+
 2026-12-08, 0.29.0 (versionCode 80; released the same day as pre-release
 [`v0.29.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.0), the user took the
 number and the notes as shown): **Now Playing's EQ and Lyrics buttons; Genius on the title** (the user's request: "Can we add an eq button on the Now Playing screen? … long
@@ -1900,7 +1908,7 @@ its own section at the top, as before. (From …) says which build first asked.
   while it's on. The cover menu has no Equalizer row any more.
 - [ ] **Lyrics** opens the Lyrics screen.
 - [ ] **Long-press the song's title**: a buzz, then the Genius screen. A tap on it does nothing; a
-  sideways swipe on it skips. No brain button beside the artist and album, which now run wider.
+  sideways swipe on it skips. (After 0.29.0: a **tap** opens Genius, no long-press.) No brain button beside the artist and album, which now run wider.
 
 ### The built-in equalizer (from 0.28.0)
 
@@ -2397,7 +2405,7 @@ Sorted on 2026-10-30, as the S24's list above.
 
 - [ ] The four buttons beside Play/Pause (heart over Lyrics, Shuffle over EQ; 35 dp here) are easy
   to hit, the top and bottom ones apart; EQ opens the Equalizer screen, Lyrics the Lyrics screen.
-- [ ] Long-press the song's title: the Genius screen.
+- [ ] Long-press the song's title: the Genius screen. (After 0.29.0: a **tap** opens it.)
 
 ### The built-in equalizer (from 0.28.0)
 

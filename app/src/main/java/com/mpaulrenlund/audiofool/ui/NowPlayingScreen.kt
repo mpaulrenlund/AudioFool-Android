@@ -44,21 +44,17 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -74,7 +70,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
@@ -583,11 +578,11 @@ private class AtFinger(private val at: IntOffset, private val room: Int, private
  * the artist's name opens that artist's albums, a tap on the album's name the album with the song chosen (spec 5); each shows the press, as a
  * row does. A sideways drag across them still skips.
  *
- * **A long-press on the title opens Genius** on the song (spec 5.2; 2026-12-08, the user's call:
- * "long pressing the song title opens the genius screen. and remove the genius brain icon"); a
- * tap on it does nothing. From 2026-11-20 until then Genius and Lyrics were two small buttons at
- * the right of the artist and album lines, which now have the full width; Lyrics is under the
- * heart ([Controls]).
+ * **A tap on the title opens Genius** on the song, showing the press as the artist and album do
+ * (spec 5.2; 2026-12-09, the user's call: "tapping on the song title opens the genius page. Long
+ * pressing is unnecessary"). From 2026-12-08 it was a long-press, and a tap did nothing. From
+ * 2026-11-20 until then Genius and Lyrics were two small buttons at the right of the artist and
+ * album lines, which now have the full width; Lyrics is under the heart ([Controls]).
  */
 @Composable
 private fun TitleBlock(track: Track?, accent: ThemeColor?, actions: NowPlayingActions) {
@@ -600,7 +595,7 @@ private fun TitleBlock(track: Track?, accent: ThemeColor?, actions: NowPlayingAc
         Line(
             track?.displayTitle ?: "",
             t.text("nowPlaying.titleSize", "color.text.heading", weight = t.number("nowPlaying.titleWeight").toInt(), lineHeight = t.number("nowPlaying.titleLineHeight")),
-            Modifier.longPressable(lineShape, "Genius", track?.let { { actions.genius(it) } }),
+            Modifier.tappable(lineShape, "Genius", track?.let { { actions.genius(it) } }),
         )
         val artistStyle = t.text("nowPlaying.artistSize", "color.accent.playback", weight = t.number("nowPlaying.artistWeight").toInt())
         Line(
@@ -610,46 +605,6 @@ private fun TitleBlock(track: Track?, accent: ThemeColor?, actions: NowPlayingAc
         )
         Line(track?.album ?: "", t.text("nowPlaying.albumSize", "color.text.secondary"), Modifier.tappable(lineShape, track?.let { { actions.openAlbum(it) } }))
     }
-}
-
-/**
- * A long-press and nothing else (the title's, which opens Genius; 2026-12-08): the press shown
- * as [tappable]'s while the finger is down, the system's long-press buzz when it fires (the
- * heart's), and [label] as a screen reader's long-press. A sideways drag (the skip) takes the
- * touch before it is a long press, as on the cover. With [onLongPress] null, nothing.
- */
-@Composable
-private fun Modifier.longPressable(shape: Shape, label: String, onLongPress: (() -> Unit)?): Modifier {
-    if (onLongPress == null) return this
-    val t = LocalAppTheme.current
-    val haptics = LocalHapticFeedback.current
-    var pressed by remember { mutableStateOf(false) }
-    val overlay = t.color("color.state.hoverOverlay")
-    val action by rememberUpdatedState(onLongPress)
-    return this
-        .pointerInput(Unit) {
-            detectTapGestures(
-                onPress = {
-                    pressed = true
-                    tryAwaitRelease()
-                    pressed = false
-                },
-                onLongPress = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    action()
-                },
-            )
-        }
-        .semantics {
-            onLongClick(label) {
-                action()
-                true
-            }
-        }
-        .drawWithContent {
-            drawContent()
-            if (pressed) drawOutline(shape.createOutline(size, layoutDirection, this), overlay)
-        }
 }
 
 /**

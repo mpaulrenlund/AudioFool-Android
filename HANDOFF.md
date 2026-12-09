@@ -22,7 +22,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `dist/AudioFool-0.29.0.apk`, SHA-256 `13a1081b…a048c85`, notes in `dist/notes-0.29.0.md`): Now
   Playing's heart over **Lyrics**, Shuffle over an **EQ** button (opens the Equalizer; lit while on),
   each pair as tall as Play/Pause; **Genius is a long-press on the title**; the cover menu's
-  Equalizer row went (the user's calls; spec 5). Commit `19daa3c`, bump `3c2d8ea`. **Not yet tried
+  Equalizer row went (the user's calls; spec 5). **Since then, not yet in a build** (2026-12-09,
+  the user's call): a **tap** on the title opens Genius, and the long-press went. Commit `19daa3c`, bump `3c2d8ea`. **Not yet tried
   on the phones**: its items lead both lists in `design/progress.md`.
 - **Before it: 0.28.0** (79): **the built-in equalizer** (spec 6.7; code in `docs/code-map.md`):
   Peace's 13 bands, the preamp and presets; on every way out, Bit-Perfect included, DoP never; the

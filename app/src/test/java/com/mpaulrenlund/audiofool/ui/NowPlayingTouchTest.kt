@@ -153,7 +153,7 @@ class NowPlayingTouchTest {
         assertEquals(listOf("previous", "play", "next", "like ${song.title}", "lyrics", "shuffle", "eq"), pressed)
         compose.onNodeWithContentDescription("Bit-Perfect").assertDoesNotExist()
         compose.onNodeWithContentDescription("Repeat").assertDoesNotExist()
-        // 2026-12-08: Genius is a long-press on the title, not a button.
+        // Genius is a tap on the title, not a button (a long-press 2026-12-08, a tap since 2026-12-09).
         compose.onNodeWithContentDescription("Genius").assertDoesNotExist()
     }
 
@@ -246,24 +246,34 @@ class NowPlayingTouchTest {
         for (row in listOf("Library Statistics", "Listening History", "Rescan Library", "Settings", "Analyze", "Genius", "Lyrics", "Equalizer")) compose.onNodeWithText(row).assertDoesNotExist()
     }
 
-    // ---- Genius and Lyrics (2026-12-08): a long-press on the title, and a button under the heart ----
+    // ---- Genius and Lyrics: a tap on the title (a long-press 2026-12-08, a tap since 2026-12-09), and a button under the heart ----
 
-    /** "long pressing the song title opens the genius screen" (the user, 2026-12-08); a tap on it does nothing. */
-    @Test fun a_long_press_on_the_title_opens_genius() {
+    /** "tapping on the song title opens the genius page. Long pressing is unnecessary" (the user, 2026-12-09). */
+    @Test fun a_tap_on_the_title_opens_genius() {
         show()
         compose.onNodeWithText(song.title).performClick()
-        compose.waitForIdle()
-        assertEquals(emptyList<String>(), pressed)
-        compose.onNodeWithText(song.title).performTouchInput { longClick() }
         compose.waitForIdle()
         assertEquals(listOf("genius ${song.title}"), pressed)
     }
 
-    /** A screen reader finds Genius as the title's long-press. */
-    @Test fun the_titles_long_press_is_named_genius_for_a_screen_reader() {
+    /**
+     * The title has no long-press of its own any more: a finger held on it and let go is a tap,
+     * as on the artist and album, so Genius opens once; a screen reader is offered no long-press.
+     */
+    @Test fun a_long_press_on_the_title_is_just_a_tap() {
+        show()
+        compose.onNodeWithText(song.title).performTouchInput { longClick() }
+        compose.waitForIdle()
+        assertEquals(listOf("genius ${song.title}"), pressed)
+        compose.onNodeWithText(song.title)
+            .assert(SemanticsMatcher("no long-press") { it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.OnLongClick) { null } == null })
+    }
+
+    /** A screen reader finds Genius as the title's tap. */
+    @Test fun the_titles_tap_is_named_genius_for_a_screen_reader() {
         show()
         compose.onNodeWithText(song.title)
-            .assert(SemanticsMatcher("long-press named Genius") { it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.OnLongClick) { null }?.label == "Genius" })
+            .assert(SemanticsMatcher("tap named Genius") { it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.OnClick) { null }?.label == "Genius" })
     }
 
     /** Lyrics follows the song, so it is told none. */
