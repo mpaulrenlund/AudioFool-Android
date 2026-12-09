@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-08 (0.27.0, the volume keys set the soundbar's volume while casting, published; untried on the soundbar so far). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-08 (the built-in equalizer, built and committed after 0.27.0, not released). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -10,9 +10,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
 
 - **Read:** `CLAUDE.md`, then this file. Before UI work, the "Decisions made for the build"
   section of `design/progress.md` from the top.
-- **Before it: 0.25.0** (versionCode 75), published 2026-12-02: AudioFool's own listening record
-  in place of Last.fm, synced through `mpaulrenlund/audiofool-listens`; **sync confirmed by the user**
-  on both phones. **No sync on pause** (the user's call): don't offer more triggers. The full bullet:
+- **0.25.0** (75, 2026-12-02): the listening record synced through `mpaulrenlund/audiofool-listens`,
+  **confirmed by the user** on both phones; **no sync on pause** (the user's call). More:
   `design/progress-archive.md`, *Moved out of HANDOFF.md on 2026-12-05*.
 - **Reading the sync repo from this PC:** `marcusrenlund` is a collaborator on the private
   `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
@@ -20,23 +19,22 @@ listed under *Other docs* at the end: read each only when the work touches it.
   application/vnd.github.raw+json"` shows what the phones and the desktop uploaded. Never write there.
 - **Before it:** 0.24.1 (74, the audio path panel) back to 0.21.0 (65, playlists and the heart;
   making other playlists is for later, the user's words) and older: `design/progress.md`. Still
-  open from 0.24.0: Wavelet untried on the S24; a built-in EQ if the user wants it
-  (`C:\MusicPlayer\docs\equalizer-plan.md`); the Peace presets in `dist/wavelet-presets/`.
+  open from 0.24.0: Wavelet untried on the S24; the Peace presets in `dist/wavelet-presets/`.
 - **Latest build: 0.27.0** (versionCode 78), published 2026-12-08 as the pre-release
   [`v0.27.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.27.0) (APK in
-  `dist/AudioFool-0.27.0.apk`, SHA-256 `a6ccf8ce…6ae763`, notes in `dist/notes-0.27.0.md`):
-  while Play On casts, the phone's volume keys set the device's own volume (spec 6.6). Built,
-  published, committed (`9b2c811`, bump `378c0a7`); **not yet seen by the user**. Whether the keys
-  reach the soundbar with the screen locked or another app in front is the open question.
-- **Before it: 0.26.1** (versionCode 77), published 2026-12-07: Play On rides out a dropped Cast
-  connection and retries a song lost partway (Open bugs, below). Untried on the soundbar.
-- **Before it: 0.26.0** (versionCode 76), published 2026-12-04 (details in `design/progress.md`):
-  **Play On**, Google Cast from Now Playing's cover menu to the user's Sony HT-A7000 soundbar
-  (spec 6.6; decisions in `design/progress.md`, code in `docs/code-map.md`). Adds Google's Cast
-  library (the user's call). **Nothing of it has met a real Cast device yet** (none here, and the
-  emulator can't see one): the *Play On* lists in `design/progress.md` are what the user tries.
-  0.25.0 (the listening record, below) came before it.
-- **Next build:** 0.27.1 for fixes, 0.28.0 for new features (confirm the number with the user);
+  `dist/AudioFool-0.27.0.apk`, SHA-256 `a6ccf8ce…6ae763`): while Play On casts, the volume keys set
+  the device's volume (spec 6.6); **not yet seen by the user**. Open: do the keys reach the soundbar
+  with the screen locked or another app in front?
+- **Before it:** 0.26.1 (77, Play On rides out a dropped connection; Open bugs, below) and 0.26.0
+  (76, **Play On**, Google Cast to the user's soundbar, spec 6.6; nothing of it has met a real Cast
+  device yet): `design/progress.md`; the bullets as they stood: `design/progress-archive.md`.
+- **Built since 0.27.0, not released: the built-in equalizer** (2026-12-08, the user's request;
+  spec 6.7; decisions in `design/progress.md`, code in `docs/code-map.md`): Peace's 13 bands, the
+  preamp and presets, from the cover menu's Equalizer row; the desktop's EQ ported, running on every
+  way out, Bit-Perfect included (the user's call), DoP never; the user's four Peace presets built in
+  (the user's call). Off until turned on. Emulator-checked (gapless, Bit-Perfect + EQ, DoP untouched). Next: the build (the `/release` skill), then the
+  *built-in equalizer* lists in `design/progress.md` on both phones.
+- **Next build:** 0.28.0 for the equalizer (a new feature; confirm the number with the user);
   **versionCode 79**. The emulator has 0.27.0. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and

@@ -68,6 +68,13 @@ object AppIcons {
     /** Search's clear (x) button. */
     val CLEAR = stroked("M7 7l10 10M17 7L7 17")
 
+    /** The Equalizer's − and + (2026-12-08): a step down or up on the preamp and a band's numbers. */
+    val MINUS = stroked("M5.5 12h13")
+    val PLUS = stroked("M12 5.5v13M5.5 12h13")
+
+    /** The Equalizer's preset row (2026-12-08): a tap opens the presets. */
+    val CHEVRON_DOWN = stroked("M6.5 9.5l5.5 5.5 5.5-5.5")
+
     val PREVIOUS = AppIcon(AppIcon.Part("M6 5v14"), AppIcon.Part("M18 5.5L8.5 12l9.5 6.5z", filled = true))
 
     val NEXT = AppIcon(AppIcon.Part("M18 5v14"), AppIcon.Part("M6 5.5L15.5 12L6 18.5z", filled = true))

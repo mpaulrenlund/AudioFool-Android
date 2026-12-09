@@ -138,6 +138,10 @@ class NowPlayingActions(
     val openAlbum: (Track) -> Unit = {},
     /** The cover menu's Play On (spec 6.6, 2026-12-04): the Cast devices and the one playing; null (or not [PlayOnModel.available]) for no row. */
     val playOn: PlayOnModel? = null,
+    /** The cover menu's Equalizer row's value (spec 6.7, 2026-12-08): "Off", or the preset playing; read while drawing. Null for no row. */
+    val equalizer: () -> String? = { null },
+    /** The cover menu's Equalizer row: opens the Equalizer screen; back returns to Now Playing. */
+    val openEqualizer: () -> Unit = {},
 )
 
 /**
@@ -444,6 +448,11 @@ private fun BigArt(nowPlaying: NowPlaying, side: Dp, cover: BigCover?, actions: 
                 } else null,
                 playOn = actions.playOn?.takeIf { it.available },
                 devicesFirst = playOnListForPictures,
+                equalizer = actions.equalizer(),
+                openEqualizer = {
+                    menuAt = null
+                    actions.openEqualizer()
+                },
             )
         }
     }
@@ -490,7 +499,10 @@ private class BigCover(val image: ImageBitmap?, val width: Int, val height: Int,
  * the user's call), so all but the resolution are in alphabetical order with the
  * version last.
  *
- * **Play On** (spec 6.6; 2026-12-04, the user's request), after Edit Tags where Google Cast is
+ * **Equalizer** (spec 6.7; 2026-12-08, the user's request), after Edit Tags: the preset playing
+ * as its value, or "Off"; a tap opens the Equalizer screen ([openEqualizer]).
+ *
+ * **Play On** (spec 6.6; 2026-12-04, the user's request), after Equalizer where Google Cast is
  * there ([playOn]): the device the queue plays on as its value ("This Phone", "Living Room").
  * A tap shows the Play On list in the menu's place ([PlayOnRows]); the first time, on Android
  * 17, Android asks to let AudioFool reach the local network. [devicesFirst]: ThemeLab's, the
@@ -509,6 +521,8 @@ private fun ArtMenu(
     editTags: (() -> Unit)?,
     playOn: PlayOnModel? = null,
     devicesFirst: Boolean = false,
+    equalizer: String? = null,
+    openEqualizer: () -> Unit = {},
 ) {
     val t = LocalAppTheme.current
     val density = LocalDensity.current
@@ -534,6 +548,8 @@ private fun ArtMenu(
                 // The check in Bit-Perfect's own "on" colour, as Settings' dot (spec 4.5); greyed out where it can't work (spec 6.2).
                 MenuCheckRow("Bit-Perfect", nowPlaying.bitPerfect, "color.status.bitPerfectOn", toggleBitPerfect, greyed = nowPlaying.bitPerfectGreyed)
                 MenuRow("Edit Tags", onClick = editTags)
+                // Spec 6.7 (2026-12-08): the preset playing, or Off; a tap opens the Equalizer screen.
+                if (equalizer != null) MenuRow("Equalizer", value = equalizer, onClick = openEqualizer)
                 if (playOn != null) {
                     MenuRow("Play On", value = playOn.shownTarget()) {
                         playOn.refreshPermission()

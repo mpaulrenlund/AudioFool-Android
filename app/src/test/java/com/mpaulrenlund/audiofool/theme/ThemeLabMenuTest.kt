@@ -85,7 +85,7 @@ class ThemeLabMenuTest {
         compose.setContent {
             AudioFoolTheme(AppTheme(dark, tokens)) {
                 CompositionLocalProvider(LocalBarInsets provides WindowInsets(top = 28.dp, bottom = 20.dp)) {
-                    NowPlayingScreen(nowPlaying, NowPlayingActions(playOn = playOn), AppActions(), version = "0.7.0", artMenuForPictures = "1200 × 1200", playOnListForPictures = playOnList)
+                    NowPlayingScreen(nowPlaying, NowPlayingActions(playOn = playOn, equalizer = { "Marcus Bass Boost" }), AppActions(), version = "0.7.0", artMenuForPictures = "1200 × 1200", playOnListForPictures = playOnList)
                 }
             }
         }

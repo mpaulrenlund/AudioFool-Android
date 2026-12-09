@@ -376,7 +376,7 @@ fun TitledScreen(title: String, scroll: ScrollState = rememberScrollState(), con
 
 /** The widest of [texts] in a chip's text style, at the phone's font size: Bit-Perfect's "On" / "Off". */
 @Composable
-private fun chipTextWidth(vararg texts: String): Dp {
+internal fun chipTextWidth(vararg texts: String): Dp {
     val t = LocalAppTheme.current
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()

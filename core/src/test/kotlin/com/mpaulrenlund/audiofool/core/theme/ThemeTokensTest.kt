@@ -119,9 +119,11 @@ class ThemeTokensTest {
     // ----------------------------------------------------- the real files
 
     @Test fun the_shipped_token_files_parse() {
+        // Copied again from the desktop on 2026-12-08: its EQ dot colours (status.eqOn, eqOff) and
+        // its EQ panel's, lyrics' and mini player's text styles came with them.
         for (t in listOf(light, dark)) {
-            assertEquals(67, t.colors.size)
-            assertEquals(20, t.textStyles.size)
+            assertEquals(69, t.colors.size)
+            assertEquals(28, t.textStyles.size)
             assertEquals(9, t.shadows.size)
             assertEquals(listOf("Segoe UI Variable Text", "Segoe UI"), t.fontFamily)
         }

@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **The built-in equalizer** (no build yet): Peace's 13 bands, the preamp and presets, from the cover menu (spec 6.7) — 2026-12-08, committed, not released. Core 727 and app 226 tests, 468 screenshots; on the emulator: the row and the screen, "· EQ" on the readout, gapless, Bit-Perfect with the EQ, DoP untouched, kept across a restart, no crash
 - [x] **0.27.0** (versionCode 78): Play On's volume keys, the phone's keys set the Cast device's volume (the user's request) — 2026-12-08, released as pre-release [`v0.27.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.27.0) (APK SHA-256 `a6ccf8ce…6ae763`, the uploaded copy checked). Core 660 and app 183 tests, 436 screenshots; on the emulator: installs over 0.26.1 with the library kept, the media session's volume local while not casting (a key moved the media volume 5 → 4 and back), the Play On row and list, no crash. The keys on the soundbar wait on the S24. Seen once in the check and not again: a tap on Now Playing's cover 2 s after the 4-second sample song ended opened Audio Path, not the cover menu (likely the tap landing as the screen changed; not chased, unrelated to this build)
 - [x] **0.26.1** (versionCode 77): Play On rides out a dropped Cast connection and retries a song lost partway (the user's report on 0.26.0: a pause or a skip after a few minutes) — 2026-12-07, released as pre-release [`v0.26.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.26.1) (APK SHA-256 `df561aef…f8c4ad`, the uploaded copy checked). Core 656 and app 183 tests, 436 screenshots; on the emulator: installs over 0.25.0 with the library kept, the Play On row and list, This Phone, playing on in the background, no crash. The fix itself waits on the soundbar
 - [x] **0.26.0** (versionCode 76): Play On, Google Cast from Now Playing's cover menu (spec 6.6) — 2026-12-04, released as pre-release [`v0.26.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.26.0) (APK SHA-256 `554d0f3d…98b3bd00`, the uploaded copy checked). Core 649 and app 183 tests, 436 screenshots; on the emulator: the Play On row, Android's local-network question, the list with This Phone and "Looking for devices…", back to This Phone, no crash. Not yet on a real Cast device
@@ -93,6 +94,52 @@ The user made these while the mockups were designed (October 2026). The spec alr
 - **Theme** defaults to Dark and switches by hand.
 
 ## Decisions made for the build
+
+2026-12-08, built after 0.27.0, not released yet (committed; the version number waits on the
+user): **a built-in equalizer** (the user's request: "External EQ apps have been failing me recently.
+Can we build an EQ into AudioFool-Android? Mimicking a lot of the same features as peace apo would be
+nice. 12 or 13 band eq. Pre-amp gain setting. Saving presets"; spec 6.7, new; 6.1, 6.3, 6.5 and 5's
+cover menu changed). Option 2 of 2026-11-23, which the user had set aside for Wavelet. **The user's
+calls** (two mock-ups in the conversation and three questions, each with a recommendation): **layout A**,
+Peace's slider bank under the response curve (recommended, over B, a big curve with one band's
+steppers); **the EQ runs with Bit-Perfect on**, as the desktop's (recommended): the song's own rate
+still goes straight to the DAC, the readout adds " · EQ", DoP is never touched; **the user's four Peace
+presets built into the app** (not recommended: I offered importing the `.peace` files so nothing personal
+ships in the public APK; the user chose built in, knowing the APK and the repo are public). What was
+built: the desktop's `AudioFool.Core/Equalizer` ported to core `equalizer/` with its tests
+(`Biquad`, `EqDesign`, `EqProcessor`, `PeacePresetReader`, `EqualizerApoTextReader`, `EqGraph`,
+`EqPresetLibrary`; `EqStage` from `OutputChain.ApplyEqualizer` / `Crossfade`), plus the phone's own
+`EqPresetWriter` (Peace's own layout, so an export opens in Peace), `EqPresetNames` and `EqEdit`; the
+stage runs in `Decoder.read` on the floats before the output's encoding, so every way out gets it.
+**My calls, open to change:** it starts Off the first time; **each band's filter memory is kept with
+its band and carried over a change** (the desktop's is by filter, and its crossfade starts the new
+filters from silence: fine for a preset switch, but a slider dragged through 0 dB drops that band's
+filter and would hand the next band's memory on, and a 10 Hz band from silence takes far longer than
+the 10 ms fade to settle); the sliders cover ±15 dB (finer under a finger; a band's box goes to Peace's
+±30); a drag moves a slider by the finger's travel, never to where it lands; the curve is in the
+seekbar's colour (the desktop's EQ panel rule) on a ±15 dB scale; Flatten zeroes the preamp too;
+Prevent Clipping is a button (Peace's checkbox), the preamp that takes the curve's peak to 0 dB;
+choosing another preset lets go of unsaved edits, as Peace does; Delete asks first; Play On is never
+equalized; the presets live in `no_backup/eq/` and the preset in use in SharedPreferences `equalizer`
+(new stored data, nothing old touched). A change is heard after the output's half-second buffer
+(the price of the half second that keeps gapless joins safe). **The desktop's token files were copied
+again** (last copied 2026-11-04, a standing rule): they bring `status.eqOn` / `eqOff` and the desktop's
+EQ, lyrics and mini player text styles; of the six values that changed, the phone reads none, and no
+picture but the token sheets changed. Tests: core 727 (67 new: the desktop's 51 EQ and 27 graph tests
+folded into 41, and 26 of the phone's), app 226 (11 for the model; ThemeLab 32 new pictures, the cover
+menu's 16 with the new row, the token sheets' 8), 468 screenshots. On the emulator (subagent; logs in that session's scratchpad `eqcheck/`): installs over 0.27.0 with the
+library kept; the cover menu's Equalizer row ("Off", then the preset); on, the readout "Speaker · 48 kHz ·
+EQ" and Debug's "Marcus Bass Boost · 13 filters at 44100 Hz · 0 samples clipped"; a drag on the 1k slider,
++0.5 → +5.5, shows Edited, Save clears it; Gapless Live with the EQ on: 2 joins, 0 underruns, heard
+11.955 and 11.992 s apart; Pretend USB with Bit-Perfect: a 24/96 FLAC "USB · 24-Bit · 96 kHz · Exclusive ·
+EQ" (filters at 96000 Hz), the DFF as DoP "USB · 176.4 kHz · DSD over PCM · Exclusive", no EQ; a restart
+keeps it on with the edit; off drops "· EQ"; no crash. Found and fixed after it: Debug's row named the
+filters during DoP ("DoP left alone" now). The picture review (subagent) found the preset's name cut at
+half its row, the band's box over the frequencies (half showing under it in Dark; on the M21 it hid the
+thumbs) and the gains running together at font 1.3: fixed (the name has the row, the box sits at the
+screen's foot over the buttons, the labels shrink together), and the preamp now shows its plus. **Seen and
+left, open to change:** a 16-bit song on the shared output stays 16-bit with the EQ on, so the equalized
+sound is rounded to 16 bits (far below hearing); the shared output could open as float while the EQ runs.
 
 2026-12-08, released in 0.27.0 the same day (the user chose the number and published the notes as shown, unchanged): **the phone's volume keys set the Cast device's volume
 while Play On plays** (the user's request: "can we make it so that I can adjust the volume of the
@@ -1807,6 +1854,26 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### The built-in equalizer (from the build after 0.27.0)
+
+- [ ] Now Playing › tap the cover: an **Equalizer** row after Edit Tags, "Off" at its right. A tap opens
+  the Equalizer screen on **Marcus Bass Boost**, your four Peace presets in its menu.
+- [ ] Tap **Off** → On: the bass boost is heard (the speaker, then headphones), within about half a
+  second; the readout under the controls ends in "· EQ". Off again: the sound as before.
+- [ ] Drag a slider up and down, through 0 dB, while a song plays: it follows the finger, the curve
+  moves with it, **no clicks or pops** while dragging; "Edited" appears after the name.
+- [ ] The preamp's − and + (hold one: it repeats); **Prevent Clipping** sets the preamp so the curve
+  peaks at 0 dB; **Flatten**; **Save** (Edited goes).
+- [ ] Tap a frequency under a slider: the band's box (Frequency, Gain, Q with − and +) changes that
+  band and the sound.
+- [ ] Save As…, Rename…, Delete… (asks first); **Import…** an AutoEq `.txt` or a `.peace` (from Google
+  Drive or Downloads); **Export…** a preset and open it in Peace on the PC.
+- [ ] With the **USB DAC and Bit-Perfect on** (the S24's own driver): the EQ heard, the readout
+  "… · Exclusive · EQ"; a DSD file as DoP still plays clean (no hiss) and its readout has no "EQ".
+- [ ] A gapless album with the EQ on: no click at the joins. A 24/192 song: no stutter.
+- [ ] Close the app and start it again: still on, with the same preset and edits.
+- [ ] If Wavelet is on too, both EQs apply: turn one off.
+
 ### Play On: Google Cast to the soundbar (from 0.26.0)
 
 - [ ] Now Playing › tap the cover: a **Play On** row after Edit Tags, "This Phone" at its right.
@@ -2276,6 +2343,15 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### The built-in equalizer (from the build after 0.27.0)
+
+- [ ] The cover menu's **Equalizer** row; the screen fits (sliders usable, the buttons at the
+  bottom in sight; at a large font it scrolls).
+- [ ] On the **3.5 mm and 4.4 mm jacks with Bit-Perfect on**: the EQ heard, the readout
+  "… · Exclusive · EQ"; a DSD file still plays clean.
+- [ ] A 24/192 song with the EQ on: no stutter or dropouts (the M21's CPU is the slower one).
+- [ ] Drag sliders while playing: no clicks.
 
 ### Play On (from 0.26.0)
 

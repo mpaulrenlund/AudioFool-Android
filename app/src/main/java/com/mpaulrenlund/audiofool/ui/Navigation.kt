@@ -57,6 +57,8 @@ sealed interface Route {
     @Serializable data class EditTags(val path: String) : Route
     /** Lyrics (spec 5.5), from the cover menu: no song named, as it follows the song playing. */
     @Serializable data object Lyrics : Route
+    /** The Equalizer (spec 6.7, 2026-12-08), from the cover menu's Equalizer row. */
+    @Serializable data object Equalizer : Route
     @Serializable data class TokenSheet(val page: SheetPage) : Route
 }
 

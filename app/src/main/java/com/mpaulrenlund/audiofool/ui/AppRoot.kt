@@ -3,6 +3,8 @@ package com.mpaulrenlund.audiofool.ui
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +14,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
+import com.mpaulrenlund.audiofool.core.equalizer.EqPresetNames
+import com.mpaulrenlund.audiofool.equalizer.EqualizerFiles
 import com.mpaulrenlund.audiofool.playlists.PlaylistRow
 import com.mpaulrenlund.audiofool.playlists.ShownPlaylist
 import androidx.compose.runtime.remember
@@ -145,6 +150,9 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
             openAlbum = { track -> albumRouteFor(track, app.library.state.value.library)?.let(nav::open) },
             // Spec 6.6 (2026-12-04): the cover menu's Play On, where Google Cast is there.
             playOn = app.casting,
+            // Spec 6.7 (2026-12-08): the cover menu's Equalizer row, the preset playing or Off.
+            equalizer = { app.equalizer.let { if (it.on) it.preset.name else "Off" } },
+            openEqualizer = { nav.open(Route.Equalizer) },
         )
     }
     val geniusActions = remember {
@@ -195,6 +203,49 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
                 cyclePretendRoute = player::cyclePretendRoute,
             ),
             usb = UsbDacNumbers(app.usbDac),
+        )
+    }
+    // The Equalizer's Import and Export (spec 6.7): Android's file picker and save dialog.
+    val eqScope = rememberCoroutineScope()
+    val importPreset = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        eqScope.launch {
+            val picked = withContext(Dispatchers.IO) { EqualizerFiles.read(context, uri) }
+            val eq = app.equalizer
+            eq.note = if (picked == null) "Couldn't read that file." else eq.import(picked.first, picked.second) ?: "Imported ${eq.preset.name}."
+        }
+    }
+    val exportPreset = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        val (name, text) = app.equalizer.exported()
+        eqScope.launch {
+            val written = withContext(Dispatchers.IO) { EqualizerFiles.write(context, uri, text) }
+            app.equalizer.note = if (written) "Exported $name." else "Couldn't write $name there."
+        }
+    }
+    val equalizerActions = remember {
+        val eq = app.equalizer
+        EqualizerActions(
+            turn = eq::turn,
+            choose = { name ->
+                eq.note = null
+                eq.choose(name)
+            },
+            edit = eq::edit,
+            save = {
+                eq.note = null
+                eq.save()
+            },
+            saveAs = eq::saveAs,
+            rename = eq::rename,
+            delete = {
+                eq.note = null
+                eq.delete()
+            },
+            // Any file: Android doesn't know .peace's type, and AutoEq's are plain text.
+            import = { importPreset.launch(arrayOf("*/*")) },
+            export = { exportPreset.launch(app.equalizer.exported().first) },
+            nameProblem = { name, renaming -> EqPresetNames.problemWith(name, eq.presets.map { it.name }, renaming = if (renaming) eq.source else null) },
         )
     }
     val debugActions = remember(nav) {
@@ -255,6 +306,13 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
                         val shown = app.lyrics.state.takeIf { it.track == playing }
                             ?: LyricsState(playing, note = LyricsNote(LyricsRows.LOOKING))
                         LyricsScreen(shown, app.nowPlaying, lyricsActions)
+                    }
+                    Route.Equalizer -> {
+                        val eq = app.equalizer
+                        // Read here, so a change to any of them draws the screen again.
+                        val view = EqualizerView(eq.on, eq.preset, eq.edited, eq.presets.map { it.name }, eq.source, eq.note)
+                        DisposableEffect(Unit) { onDispose { eq.note = null } }
+                        EqualizerScreen(view, equalizerActions, curveTrack = app.nowPlaying.track)
                     }
                     Route.Settings -> SettingsScreen(
                         folders = folders.map { f ->

@@ -69,7 +69,10 @@ class Equalizer(
     var version: Int by mutableIntStateOf(0)
         private set
 
-    /** Told the preset to play, or null for none, at every change (the player). Main thread. */
+    /** A line for the screen after an import or an export ("Imported Some IEM."), or a problem; null when there is none. */
+    var note: String? by mutableStateOf(null)
+
+        /** Told the preset to play, or null for none, at every change (the player). Main thread. */
     var onChange: (EqPreset?) -> Unit = {}
 
     /** What the output stage should run: the preset while on, else nothing. */

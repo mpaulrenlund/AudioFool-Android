@@ -11,6 +11,19 @@ both test lists as they stood at 0.5.1, with every result the user reported.
 
 ## From HANDOFF.md
 
+### Moved out of HANDOFF.md on 2026-12-08 (the built-in equalizer)
+
+The 0.26.1 and 0.26.0 bullets from *Starting the next session*, as they stood:
+
+- **Before it: 0.26.1** (versionCode 77), published 2026-12-07: Play On rides out a dropped Cast
+  connection and retries a song lost partway (Open bugs, below). Untried on the soundbar.
+- **Before it: 0.26.0** (versionCode 76), published 2026-12-04 (details in `design/progress.md`):
+  **Play On**, Google Cast from Now Playing's cover menu to the user's Sony HT-A7000 soundbar
+  (spec 6.6; decisions in `design/progress.md`, code in `docs/code-map.md`). Adds Google's Cast
+  library (the user's call). **Nothing of it has met a real Cast device yet** (none here, and the
+  emulator can't see one): the *Play On* lists in `design/progress.md` are what the user tries.
+  0.25.0 (the listening record, below) came before it.
+
 ### Moved out of HANDOFF.md on 2026-12-05 (Play On's drop fix)
 
 The 0.25.0 bullet from *Starting the next session*, as it stood:

@@ -219,6 +219,8 @@ class OutputStage(
     @Volatile var eqSummary = "off"
         private set
 
+    private val DOP_LEFT_ALONE = "DoP left alone"
+
     // The output thread's own: the stage for the song's rate and channels, and the preset it was given.
     private var eqStage: EqStage? = null
     private var eqStagePreset: EqPreset? = null
@@ -248,6 +250,13 @@ class OutputStage(
             if (fresh) stage!!.startWith(design) else stage!!.set(design)
             eqStagePreset = preset
             eqSummary = design?.let { "${it.name} · ${it.filterCount} filters at ${format.sampleRate} Hz" + if (it.skippedBands > 0) " (${it.skippedBands} above half the rate left out)" else "" } ?: "off"
+        }
+        // DoP is never equalized (Decoder.equalize): Debug says so, not what would run on PCM (set
+        // once, not at every chunk). After it, the next PCM song's design is worked out and said again.
+        if (format.dop) {
+            if (preset != null && !eqSummary.endsWith(DOP_LEFT_ALONE)) eqSummary = "${preset.name} · $DOP_LEFT_ALONE"
+        } else if (eqSummary.endsWith(DOP_LEFT_ALONE)) {
+            eqStagePreset = null
         }
         return stage
     }
