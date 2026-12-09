@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.29.1** (versionCode 81): a tap on Now Playing's title opens Genius, no long-press (the user's request) — 2026-12-09, released as pre-release [`v0.29.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.1) (APK SHA-256 `ebf2bd8f…e71a720b`, the uploaded copy checked). Core 727 and app 231 tests, 468 screenshots; on the emulator (subagent): installs over 0.29.0 with the library kept; a tap on the title opens Genius, a long hold opens it once, a swipe on it skips both ways and opens nothing; no crash; shut down
 - [x] **0.29.0** (versionCode 80): Now Playing's heart over Lyrics and Shuffle over a new EQ button, each pair as tall as Play/Pause; Genius on a long-press of the title; the cover menu's Equalizer row gone (the user's request) — 2026-12-08, released as pre-release [`v0.29.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.0) (APK SHA-256 `13a1081b…a048c85`, the uploaded copy checked). Core 727 and app 230 tests, 468 screenshots; on the emulator (subagent): installs over 0.28.0 with the library kept; the four buttons' tops and bottoms level with Play/Pause's (within 1 px); no Genius button; no Equalizer row in the cover menu; Lyrics and EQ open their screens; EQ's letters #8C93A0 off, #598AFF (the cover's blue) on, the readout "Speaker · 48 kHz · EQ"; a long-press on the title opens Genius, a tap does nothing, a swipe on it skips; no crash; left with the EQ off, shut down
 - [x] **0.28.0** (versionCode 79): the built-in equalizer, Peace's 13 bands, the preamp and presets, from the cover menu (spec 6.7) — 2026-12-08, released as pre-release [`v0.28.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.28.0) (APK SHA-256 `7e582bc3…62fa85e`, the uploaded copy and GitHub's digest checked). Core 727 and app 226 tests, 468 screenshots; on the emulator: installs over 0.27.0 with the library kept (901 tracks), the row and the screen, "Speaker · 48 kHz · EQ", gapless, "USB · 24-Bit · 96 kHz · Exclusive · EQ", DoP untouched ("DoP left alone" in Debug), kept across a restart, no crash
 - [x] **0.27.0** (versionCode 78): Play On's volume keys, the phone's keys set the Cast device's volume (the user's request) — 2026-12-08, released as pre-release [`v0.27.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.27.0) (APK SHA-256 `a6ccf8ce…6ae763`, the uploaded copy checked). Core 660 and app 183 tests, 436 screenshots; on the emulator: installs over 0.26.1 with the library kept, the media session's volume local while not casting (a key moved the media volume 5 → 4 and back), the Play On row and list, no crash. The keys on the soundbar wait on the S24. Seen once in the check and not again: a tap on Now Playing's cover 2 s after the 4-second sample song ended opened Audio Path, not the cover menu (likely the tap landing as the screen changed; not chased, unrelated to this build)
@@ -96,7 +97,8 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-09, not yet in a build: **a tap on Now Playing's title opens Genius** (the user's request:
+2026-12-09, 0.29.1 (versionCode 81; released the same day as pre-release [`v0.29.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.1), the user took the
+number and the notes as shown): **a tap on Now Playing's title opens Genius** (the user's request:
 "tapping on the song title opens the genius page. Long pressing is unnecessary"; spec 5 changed). The
 title uses `tappable`, as the artist and album do, in place of 0.29.0's long-press (`longPressable`, now
 gone, and its buzz with it); the press shows while the finger is down. A finger held and let go is a
@@ -1900,6 +1902,11 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### Genius on a tap of the title (from 0.29.1)
+
+- [ ] **Tap the song's title**: the Genius screen; Back returns to Now Playing. A sideways swipe on
+  it skips and doesn't open Genius.
+
 ### Now Playing's EQ and Lyrics buttons; Genius on the title (from 0.29.0)
 
 - [ ] Now Playing: the heart over **Lyrics** at the left, Shuffle over **EQ** at the right; the
@@ -2400,6 +2407,10 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### Genius on a tap of the title (from 0.29.1)
+
+- [ ] Tap the song's title: the Genius screen.
 
 ### Now Playing's EQ and Lyrics buttons; Genius on the title (from 0.29.0)
 

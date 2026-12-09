@@ -17,14 +17,15 @@ listed under *Other docs* at the end: read each only when the work touches it.
 - **Before it:** 0.24.1 (74, the audio path panel) back to 0.21.0 (65, playlists and the heart;
   making other playlists is for later, the user's words) and older: `design/progress.md`. Still
   open from 0.24.0: Wavelet untried on the S24; the Peace presets in `dist/wavelet-presets/`.
-- **Latest build: 0.29.0** (versionCode 80), published 2026-12-08 as the pre-release
-  [`v0.29.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.0) (APK in
-  `dist/AudioFool-0.29.0.apk`, SHA-256 `13a1081b…a048c85`, notes in `dist/notes-0.29.0.md`): Now
-  Playing's heart over **Lyrics**, Shuffle over an **EQ** button (opens the Equalizer; lit while on),
-  each pair as tall as Play/Pause; **Genius is a long-press on the title**; the cover menu's
-  Equalizer row went (the user's calls; spec 5). **Since then, not yet in a build** (2026-12-09,
-  the user's call): a **tap** on the title opens Genius, and the long-press went. Commit `19daa3c`, bump `3c2d8ea`. **Not yet tried
-  on the phones**: its items lead both lists in `design/progress.md`.
+- **Latest build: 0.29.1** (versionCode 81), published 2026-12-09 as the pre-release
+  [`v0.29.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.1) (APK in
+  `dist/AudioFool-0.29.1.apk`, SHA-256 `ebf2bd8f…e71a720b`, notes in `dist/notes-0.29.1.md`): a
+  **tap** on Now Playing's title opens Genius; the long-press went (the user's call; spec 5).
+  Commit `bea1171`, bump `4734bf3`. **Not yet tried on the phones**: its items lead both lists in
+  `design/progress.md`.
+- **Before it: 0.29.0** (80): Now Playing's heart over **Lyrics**, Shuffle over an **EQ** button
+  (opens the Equalizer; lit while on), each pair as tall as Play/Pause; the cover menu's Equalizer
+  row went (the user's calls; spec 5). **Not yet tried on the phones** either.
 - **Before it: 0.28.0** (79): **the built-in equalizer** (spec 6.7; code in `docs/code-map.md`):
   Peace's 13 bands, the preamp and presets; on every way out, Bit-Perfect included, DoP never; the
   user's four Peace presets built in. **Untried on the phones** (the *built-in equalizer* lists).
