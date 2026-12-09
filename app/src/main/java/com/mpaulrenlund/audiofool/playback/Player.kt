@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import com.mpaulrenlund.audiofool.core.equalizer.EqPreset
 import com.mpaulrenlund.audiofool.core.format.Display
 import com.mpaulrenlund.audiofool.core.library.AudioFormats
 import com.mpaulrenlund.audiofool.core.library.LibraryRelocator
@@ -83,7 +84,7 @@ class Player(
     private val engine: OutputStage by lazy {
         BassRuntime.initialise()
         engineMade = true
-        OutputStage(this, routes, effects.id)
+        OutputStage(this, routes, effects.id).also { it.setEqualizer(eq) }
     }
     private val audioManager = context.getSystemService(AudioManager::class.java)
 
@@ -361,6 +362,21 @@ class Player(
         if (engineMade) engine.setVolume(level)
     }
 
+    // ---- the built-in equalizer (2026-12-08, spec 6.7) ----
+
+    /** The equalizer's preset while it is on, or null: what the output stage runs. */
+    private var eq: EqPreset? = null
+
+    /** A preset that changes the sound runs: the readout says "· EQ" and the audio path names it. */
+    private val eqRuns: Boolean get() = eq?.let { it.isSupported && !it.isFlat } == true
+
+    /** The Equalizer screen moved something, or turned it on or off: heard from the next chunk on. */
+    fun setEqualizer(preset: EqPreset?) {
+        eq = preset
+        if (engineMade) engine.setEqualizer(preset)
+        showOutput()
+    }
+
     // ---- Bit-Perfect (spec 6.2, 6.4) ----
 
     /** The BP button and the Settings chip: on or off, saved; nothing where it is greyed out. */
@@ -422,6 +438,7 @@ class Player(
             "Bit-Perfect" to "${if (routes.bitPerfectOn) "on" else "off"} · way here: ${routes.way.name}" +
                 if (routes.greyed) " (greyed)" else "",
             "Opened as" to (opened?.let { "${engine.openedPath.name} · ${describe(it)}" + if (it.dop) " · DoP" else "" } ?: "–"),
+            "Equalizer" to (if (engineMade) "${engine.eqSummary} · ${engine.eqClipped} samples clipped since start" else if (eqRuns) "${eq?.name} (opens at Play)" else "off"),
             "System output" to routes.systemOutputRate().let { if (it > 0) Display.sampleRate(it) else "–" } +
                 " (mixer property ${audioManager.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE) ?: "–"} Hz)" +
                 if (fiioRate > 0) " · FiiO reports ${Display.sampleRate(fiioRate)}" else "",
@@ -801,6 +818,7 @@ class Player(
             deviceRate = if (path == OutputPath.BitPerfect || path == OutputPath.RateMatched) opened?.sampleRate ?: 0 else system,
             // Only the shared output plays in the session announced to EQ apps (OutputStage.openOutput).
             eqApps = path == OutputPath.Shared && effects.id > 0,
+            eq = eq?.name?.takeIf { eqRuns },
         )
     }
 
@@ -812,6 +830,14 @@ class Player(
      * readout leaves it out (the desktop's does the same when WASAPI doesn't say).
      */
     private fun readoutFor(track: Track?): String {
+        val plain = plainReadoutFor(track)
+        // The built-in equalizer runs on the phone's own output only: not while casting, never on DoP.
+        if (remote != null) return plain
+        val dop = (if (engineMade) engine.openedFormat?.dop else null) == true
+        return OutputReadout.withEq(plain, eqRuns, dop)
+    }
+
+    private fun plainReadoutFor(track: Track?): String {
         // Casting (spec 6.6): the device's name and how it is reached.
         remote?.let { return "${it.name} · $CAST_NOTE" }
         val route = routes.route

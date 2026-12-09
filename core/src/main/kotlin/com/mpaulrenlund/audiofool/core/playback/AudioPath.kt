@@ -30,6 +30,7 @@ import java.util.Locale
  * @param deviceRate The rate the device runs at: the mixer entry's or the driver's for those ways,
  *   else the system output's (FiiO's reported one on a FiiO's jack). 0 when unknown.
  * @param eqApps The output plays in the session announced to EQ apps (spec 6.1, *Equalizer apps*).
+ * @param eq The built-in equalizer's preset, while it runs (2026-12-08, spec 6.7), or null. DoP is never equalized.
  */
 data class AudioPathFacts(
     val format: String,
@@ -51,6 +52,7 @@ data class AudioPathFacts(
     val sentFloat: Boolean,
     val deviceRate: Int,
     val eqApps: Boolean,
+    val eq: String? = null,
 )
 
 /** The panel's steps, top to bottom, each with an icon of its own. */
@@ -82,6 +84,19 @@ object AudioPath {
         val path = f.path ?: return null
         if (f.outputName == OutputNames.NO_OUTPUT) return null
         val resampled = f.deviceRate > 0 && f.sentRate > 0 && f.deviceRate != f.sentRate
+        // The built-in equalizer changes every sample (2026-12-08): never "unchanged" then. DoP it leaves alone.
+        if (f.eq != null && !f.dop) {
+            return when (path) {
+                OutputPath.BitPerfect ->
+                    if (f.isDsd) "Converted from DSD to PCM and equalized, then straight to the DAC."
+                    else "Equalized, then sent at the song's own rate straight to the DAC."
+                else -> "Equalized. " + verdictOf(f, path, resampled)
+            }
+        }
+        return verdictOf(f, path, resampled)
+    }
+
+    private fun verdictOf(f: AudioPathFacts, path: OutputPath, resampled: Boolean): String {
         return when (path) {
             OutputPath.BitPerfect -> when {
                 f.dop -> "Bit-perfect: the DSD reaches the DAC unchanged, as DoP."
@@ -127,7 +142,12 @@ object AudioPath {
     }
 
     private fun effects(f: AudioPathFacts): List<String> = listOfNotNull(
-        if (f.dop) "None: DoP must reach the DAC untouched" else "None in AudioFool",
+        when {
+            f.dop -> "None: DoP must reach the DAC untouched"
+            f.eq != null -> "Equalizer: ${f.eq}"
+            else -> "None in AudioFool"
+        },
+        if (f.dop && f.eq != null) "The equalizer leaves DoP alone" else null,
         when {
             f.path == null -> null
             f.eqApps -> "EQ apps such as Wavelet can attach"

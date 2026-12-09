@@ -76,6 +76,15 @@ object OutputReadout {
     }
 
     /**
+     * [readout] with " · EQ" at its end while the built-in equalizer runs on the song (2026-12-08,
+     * spec 6.3), as the desktop's "Exclusive · 44.1 kHz · EQ". Never after DSD over PCM, which is
+     * never equalized ([isDop]), and never on a readout that is only the output's name (nothing
+     * heard, the M21 unplugged).
+     */
+    fun withEq(readout: String, eq: Boolean, isDop: Boolean): String =
+        if (eq && !isDop && readout.contains(" · ")) "$readout · EQ" else readout
+
+    /**
      * The rate the M21's readout goes by (0.1.5, the user's call): the rate FiiO
      * itself reports its DAC running at (`fiio.intent.action.SAMPLE_RATE_CHANGED`'s
      * `rate`), once it has reported one for the output open now; until then, the

@@ -12,6 +12,7 @@ import com.mpaulrenlund.audiofool.core.genius.GeniusClient
 import com.mpaulrenlund.audiofool.core.genius.GeniusLookup
 import com.mpaulrenlund.audiofool.core.library.DriveChange
 import com.mpaulrenlund.audiofool.core.net.NetworkError
+import com.mpaulrenlund.audiofool.equalizer.Equalizer
 import com.mpaulrenlund.audiofool.genius.Genius
 import com.mpaulrenlund.audiofool.core.lyrics.LrcLibClient
 import com.mpaulrenlund.audiofool.core.lyrics.OnlineLyrics
@@ -88,6 +89,9 @@ class AudioFoolApp : Application() {
                 PlaybackService.running?.update()
             }
             usbDriver.onAllowed = p::usbAllowed
+            // The built-in equalizer (2026-12-08): what it plays from the first song on, and every change after.
+            p.setEqualizer(equalizer.heard)
+            equalizer.onChange = p::setEqualizer
             p.watchers.add(listening)
             p.watchers.add(listens)
             p.onChange = {
@@ -101,6 +105,15 @@ class AudioFoolApp : Application() {
 
     /** The queue and playback (spec 6.1); the output stage starts on the first play. */
     val player: Player by playerLazy
+
+    /**
+     * The built-in equalizer (2026-12-08, spec 6.7): its presets in `no_backup/eq/` (the user's
+     * four Peace presets copied in the first time), the preset in use and on/off in
+     * SharedPreferences `equalizer`.
+     */
+    val equalizer: Equalizer by lazy {
+        Equalizer(File(noBackupFilesDir, "eq"), getSharedPreferences(Equalizer.PREFS, MODE_PRIVATE), assets, scope)
+    }
 
     /** Play On (spec 6.6, 2026-12-04): Google Cast devices on the Wi-Fi, and the one the queue plays on. */
     val casting: Casting by lazy { Casting(this, { player }, nowPlaying).also { it.onKeysChanged = ::syncVolumeKeys } }

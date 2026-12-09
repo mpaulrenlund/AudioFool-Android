@@ -164,4 +164,36 @@ class AudioPathTest {
         assertEquals(listOf("No Output", "Nothing plugged in"), lines(f, PathStepKind.Device))
         assertNull(AudioPath.verdict(f))
     }
+
+    // The built-in equalizer (2026-12-08, spec 6.7).
+
+    @Test fun the_equalizer_shows_in_effects_and_the_verdict() {
+        val f = speaker.copy(eq = "Marcus Bass Boost")
+        assertEquals(listOf("Equalizer: Marcus Bass Boost", "EQ apps such as Wavelet can attach"), lines(f, PathStepKind.Effects))
+        assertEquals("Equalized. Android resamples it to 48 kHz.", AudioPath.verdict(f))
+    }
+
+    @Test fun bit_perfect_with_the_equalizer_is_never_called_unchanged() {
+        val f = driver.copy(eq = "IER-M9 ChatGPT")
+        assertEquals(listOf("Equalizer: IER-M9 ChatGPT", "EQ apps can't attach to this way"), lines(f, PathStepKind.Effects))
+        assertEquals("Equalized, then sent at the song's own rate straight to the DAC.", AudioPath.verdict(f))
+        val dsd = f.copy(format = "DSD", isDsd = true, songBits = 1, decodedRate = 88200)
+        assertEquals("Converted from DSD to PCM and equalized, then straight to the DAC.", AudioPath.verdict(dsd))
+    }
+
+    @Test fun the_equalizer_leaves_dop_alone() {
+        val f = driver.copy(format = "DSD", isDsd = true, songBits = 1, decodedRate = 176400, dop = true, eq = "IER-M9 ChatGPT")
+        assertEquals(
+            listOf("None: DoP must reach the DAC untouched", "The equalizer leaves DoP alone", "EQ apps can't attach to this way"),
+            lines(f, PathStepKind.Effects),
+        )
+        assertEquals("Bit-perfect: the DSD reaches the DAC unchanged, as DoP.", AudioPath.verdict(f))
+    }
+
+    @Test fun the_readout_ends_in_eq_while_it_runs() {
+        assertEquals("Shanling UA2 Plus · 24-Bit · 96 kHz · Exclusive · EQ", OutputReadout.withEq("Shanling UA2 Plus · 24-Bit · 96 kHz · Exclusive", eq = true, isDop = false))
+        assertEquals("Speaker · 48 kHz", OutputReadout.withEq("Speaker · 48 kHz", eq = false, isDop = false))
+        assertEquals("Shanling UA2 Plus · 176.4 kHz · DSD over PCM · Exclusive", OutputReadout.withEq("Shanling UA2 Plus · 176.4 kHz · DSD over PCM · Exclusive", eq = true, isDop = true))
+        assertEquals("No Output", OutputReadout.withEq("No Output", eq = true, isDop = false))
+    }
 }

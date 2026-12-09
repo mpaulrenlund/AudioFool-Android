@@ -1,6 +1,7 @@
 package com.mpaulrenlund.audiofool.playback
 
 import android.media.AudioFormat
+import com.mpaulrenlund.audiofool.core.equalizer.EqStage
 import com.mpaulrenlund.audiofool.core.library.AudioFormats
 import com.mpaulrenlund.audiofool.core.model.Track
 import com.mpaulrenlund.audiofool.core.playback.SeekFade
@@ -99,7 +100,7 @@ class Decoder private constructor(
      * [encoding]: whole frames, in the output's byte order. False at the end of
      * the track or on a read error, with [out] left empty.
      */
-    fun read(out: ByteBuffer, encoding: Int): Boolean {
+    fun read(out: ByteBuffer, encoding: Int, eq: EqStage? = null): Boolean {
         // Empty until a chunk is decoded: a cleared buffer looks full, and its old
         // samples were written out at every gapless join (0.1.1).
         out.clear().limit(0)
@@ -118,6 +119,7 @@ class Decoder private constructor(
             fadeIn = false
             SeekFade.fadeIn(frames, format.channels, SeekFade.frames(format.sampleRate), floats::get) { i, v -> floats.put(i, v) }
         }
+        eqClipped = if (eq != null) equalize(eq, floats, samples) else 0
         when (encoding) {
             AudioFormat.ENCODING_PCM_FLOAT -> for (i in 0 until samples) out.putFloat(floats.get(i))
             AudioFormat.ENCODING_PCM_16BIT -> for (i in 0 until samples) out.putShort(toInt(floats.get(i), 32768.0, 32767).toShort())
@@ -132,6 +134,34 @@ class Decoder private constructor(
         out.flip()
         framesDecoded += frames
         return true
+    }
+
+    /** Samples the equalizer pushed past full scale in the last [read]. */
+    var eqClipped = 0
+        private set
+
+    private var eqScratch: FloatArray? = null
+
+    /**
+     * Runs the built-in equalizer (2026-12-08, spec 6.7) over the chunk just decoded, after the
+     * seek fade and before the conversion to the output's encoding, so every way out (shared,
+     * the USB driver, the mixers, the M21's) gets it. DoP is never touched: the stage only
+     * forgets what it heard. With the stage idle (the EQ off) the samples aren't even copied.
+     */
+    private fun equalize(eq: EqStage, floats: java.nio.FloatBuffer, samples: Int): Int {
+        if (format.dop) {
+            eq.apply(EMPTY, 0, suspended = true)
+            return 0
+        }
+        if (!eq.isBusy) return 0
+        val scratch = eqScratch?.takeIf { it.size >= samples } ?: FloatArray(CHUNK_FRAMES * format.channels).also { eqScratch = it }
+        floats.position(0)
+        floats.get(scratch, 0, samples)
+        val clipped = eq.apply(scratch, samples)
+        floats.position(0)
+        floats.put(scratch, 0, samples)
+        floats.position(0)
+        return clipped
     }
 
     /** Moves to [ms] into the track. False when BASS can't seek there. */
@@ -154,6 +184,8 @@ class Decoder private constructor(
     companion object {
         /** About 85 ms at 48 kHz: small enough to hand over often, big enough to cost little. */
         const val CHUNK_FRAMES = 4096
+
+        private val EMPTY = FloatArray(0)
 
         /**
          * Opens [track] at [startMs], or null when the file isn't there (a removed

@@ -5,6 +5,9 @@ import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Process
 import android.os.SystemClock
+import com.mpaulrenlund.audiofool.core.equalizer.EqDesign
+import com.mpaulrenlund.audiofool.core.equalizer.EqPreset
+import com.mpaulrenlund.audiofool.core.equalizer.EqStage
 import com.mpaulrenlund.audiofool.core.model.Track
 import com.mpaulrenlund.audiofool.core.playback.DopRule
 import com.mpaulrenlund.audiofool.core.playback.HearingTimeline
@@ -193,6 +196,61 @@ class OutputStage(
 
     /** For audio focus: ducked while another app speaks. Not on a bit-perfect path ([fixedVolume]). */
     fun setVolume(level: Float) = commands.put(Command.Volume(level))
+
+    // ---- the built-in equalizer (2026-12-08, spec 6.7) ----
+
+    /** The preset to run, or null for none. Set from any thread; the output thread designs it for the song's rate. */
+    @Volatile private var eqPreset: EqPreset? = null
+
+    /**
+     * The built-in equalizer's preset from the next chunk on, or null for none (a flat one is
+     * none: the samples stay untouched). A change crossfades over 10 ms ([EqStage]); it is
+     * heard once the output's buffer, about half a second, has played out.
+     */
+    fun setEqualizer(preset: EqPreset?) {
+        eqPreset = preset?.takeIf { it.isSupported && !it.isFlat }
+    }
+
+    /** Samples the equalizer pushed past full scale since the app started: for the debug panel. */
+    @Volatile var eqClipped = 0L
+        private set
+
+    /** What the equalizer runs now, for the debug panel: "Marcus Bass Boost · 13 filters at 44.1 kHz", or "off". */
+    @Volatile var eqSummary = "off"
+        private set
+
+    // The output thread's own: the stage for the song's rate and channels, and the preset it was given.
+    private var eqStage: EqStage? = null
+    private var eqStagePreset: EqPreset? = null
+
+    /**
+     * The equalizer stage for [decoder]'s samples, with the preset asked for designed at its
+     * rate: kept across a gapless join (the filters carry on), made new at another rate or
+     * channel count. Null while no preset was ever asked for at this rate.
+     */
+    private fun eqFor(decoder: Decoder): EqStage? {
+        val preset = eqPreset
+        val format = decoder.format
+        var stage = eqStage
+        val fresh = stage == null || stage.sampleRate != format.sampleRate || stage.channels != format.channels
+        if (fresh) {
+            if (preset == null) {
+                eqStage = null
+                eqStagePreset = null
+                eqSummary = "off"
+                return null
+            }
+            stage = EqStage(format.sampleRate, format.channels)
+            eqStage = stage
+        }
+        if (fresh || preset !== eqStagePreset) {
+            val design = preset?.let { runCatching { EqDesign.forPreset(it, format.sampleRate) }.getOrNull() }
+            if (fresh) stage!!.startWith(design) else stage!!.set(design)
+            eqStagePreset = preset
+            eqSummary = design?.let { "${it.name} · ${it.filterCount} filters at ${format.sampleRate} Hz" + if (it.skippedBands > 0) " (${it.skippedBands} above half the rate left out)" else "" } ?: "off"
+        }
+        return stage
+    }
 
     /**
      * The route or the Bit-Perfect setting changed: the output is opened again
@@ -476,10 +534,11 @@ class OutputStage(
 
         if (!pending.hasRemaining()) {
             val startSeconds = decoder.positionSeconds
-            if (!decoder.read(pending, format.encoding)) {
+            if (!decoder.read(pending, format.encoding, eqFor(decoder))) {
                 trackRanOut(decoder)
                 return
             }
+            if (decoder.eqClipped > 0) eqClipped += decoder.eqClipped
             pendingTrack = decoder.track
             pendingStartSeconds = startSeconds
             pendingBytesWritten = 0
@@ -712,6 +771,8 @@ class OutputStage(
         }
         runCatching { out.pause() }
         runCatching { out.flush() }
+        // What comes next doesn't follow on from what the equalizer's filters last heard.
+        eqStage?.resetNext()
         // Emptied, so the volume going back up is silent.
         fade?.let { runCatching { it.close() } }
     }
