@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.29.0** (versionCode 80): Now Playing's heart over Lyrics and Shuffle over a new EQ button, each pair as tall as Play/Pause; Genius on a long-press of the title; the cover menu's Equalizer row gone (the user's request) — 2026-12-08, released as pre-release [`v0.29.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.0) (APK SHA-256 `13a1081b…a048c85`, the uploaded copy checked). Core 727 and app 230 tests, 468 screenshots; on the emulator (subagent): installs over 0.28.0 with the library kept; the four buttons' tops and bottoms level with Play/Pause's (within 1 px); no Genius button; no Equalizer row in the cover menu; Lyrics and EQ open their screens; EQ's letters #8C93A0 off, #598AFF (the cover's blue) on, the readout "Speaker · 48 kHz · EQ"; a long-press on the title opens Genius, a tap does nothing, a swipe on it skips; no crash; left with the EQ off, shut down
 - [x] **0.28.0** (versionCode 79): the built-in equalizer, Peace's 13 bands, the preamp and presets, from the cover menu (spec 6.7) — 2026-12-08, released as pre-release [`v0.28.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.28.0) (APK SHA-256 `7e582bc3…62fa85e`, the uploaded copy and GitHub's digest checked). Core 727 and app 226 tests, 468 screenshots; on the emulator: installs over 0.27.0 with the library kept (901 tracks), the row and the screen, "Speaker · 48 kHz · EQ", gapless, "USB · 24-Bit · 96 kHz · Exclusive · EQ", DoP untouched ("DoP left alone" in Debug), kept across a restart, no crash
 - [x] **0.27.0** (versionCode 78): Play On's volume keys, the phone's keys set the Cast device's volume (the user's request) — 2026-12-08, released as pre-release [`v0.27.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.27.0) (APK SHA-256 `a6ccf8ce…6ae763`, the uploaded copy checked). Core 660 and app 183 tests, 436 screenshots; on the emulator: installs over 0.26.1 with the library kept, the media session's volume local while not casting (a key moved the media volume 5 → 4 and back), the Play On row and list, no crash. The keys on the soundbar wait on the S24. Seen once in the check and not again: a tap on Now Playing's cover 2 s after the 4-second sample song ended opened Audio Path, not the cover menu (likely the tap landing as the screen changed; not chased, unrelated to this build)
 - [x] **0.26.1** (versionCode 77): Play On rides out a dropped Cast connection and retries a song lost partway (the user's report on 0.26.0: a pause or a skip after a few minutes) — 2026-12-07, released as pre-release [`v0.26.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.26.1) (APK SHA-256 `df561aef…f8c4ad`, the uploaded copy checked). Core 656 and app 183 tests, 436 screenshots; on the emulator: installs over 0.25.0 with the library kept, the Play On row and list, This Phone, playing on in the background, no crash. The fix itself waits on the soundbar
@@ -95,8 +96,9 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-08, after 0.28.0 (not yet built; for the next build): **Now Playing's EQ and Lyrics buttons;
-Genius on the title** (the user's request: "Can we add an eq button on the Now Playing screen? … long
+2026-12-08, 0.29.0 (versionCode 80; released the same day as pre-release
+[`v0.29.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.0), the user took the
+number and the notes as shown): **Now Playing's EQ and Lyrics buttons; Genius on the title** (the user's request: "Can we add an eq button on the Now Playing screen? … long
 pressing the song title opens the genius screen. and remove the genius brain icon. … move the Lyrics
 button below the like button. … a button that says EQ below the Shuffle button. … the bottom of the
 Lyrics and EQ buttons match the bottom of the Play Pause button. and the top of the Like button and the
@@ -123,7 +125,8 @@ artist and album lines take the full width. On the M21 a pair's widened 48 dp to
 between the buttons: a touch there goes to the nearer one (tested). Tests: `NowPlayingTouchTest` 34
 (the pairs' edges level with Play/Pause's on both phones, the four buttons' touch areas, the gap, EQ's
 state, the title's long-press and its name, long names to the cover's edge) and `SwipeToSkipTest` 13
-(a swipe on the title), all passing.
+(a swipe on the title), all passing; 84 pictures re-recorded, Now Playing's and what is drawn over it
+only, the edges measured level to 0 dp. On the emulator: Sessions, 0.29.0.
 
 2026-12-08, 0.28.0 (versionCode 79; released the same day as pre-release
 [`v0.28.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.28.0), the user took the
@@ -1889,7 +1892,7 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
-### Now Playing's EQ and Lyrics buttons; Genius on the title (next build)
+### Now Playing's EQ and Lyrics buttons; Genius on the title (from 0.29.0)
 
 - [ ] Now Playing: the heart over **Lyrics** at the left, Shuffle over **EQ** at the right; the
   heart's and Shuffle's tops level with Play/Pause's top, Lyrics' and EQ's bottoms with its bottom.
@@ -1901,8 +1904,8 @@ its own section at the top, as before. (From …) says which build first asked.
 
 ### The built-in equalizer (from 0.28.0)
 
-- [ ] Now Playing › tap the cover: an **Equalizer** row after Edit Tags, "Off" at its right (from the
-  next build: the **EQ** button under Shuffle instead). A tap opens the Equalizer screen on **Marcus
+- [ ] Now Playing › tap the cover: an **Equalizer** row after Edit Tags, "Off" at its right (from
+  0.29.0: the **EQ** button under Shuffle instead). A tap opens the Equalizer screen on **Marcus
   Bass Boost**, your four Peace presets in its menu.
 - [ ] Tap **Off** → On: the bass boost is heard (the speaker, then headphones), within about half a
   second; the readout under the controls ends in "· EQ". Off again: the sound as before.
@@ -2390,7 +2393,7 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 
 Sorted on 2026-10-30, as the S24's list above.
 
-### Now Playing's EQ and Lyrics buttons; Genius on the title (next build)
+### Now Playing's EQ and Lyrics buttons; Genius on the title (from 0.29.0)
 
 - [ ] The four buttons beside Play/Pause (heart over Lyrics, Shuffle over EQ; 35 dp here) are easy
   to hit, the top and bottom ones apart; EQ opens the Equalizer screen, Lyrics the Lyrics screen.
@@ -2398,7 +2401,7 @@ Sorted on 2026-10-30, as the S24's list above.
 
 ### The built-in equalizer (from 0.28.0)
 
-- [ ] The cover menu's **Equalizer** row (from the next build: the **EQ** button); the screen fits (sliders usable, the buttons at the
+- [ ] The cover menu's **Equalizer** row (from 0.29.0: the **EQ** button); the screen fits (sliders usable, the buttons at the
   bottom in sight; at a large font it scrolls).
 - [ ] On the **3.5 mm and 4.4 mm jacks with Bit-Perfect on**: the EQ heard, the readout
   "… · Exclusive · EQ"; a DSD file still plays clean.

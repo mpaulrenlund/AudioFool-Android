@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-08 (0.28.0, the built-in equalizer, published, untried on the phones; since then, the EQ button, unbuilt). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-08 (0.29.0, Now Playing's EQ button, published; 0.28.0 and 0.29.0 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -17,26 +17,24 @@ listed under *Other docs* at the end: read each only when the work touches it.
 - **Before it:** 0.24.1 (74, the audio path panel) back to 0.21.0 (65, playlists and the heart;
   making other playlists is for later, the user's words) and older: `design/progress.md`. Still
   open from 0.24.0: Wavelet untried on the S24; the Peace presets in `dist/wavelet-presets/`.
-- **Latest build: 0.28.0** (versionCode 79), published 2026-12-08 as the pre-release
-  [`v0.28.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.28.0) (APK in
-  `dist/AudioFool-0.28.0.apk`, SHA-256 `7e582bc3…62fa85e`, notes in `dist/notes-0.28.0.md`): **the
-  built-in equalizer** (spec 6.7; decisions in `design/progress.md`, code in `docs/code-map.md`):
-  Peace's 13 bands, the preamp and presets from the cover menu's Equalizer row; the desktop's EQ,
-  on every way out, Bit-Perfect included, DoP never; the user's four Peace presets built in (both
-  the user's calls). Off until turned on. Commits `1c072bd`, `60c1852`, bump `6fa6c3d`. **Not yet
-  tried on the phones**: the *built-in equalizer* lists in `design/progress.md`. Left, small: the
-  band's box cuts the frequency labels beside it; Debug's Equalizer row reads once per opening.
+- **Latest build: 0.29.0** (versionCode 80), published 2026-12-08 as the pre-release
+  [`v0.29.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.0) (APK in
+  `dist/AudioFool-0.29.0.apk`, SHA-256 `13a1081b…a048c85`, notes in `dist/notes-0.29.0.md`): Now
+  Playing's heart over **Lyrics**, Shuffle over an **EQ** button (opens the Equalizer; lit while on),
+  each pair as tall as Play/Pause; **Genius is a long-press on the title**; the cover menu's
+  Equalizer row went (the user's calls; spec 5). Commit `19daa3c`, bump `3c2d8ea`. **Not yet tried
+  on the phones**: its items lead both lists in `design/progress.md`.
+- **Before it: 0.28.0** (79): **the built-in equalizer** (spec 6.7; code in `docs/code-map.md`):
+  Peace's 13 bands, the preamp and presets; on every way out, Bit-Perfect included, DoP never; the
+  user's four Peace presets built in. **Untried on the phones** (the *built-in equalizer* lists).
+  Left, small: the band's box cuts the frequency labels beside it; Debug's Equalizer row reads once
+  per opening.
 - **Before it: 0.27.0** (78): the volume keys set the Cast device's volume (spec 6.6); unseen by the
   user (do the keys reach the soundbar locked or with another app in front?).
 - **Before it:** 0.26.1 (77, Play On's drop fix; Open bugs, below) and 0.26.0 (76, **Play On**,
   Google Cast, spec 6.6; never met a real Cast device yet): `design/progress.md`.
-- **Since 0.28.0, on `main`, not yet built** (2026-12-08, the user's request; decisions in
-  `design/progress.md`): Now Playing's heart over **Lyrics**, Shuffle over an **EQ** button (opens
-  the Equalizer; lit while on), each pair as tall as Play/Pause; **Genius is a long-press on the
-  title**; the cover menu's Equalizer row went. Tests and pictures pass; emulator check at the
-  release. Its device items lead both test lists.
-- **Next build:** 0.28.1 for fixes, 0.29.0 for new features (confirm the number with the user);
-  **versionCode 80**. The emulator has 0.28.0, the EQ off. ThemeLab's menu pictures use a fixed "0.7.0", so a
+- **Next build:** 0.29.1 for fixes, 0.30.0 for new features (confirm the number with the user);
+  **versionCode 81**. The emulator has 0.29.0, the EQ off. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
