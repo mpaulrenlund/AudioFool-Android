@@ -100,12 +100,12 @@ every decision and what is still to be checked on the phones.
   last week, month or 3 months, the year to date, last year or all time, the last 20 plays,
   and how the sync went. A row the library holds opens its artist, its album, or its album
   with the song highlighted.
-- **Genius.** From the cover menu: what genius.com has on the song (the desktop's Genius
+- **Genius.** Long-press the song's title on Now Playing: what genius.com has on the song (the desktop's Genius
   window, ported with its tests): the write-up, questions and answers, explanations of the
   lyrics, credits, connections (samples, covers) and listeners' comments, 50 at a time. With
   no matching page, Genius's five nearest results to choose from. It reads genius.com's own
   web API (no key; no lyrics); each song found is kept until the app closes, nothing saved.
-- **Lyrics.** From the cover menu: the song playing's lyrics, the line being sung lit in the
+- **Lyrics.** Now Playing's Lyrics button, under the heart: the song playing's lyrics, the line being sung lit in the
   cover's colour and kept in view as the song plays; a tap on a line plays from there. From
   the song's own `.lrc` file or its tags first, else from LRCLIB (lrclib.net, free, no key),
   which is told the artist, title, album and length; what LRCLIB found is kept until the app

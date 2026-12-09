@@ -95,6 +95,36 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-08, after 0.28.0 (not yet built; for the next build): **Now Playing's EQ and Lyrics buttons;
+Genius on the title** (the user's request: "Can we add an eq button on the Now Playing screen? … long
+pressing the song title opens the genius screen. and remove the genius brain icon. … move the Lyrics
+button below the like button. … a button that says EQ below the Shuffle button. … the bottom of the
+Lyrics and EQ buttons match the bottom of the Play Pause button. and the top of the Like button and the
+Shuffle button match the top of the Play Pause button"; spec 5, 2 and 8, the cover menu, 5.2, 5.5 and
+6.7 changed). The plan was shown first and taken. **The controls row** has a pair each side of the
+transport: the heart over Lyrics, Shuffle over EQ, each pair as tall as Play/Pause with `modeGap` (8 dp)
+between, so each button is exactly (Play/Pause − 8) / 2. That is the size the heart and Shuffle already
+had, 44 dp on the S24 and 35 on the M21 (the rule dates from Repeat over Shuffle, 2026-11-10), so
+nothing grew or shrank and the row kept its height: nothing else on the screen moved. `modeButton`'s 34 to
+44 dp limit went, so the edges line up on any screen; `eqLabelOfButton` (0.36) and `eqLabelWeight` (600)
+are new; `toolButton`, `toolGap`, `toolIconOfButton` and `namesToTools` went with the buttons beside the
+names. **The user's calls** (two questions, each with a recommendation): **EQ's letters light up while the
+equalizer is on** in the cover's colour, as Shuffle's icon (recommended; `control.iconOff` while off);
+**the cover menu's Equalizer row went** (not recommended: I offered keeping it, as it named the preset in
+use; the user chose one way in). **My calls, open to change:** EQ on without a cover is `status.eqOn`, the
+desktop's EQ-on colour (Shuffle's `control.shuffleOn` names another role); the letters are sized in dp like
+the icons, so Android's font size can't push them out of the circle; EQ can be pressed with no song (the
+Equalizer screen needs none), Lyrics can't (as before); Lyrics' icon is the heart's size
+(`modeIconOfButton`, 19 dp on the S24, 15 on the M21; 18 dp beside the names). **Genius** is a long-press
+on the title, with the heart's long-press buzz; the title shows the press (`state.hoverOverlay`) while the
+finger is down, as the names do; a tap on it does nothing; a screen reader finds the long-press as
+"Genius"; a swipe started on it skips and opens nothing (tested, also slower than a long press). The
+artist and album lines take the full width. On the M21 a pair's widened 48 dp touch areas overlap in the 8 dp
+between the buttons: a touch there goes to the nearer one (tested). Tests: `NowPlayingTouchTest` 34
+(the pairs' edges level with Play/Pause's on both phones, the four buttons' touch areas, the gap, EQ's
+state, the title's long-press and its name, long names to the cover's edge) and `SwipeToSkipTest` 13
+(a swipe on the title), all passing.
+
 2026-12-08, 0.28.0 (versionCode 79; released the same day as pre-release
 [`v0.28.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.28.0), the user took the
 number and the notes as shown): **a built-in equalizer** (the user's request: "External EQ apps have been failing me recently.
@@ -1859,10 +1889,21 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### Now Playing's EQ and Lyrics buttons; Genius on the title (next build)
+
+- [ ] Now Playing: the heart over **Lyrics** at the left, Shuffle over **EQ** at the right; the
+  heart's and Shuffle's tops level with Play/Pause's top, Lyrics' and EQ's bottoms with its bottom.
+- [ ] **EQ** opens the Equalizer screen; its letters grey while the EQ is off, the cover's colour
+  while it's on. The cover menu has no Equalizer row any more.
+- [ ] **Lyrics** opens the Lyrics screen.
+- [ ] **Long-press the song's title**: a buzz, then the Genius screen. A tap on it does nothing; a
+  sideways swipe on it skips. No brain button beside the artist and album, which now run wider.
+
 ### The built-in equalizer (from 0.28.0)
 
-- [ ] Now Playing › tap the cover: an **Equalizer** row after Edit Tags, "Off" at its right. A tap opens
-  the Equalizer screen on **Marcus Bass Boost**, your four Peace presets in its menu.
+- [ ] Now Playing › tap the cover: an **Equalizer** row after Edit Tags, "Off" at its right (from the
+  next build: the **EQ** button under Shuffle instead). A tap opens the Equalizer screen on **Marcus
+  Bass Boost**, your four Peace presets in its menu.
 - [ ] Tap **Off** → On: the bass boost is heard (the speaker, then headphones), within about half a
   second; the readout under the controls ends in "· EQ". Off again: the sound as before.
 - [ ] Drag a slider up and down, through 0 dB, while a song plays: it follows the finger, the curve
@@ -2349,9 +2390,15 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 
 Sorted on 2026-10-30, as the S24's list above.
 
+### Now Playing's EQ and Lyrics buttons; Genius on the title (next build)
+
+- [ ] The four buttons beside Play/Pause (heart over Lyrics, Shuffle over EQ; 35 dp here) are easy
+  to hit, the top and bottom ones apart; EQ opens the Equalizer screen, Lyrics the Lyrics screen.
+- [ ] Long-press the song's title: the Genius screen.
+
 ### The built-in equalizer (from 0.28.0)
 
-- [ ] The cover menu's **Equalizer** row; the screen fits (sliders usable, the buttons at the
+- [ ] The cover menu's **Equalizer** row (from the next build: the **EQ** button); the screen fits (sliders usable, the buttons at the
   bottom in sight; at a large font it scrolls).
 - [ ] On the **3.5 mm and 4.4 mm jacks with Bit-Perfect on**: the EQ heard, the readout
   "… · Exclusive · EQ"; a DSD file still plays clean.

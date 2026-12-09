@@ -24,6 +24,14 @@ The 0.26.1 and 0.26.0 bullets from *Starting the next session*, as they stood:
   emulator can't see one): the *Play On* lists in `design/progress.md` are what the user tries.
   0.25.0 (the listening record, below) came before it.
 
+### Moved out of HANDOFF.md on 2026-12-08 (Now Playing's EQ button)
+
+The 0.25.0 bullet from *Starting the next session*, as it stood:
+
+- **0.25.0** (75, 2026-12-02): the listening record synced through `mpaulrenlund/audiofool-listens`,
+  **confirmed by the user** on both phones; **no sync on pause** (the user's call). More:
+  `design/progress-archive.md`, *Moved out of HANDOFF.md on 2026-12-05*.
+
 ### Moved out of HANDOFF.md on 2026-12-05 (Play On's drop fix)
 
 The 0.25.0 bullet from *Starting the next session*, as it stood:

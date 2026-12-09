@@ -42,6 +42,7 @@ class SwipeToSkipTest {
     private var nexts = 0
     private var previouses = 0
     private var stepBacks = 0
+    private var geniuses = 0
 
     private fun show() {
         val actions = NowPlayingActions(
@@ -51,6 +52,7 @@ class SwipeToSkipTest {
             },
             previous = { previouses++ },
             stepBack = { stepBacks++ },
+            genius = { geniuses++ },
         )
         compose.setContent {
             AudioFoolTheme(AppTheme(true, tokens)) {
@@ -64,6 +66,9 @@ class SwipeToSkipTest {
 
     /** The cover, the only part that moves with the finger (2026-11-20; the title block moved too until then). */
     private fun coverLeft() = compose.onNodeWithContentDescription("Cover").getBoundsInRoot().left
+
+    /** The title (a long-press opens Genius, 2026-12-08): it stays put. */
+    private fun titleLeft() = compose.onNodeWithText(ThemeLabFixtures.nowPlayingTrack.title).getBoundsInRoot().left
 
     /** The artist line, where the swipes start: it stays put. */
     private fun artistLeft() = compose.onNodeWithText("Aphelion Drive").getBoundsInRoot().left
@@ -203,13 +208,13 @@ class SwipeToSkipTest {
 
     /**
      * 2026-11-20, the user's call: a drag started on the names moves and fades the cover only;
-     * the names (and Genius and Lyrics beside them) stay where they are.
+     * the title and the names stay where they are.
      */
     @Test fun only_the_cover_moves_with_the_finger() {
         show()
         val cover = coverLeft()
         val artist = artistLeft()
-        val genius = compose.onNodeWithContentDescription("Genius").getBoundsInRoot().left
+        val title = titleLeft()
         compose.onNodeWithText("Aphelion Drive").performTouchInput {
             down(center)
             repeat(10) { moveBy(Offset(-8f, 0f), delayMillis = 40) }
@@ -217,10 +222,26 @@ class SwipeToSkipTest {
         compose.waitForIdle()
         assertTrue(coverLeft() < cover, "the cover follows the finger")
         assertEquals(artist, artistLeft())
-        assertEquals(genius, compose.onNodeWithContentDescription("Genius").getBoundsInRoot().left)
+        assertEquals(title, titleLeft())
         compose.onNodeWithText("Aphelion Drive").performTouchInput { up() }
         settle()
         assertEquals(cover, coverLeft())
+    }
+
+    /**
+     * 2026-12-08: a long-press on the title opens Genius, but a swipe that starts on it skips
+     * and opens nothing, even a slow one that takes longer than a long press.
+     */
+    @Test fun a_swipe_on_the_title_skips_and_does_not_open_genius() {
+        show()
+        compose.onNodeWithText(ThemeLabFixtures.nowPlayingTrack.title).performTouchInput {
+            down(center)
+            repeat(20) { moveBy(Offset(-30f, 0f), delayMillis = 40) }
+            up()
+        }
+        settle()
+        assertEquals(1, nexts)
+        assertEquals(0, geniuses)
     }
 
     /** A swipe that starts on the cover skips too. */

@@ -52,6 +52,7 @@ class NowPlayingTouchTest {
     private val nowPlaying = NowPlaying().apply { showForPictures(song, index = 2, size = 10) }
     private val pressed = ArrayList<String>()
     private var liked by mutableStateOf(false)
+    private var eqOn by mutableStateOf(false)
     private var seeks = ArrayList<Long>()
 
     private fun show(cover: android.graphics.Bitmap? = null) {
@@ -71,6 +72,8 @@ class NowPlayingTouchTest {
             lyrics = { pressed += "lyrics" },
             analyze = { pressed += "analyze ${it.title}" },
             genius = { pressed += "genius ${it.title}" },
+            equalizerOn = { eqOn },
+            openEqualizer = { pressed += "eq" },
         )
         compose.setContent {
             AudioFoolTheme(AppTheme(true, tokens)) {
@@ -97,41 +100,71 @@ class NowPlayingTouchTest {
     private fun dp(px: Float) = with(compose.density) { px.toDp().value }
 
     /**
-     * The heart and Shuffle are under the 48 dp a finger wants (44 dp on the S24, 35 on the
-     * M21). Compose widens a small touch area to 48 dp itself, so a tap just outside
-     * the face still presses the button and nothing on screen had to grow; this pins
-     * that. Both are tried from above and from below.
+     * The four buttons beside the transport are under the 48 dp a finger wants (44 dp on the
+     * S24, 35 on the M21). Compose widens a small touch area to 48 dp itself, so a tap just
+     * outside the face still presses the button and nothing on screen had to grow; this pins
+     * that. The top ones are tried from above, the bottom ones from below, and the heart from
+     * below too, in the gap over Lyrics.
      */
     @Test fun a_tap_just_outside_a_small_button_still_presses_it() {
         show()
         tapOutside("Like", 1)
         tapOutside("Like", 1, below = true)
+        tapOutside("Lyrics", 1, below = true)
         tapOutside("Shuffle", 1)
-        tapOutside("Shuffle", 1, below = true)
-        assertEquals(listOf("like ${song.title}", "like ${song.title}", "shuffle", "shuffle"), pressed)
+        tapOutside("Equalizer", 1, below = true)
+        assertEquals(listOf("like ${song.title}", "like ${song.title}", "lyrics", "shuffle", "eq"), pressed)
     }
 
     @Test @Config(qualifiers = ThemeLabTest.M21)
     fun a_tap_just_outside_a_small_button_still_presses_it_on_the_m21() {
         show()
         tapOutside("Like", 5)
-        tapOutside("Shuffle", 5, below = true)
-        assertEquals(listOf("like ${song.title}", "shuffle"), pressed)
+        tapOutside("Lyrics", 5, below = true)
+        tapOutside("Shuffle", 5)
+        tapOutside("Equalizer", 5, below = true)
+        assertEquals(listOf("like ${song.title}", "lyrics", "shuffle", "eq"), pressed)
+    }
+
+    /**
+     * 2026-12-08: on the M21 the stacked buttons' widened touch areas overlap in the 8 dp
+     * between them; a tap there goes to the nearer one.
+     */
+    @Test @Config(qualifiers = ThemeLabTest.M21)
+    fun a_tap_between_two_stacked_buttons_presses_the_nearer_on_the_m21() {
+        show()
+        tapOutside("Like", 2, below = true)
+        tapOutside("Lyrics", 2)
+        tapOutside("Shuffle", 2, below = true)
+        tapOutside("Equalizer", 2)
+        assertEquals(listOf("like ${song.title}", "lyrics", "shuffle", "eq"), pressed)
     }
 
     @Test fun a_tap_well_outside_a_small_button_does_nothing() {
         show()
         tapOutside("Like", 10)
-        tapOutside("Shuffle", 10, below = true)
+        tapOutside("Equalizer", 10, below = true)
         assertEquals(emptyList(), pressed)
     }
 
     @Test fun every_button_has_a_name_for_a_screen_reader() {
         show()
-        for (name in listOf("Previous", "Pause", "Next", "Like", "Shuffle")) compose.onNodeWithContentDescription(name).performClick()
-        assertEquals(listOf("previous", "play", "next", "like ${song.title}", "shuffle"), pressed)
+        for (name in listOf("Previous", "Pause", "Next", "Like", "Lyrics", "Shuffle", "Equalizer")) compose.onNodeWithContentDescription(name).performClick()
+        assertEquals(listOf("previous", "play", "next", "like ${song.title}", "lyrics", "shuffle", "eq"), pressed)
         compose.onNodeWithContentDescription("Bit-Perfect").assertDoesNotExist()
         compose.onNodeWithContentDescription("Repeat").assertDoesNotExist()
+        // 2026-12-08: Genius is a long-press on the title, not a button.
+        compose.onNodeWithContentDescription("Genius").assertDoesNotExist()
+    }
+
+    /** 2026-12-08: EQ says whether the equalizer is on, and follows it. */
+    @Test fun the_eq_button_says_whether_the_equalizer_is_on() {
+        show()
+        compose.onNodeWithContentDescription("Equalizer").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Off"))
+        compose.onNodeWithText("EQ").assertExists()
+        eqOn = true
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Equalizer").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "On"))
     }
 
     /** The heart (2026-11-12): says whether the song is liked, and a tap likes or unlikes the song playing. */
@@ -152,32 +185,45 @@ class NowPlayingTouchTest {
         assertEquals(listOf("open liked"), pressed)
     }
 
-    // ---- the controls row (2026-11-10): the heart (Repeat until 2026-11-12) at the left, the transport centred, Shuffle at the right ----
+    // ---- the controls row (2026-12-08): the heart over Lyrics at the left, the transport centred, Shuffle over EQ at the right ----
 
+    /**
+     * The user's words (2026-12-08): "the bottom of the Lyrics and EQ buttons match the bottom of the
+     * Play Pause button. and the top of the Like button and the Shuffle button match the top of the
+     * Play Pause button". Each pair is 8 dp apart, so each button is (Play/Pause - 8) / 2.
+     */
     private fun checkControlsRow(modeSize: Float) {
         show()
         val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
         val heart = bounds("Like")
+        val lyrics = bounds("Lyrics")
         val shuffle = bounds("Shuffle")
+        val eq = bounds("Equalizer")
         val play = bounds("Pause")
         val previous = bounds("Previous")
         val next = bounds("Next")
         assertEquals(screen.center.x, play.center.x, 1f, "Play/Pause in the screen's middle")
         assertEquals(dp(play.left - previous.right), dp(next.left - play.right), 0.5f, "Previous and Next the same way from it")
-        assertEquals(modeSize, dp(heart.width), 0.5f)
-        assertEquals(modeSize, dp(shuffle.width), 0.5f)
-        assertEquals(20f, dp(heart.left), 0.5f, "The heart level with the cover's and the seekbar's left")
-        assertEquals(20f, dp(screen.right - shuffle.right), 0.5f, "Shuffle level with their right")
-        assertEquals(play.center.y, heart.center.y, 1f, "The heart level with Play/Pause's middle")
-        assertEquals(play.center.y, shuffle.center.y, 1f, "Shuffle level with Play/Pause's middle")
-        assertTrue(dp(previous.left - heart.right) >= 11.5f, "at least 12 dp between the heart and Previous")
-        assertTrue(dp(shuffle.left - next.right) >= 11.5f, "at least 12 dp between Next and Shuffle")
+        for (button in listOf(heart, lyrics, shuffle, eq)) {
+            assertEquals(modeSize, dp(button.width), 0.5f)
+            assertEquals(modeSize, dp(button.height), 0.5f)
+        }
+        assertEquals(play.top, heart.top, 1f, "The heart's top level with Play/Pause's")
+        assertEquals(play.top, shuffle.top, 1f, "Shuffle's top level with Play/Pause's")
+        assertEquals(play.bottom, lyrics.bottom, 1f, "Lyrics' bottom level with Play/Pause's")
+        assertEquals(play.bottom, eq.bottom, 1f, "EQ's bottom level with Play/Pause's")
+        assertEquals(8f, dp(lyrics.top - heart.bottom), 0.5f)
+        assertEquals(8f, dp(eq.top - shuffle.bottom), 0.5f)
+        for (left in listOf(heart, lyrics)) assertEquals(20f, dp(left.left), 0.5f, "The left pair level with the cover's and the seekbar's left")
+        for (right in listOf(shuffle, eq)) assertEquals(20f, dp(screen.right - right.right), 0.5f, "The right pair level with their right")
+        assertTrue(dp(previous.left - heart.right) >= 11.5f, "at least 12 dp between the left pair and Previous")
+        assertTrue(dp(shuffle.left - next.right) >= 11.5f, "at least 12 dp between Next and the right pair")
     }
 
-    @Test fun the_transport_is_centred_between_the_heart_and_shuffle() = checkControlsRow(44f)
+    @Test fun the_transport_is_centred_between_the_two_pairs() = checkControlsRow(44f)
 
     @Test @Config(qualifiers = ThemeLabTest.M21)
-    fun the_transport_is_centred_between_the_heart_and_shuffle_on_the_m21() = checkControlsRow(35f)
+    fun the_transport_is_centred_between_the_two_pairs_on_the_m21() = checkControlsRow(35f)
 
     // ---- the cover menu (2026-11-10): a tap opens it, and Bit-Perfect is a row in it ----
 
@@ -196,17 +242,36 @@ class NowPlayingTouchTest {
         compose.onNodeWithContentDescription("Cover").performClick()
         compose.waitForIdle()
         for (row in listOf("Resolution", "Bit-Perfect", "Edit Tags", "Theme", "Version")) compose.onNodeWithText(row).assertExists()
-        for (row in listOf("Library Statistics", "Listening History", "Rescan Library", "Settings", "Analyze", "Genius", "Lyrics")) compose.onNodeWithText(row).assertDoesNotExist()
+        // Equalizer: the EQ button under Shuffle took the row's place (2026-12-08, the user's call).
+        for (row in listOf("Library Statistics", "Listening History", "Rescan Library", "Settings", "Analyze", "Genius", "Lyrics", "Equalizer")) compose.onNodeWithText(row).assertDoesNotExist()
     }
 
-    // ---- Genius and Lyrics (2026-11-20): buttons beside the artist and album, out of the cover menu ----
+    // ---- Genius and Lyrics (2026-12-08): a long-press on the title, and a button under the heart ----
 
-    /** Each opens its screen on the song playing (Lyrics follows the song, so it is told none). */
-    @Test fun genius_and_lyrics_are_buttons_that_open_their_screens() {
+    /** "long pressing the song title opens the genius screen" (the user, 2026-12-08); a tap on it does nothing. */
+    @Test fun a_long_press_on_the_title_opens_genius() {
         show()
-        for (name in listOf("Genius", "Lyrics")) compose.onNodeWithContentDescription(name).performClick()
+        compose.onNodeWithText(song.title).performClick()
         compose.waitForIdle()
-        assertEquals(listOf("genius ${song.title}", "lyrics"), pressed)
+        assertEquals(emptyList<String>(), pressed)
+        compose.onNodeWithText(song.title).performTouchInput { longClick() }
+        compose.waitForIdle()
+        assertEquals(listOf("genius ${song.title}"), pressed)
+    }
+
+    /** A screen reader finds Genius as the title's long-press. */
+    @Test fun the_titles_long_press_is_named_genius_for_a_screen_reader() {
+        show()
+        compose.onNodeWithText(song.title)
+            .assert(SemanticsMatcher("long-press named Genius") { it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.OnLongClick) { null }?.label == "Genius" })
+    }
+
+    /** Lyrics follows the song, so it is told none. */
+    @Test fun lyrics_opens_its_screen() {
+        show()
+        compose.onNodeWithContentDescription("Lyrics").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("lyrics"), pressed)
     }
 
     /** 2026-11-23, the user's call: a tap on the quality line opens Analyze, in place of its button; the count isn't part of it. */
@@ -271,42 +336,24 @@ class NowPlayingTouchTest {
     private fun textBounds(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
 
     /**
-     * The user's words: Genius then Lyrics, the same size as each other, not large; in
-     * the same rows as the artist and album names, the title still the full width (2026-11-20).
+     * 2026-12-08: with Genius and Lyrics gone from beside them, a long artist or album name runs
+     * the full width, up to the cover's right edge, then ends in "…".
      */
-    private fun checkToolButtons() {
-        show()
-        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        val genius = bounds("Genius")
-        val lyrics = bounds("Lyrics")
-        val title = textBounds(song.title)
-        val artist = textBounds(song.artist)
-        val album = textBounds(song.album)
-        for (button in listOf(genius, lyrics)) {
-            assertEquals(32f, dp(button.width), 0.5f)
-            assertEquals(32f, dp(button.height), 0.5f)
-            assertEquals(genius.center.y, button.center.y, 0.5f, "on one line")
-        }
-        assertEquals((artist.top + album.bottom) / 2, genius.center.y, with(compose.density) { 1.dp.toPx() }, "centred against the artist and album lines")
-        assertTrue(genius.top >= title.bottom, "under the title, which keeps the full width")
-        assertTrue(dp(genius.left - maxOf(artist.right, album.right)) >= 11.5f, "clear of the names")
-        assertTrue(genius.right < lyrics.left, "Genius, Lyrics from the left")
-        assertEquals(8f, dp(lyrics.left - genius.right), 0.5f)
-        assertEquals(20f, dp(screen.right - lyrics.right), 0.5f, "Lyrics level with the cover's and the seekbar's right")
-    }
-
-    @Test fun the_two_buttons_sit_beside_the_artist_and_album() = checkToolButtons()
-
-    @Test @Config(qualifiers = ThemeLabTest.M21)
-    fun the_two_buttons_sit_beside_the_artist_and_album_on_the_m21() = checkToolButtons()
-
-    /** Long names stop short of the buttons, with "…", rather than running under them. */
-    @Test fun a_long_album_name_stops_short_of_the_buttons() {
-        val long = song.copy(album = "A Very Long Album Name (Deluxe Remastered Anniversary Edition)")
+    private fun checkLongNames() {
+        val long = song.copy(artist = "An Artist With A Rather Long Name And Friends", album = "A Very Long Album Name (Deluxe Remastered Anniversary Edition)")
         nowPlaying.showForPictures(long, index = 2, size = 10)
         show()
-        assertTrue(dp(bounds("Genius").left - textBounds(long.album).right) >= 11.5f)
+        val screen = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        for (name in listOf(long.artist, long.album)) {
+            val right = dp(screen.right - textBounds(name).right)
+            assertTrue(right >= 19.5f && right <= 40f, "$name ends by the cover's right edge ($right dp from the screen's)")
+        }
     }
+
+    @Test fun long_names_take_the_full_width() = checkLongNames()
+
+    @Test @Config(qualifiers = ThemeLabTest.M21)
+    fun long_names_take_the_full_width_on_the_m21() = checkLongNames()
 
     /**
      * The M21 has no height to spare: the readout stays on the screen, and the cover keeps the

@@ -32,10 +32,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,16 +44,21 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -69,9 +74,13 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -124,13 +133,13 @@ class NowPlayingActions(
     val analyze: (Track) -> Unit = {},
     /** The cover menu's Resolution row (spec 5.3): opens the cover full screen, to zoom. */
     val openCover: (Track) -> Unit = {},
-    /** The Genius button (spec 5.2; the cover menu's until 2026-11-20): opens the Genius screen on the song, looked up afresh. */
+    /** A long-press on the song's title (spec 5.2; 2026-12-08, the user's call; a button beside the names from 2026-11-20, the cover menu's before): opens the Genius screen on the song, looked up afresh. */
     val genius: (Track) -> Unit = {},
     /** The cover menu's Edit Tags (spec 5.4): opens the Edit Tags screen on the song. */
     val editTags: (Track) -> Unit = {},
     /** Whether Edit Tags can open: not while the song's folder can't be reached. */
     val canEditTags: (Track) -> Boolean = { true },
-    /** The Lyrics button (spec 5.5; the cover menu's until 2026-11-20): opens the Lyrics screen, which follows the song playing. */
+    /** The Lyrics button, under the heart (spec 5.5; 2026-12-08; beside the names from 2026-11-20, the cover menu's before): opens the Lyrics screen, which follows the song playing. */
     val lyrics: () -> Unit = {},
     /** A tap on the artist's name (spec 5): opens that artist's albums. */
     val openArtist: (Track) -> Unit = {},
@@ -138,9 +147,9 @@ class NowPlayingActions(
     val openAlbum: (Track) -> Unit = {},
     /** The cover menu's Play On (spec 6.6, 2026-12-04): the Cast devices and the one playing; null (or not [PlayOnModel.available]) for no row. */
     val playOn: PlayOnModel? = null,
-    /** The cover menu's Equalizer row's value (spec 6.7, 2026-12-08): "Off", or the preset playing; read while drawing. Null for no row. */
-    val equalizer: () -> String? = { null },
-    /** The cover menu's Equalizer row: opens the Equalizer screen; back returns to Now Playing. */
+    /** Whether the built-in equalizer is on (spec 6.7), for the EQ button's colour; read while drawing. */
+    val equalizerOn: () -> Boolean = { false },
+    /** The EQ button, under Shuffle (spec 5, 8; 2026-12-08, the user's request; the cover menu's Equalizer row until then): opens the Equalizer screen; back returns to Now Playing. */
     val openEqualizer: () -> Unit = {},
 )
 
@@ -164,9 +173,9 @@ fun albumRouteFor(track: Track, library: MusicLibrary?): Route.Album? =
  * Now Playing (spec 5), opened from the mini player. No buttons at the top:
  * system back closes it. A sideways swipe on the art or the title block skips:
  * left for Next, right for the song before. From the top: the art, the title block
- * (Genius and Lyrics at the right of the artist and album; 2026-11-20) with the track count, the quality line (a tap opens Analyze; 2026-11-23), the waveform seekbar with the times,
- * the controls row (the heart at the left, Repeat's place until 2026-11-12, the transport
- * centred, Shuffle at the right; 2026-11-10) and the output readout. A tap on the art opens its menu (0.6.0; a long
+ * (a long-press on the title opens Genius; 2026-12-08), the quality line with the track count (a tap opens Analyze; 2026-11-23), the waveform seekbar with the times,
+ * the controls row (the heart over Lyrics at the left, the transport centred, Shuffle over EQ
+ * at the right; 2026-12-08) and the output readout. A tap on the art opens its menu (0.6.0; a long
  * press until 2026-11-10), which holds Bit-Perfect and ends with the logo menu's rows
  * ([appActions], [version]; 0.7.4).
  *
@@ -290,8 +299,8 @@ fun NowPlayingScreen(
  * stop it), and any song change puts them back in place.
  *
  * 2026-11-20 (the user's call): only the cover moves and fades. The swipe still
- * starts anywhere on the cover or the title block, but the title, the names and
- * Genius and Lyrics stay put. [content] gets the moving part's modifier.
+ * starts anywhere on the cover or the title block, but the title and the names
+ * stay put. [content] gets the moving part's modifier.
  */
 @Composable
 private fun SwipeToSkip(track: Track?, art: Dp, actions: NowPlayingActions, content: @Composable ColumnScope.(moving: Modifier) -> Unit) {
@@ -448,11 +457,6 @@ private fun BigArt(nowPlaying: NowPlaying, side: Dp, cover: BigCover?, actions: 
                 } else null,
                 playOn = actions.playOn?.takeIf { it.available },
                 devicesFirst = playOnListForPictures,
-                equalizer = actions.equalizer(),
-                openEqualizer = {
-                    menuAt = null
-                    actions.openEqualizer()
-                },
             )
         }
     }
@@ -493,16 +497,16 @@ private class BigCover(val image: ImageBitmap?, val width: Int, val height: Int,
  * keeps the menu open; and Edit Tags, which opens the Edit Tags screen (spec 5.4,
  * 2026-11-11, the user's call; information only while the song's folder can't be
  * reached). Analyze, Genius and Lyrics were rows here until 2026-11-20 (the user's
- * request), when they became [ToolButtons]. Then
+ * request), when they became buttons beside the names. Then
  * the logo menu's Theme and version (0.7.4, the user's call; Listening History,
  * Rescan Library, Settings and Statistics are the logo menu's only since 2026-11-10,
  * the user's call), so all but the resolution are in alphabetical order with the
  * version last.
  *
- * **Equalizer** (spec 6.7; 2026-12-08, the user's request), after Edit Tags: the preset playing
- * as its value, or "Off"; a tap opens the Equalizer screen ([openEqualizer]).
+ * An **Equalizer** row (spec 6.7) followed Edit Tags on 2026-12-08, until the EQ button
+ * under Shuffle took its place the same day (the user's call).
  *
- * **Play On** (spec 6.6; 2026-12-04, the user's request), after Equalizer where Google Cast is
+ * **Play On** (spec 6.6; 2026-12-04, the user's request), after Edit Tags where Google Cast is
  * there ([playOn]): the device the queue plays on as its value ("This Phone", "Living Room").
  * A tap shows the Play On list in the menu's place ([PlayOnRows]); the first time, on Android
  * 17, Android asks to let AudioFool reach the local network. [devicesFirst]: ThemeLab's, the
@@ -521,8 +525,6 @@ private fun ArtMenu(
     editTags: (() -> Unit)?,
     playOn: PlayOnModel? = null,
     devicesFirst: Boolean = false,
-    equalizer: String? = null,
-    openEqualizer: () -> Unit = {},
 ) {
     val t = LocalAppTheme.current
     val density = LocalDensity.current
@@ -548,8 +550,6 @@ private fun ArtMenu(
                 // The check in Bit-Perfect's own "on" colour, as Settings' dot (spec 4.5); greyed out where it can't work (spec 6.2).
                 MenuCheckRow("Bit-Perfect", nowPlaying.bitPerfect, "color.status.bitPerfectOn", toggleBitPerfect, greyed = nowPlaying.bitPerfectGreyed)
                 MenuRow("Edit Tags", onClick = editTags)
-                // Spec 6.7 (2026-12-08): the preset playing, or Off; a tap opens the Equalizer screen.
-                if (equalizer != null) MenuRow("Equalizer", value = equalizer, onClick = openEqualizer)
                 if (playOn != null) {
                     MenuRow("Play On", value = playOn.shownTarget()) {
                         playOn.refreshPermission()
@@ -582,6 +582,12 @@ private class AtFinger(private val at: IntOffset, private val room: Int, private
  * the cover's colour fitted to `accent.blue`, and `accent.blue` without one. A tap on
  * the artist's name opens that artist's albums, a tap on the album's name the album with the song chosen (spec 5); each shows the press, as a
  * row does. A sideways drag across them still skips.
+ *
+ * **A long-press on the title opens Genius** on the song (spec 5.2; 2026-12-08, the user's call:
+ * "long pressing the song title opens the genius screen. and remove the genius brain icon"); a
+ * tap on it does nothing. From 2026-11-20 until then Genius and Lyrics were two small buttons at
+ * the right of the artist and album lines, which now have the full width; Lyrics is under the
+ * heart ([Controls]).
  */
 @Composable
 private fun TitleBlock(track: Track?, accent: ThemeColor?, actions: NowPlayingActions) {
@@ -594,44 +600,56 @@ private fun TitleBlock(track: Track?, accent: ThemeColor?, actions: NowPlayingAc
         Line(
             track?.displayTitle ?: "",
             t.text("nowPlaying.titleSize", "color.text.heading", weight = t.number("nowPlaying.titleWeight").toInt(), lineHeight = t.number("nowPlaying.titleLineHeight")),
+            Modifier.longPressable(lineShape, "Genius", track?.let { { actions.genius(it) } }),
         )
-        // The names at the left, Genius and Lyrics at the right, centred against the two lines
-        // (2026-11-20, the user's call: above the quality line until then, which cost the M21 32 dp of cover).
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(t.dp("nowPlaying.lineGap"))) {
-                val artistStyle = t.text("nowPlaying.artistSize", "color.accent.playback", weight = t.number("nowPlaying.artistWeight").toInt())
-                Line(
-                    track?.let { it.artist.ifBlank { it.groupingArtist } } ?: "",
-                    if (accent != null) artistStyle.copy(color = accent.toCompose()) else artistStyle,
-                    Modifier.tappable(lineShape, track?.let { { actions.openArtist(it) } }),
-                )
-                Line(track?.album ?: "", t.text("nowPlaying.albumSize", "color.text.secondary"), Modifier.tappable(lineShape, track?.let { { actions.openAlbum(it) } }))
-            }
-            Spacer(Modifier.width(t.dp("nowPlaying.namesToTools")))
-            ToolButtons(track, actions)
-        }
+        val artistStyle = t.text("nowPlaying.artistSize", "color.accent.playback", weight = t.number("nowPlaying.artistWeight").toInt())
+        Line(
+            track?.let { it.artist.ifBlank { it.groupingArtist } } ?: "",
+            if (accent != null) artistStyle.copy(color = accent.toCompose()) else artistStyle,
+            Modifier.tappable(lineShape, track?.let { { actions.openArtist(it) } }),
+        )
+        Line(track?.album ?: "", t.text("nowPlaying.albumSize", "color.text.secondary"), Modifier.tappable(lineShape, track?.let { { actions.openAlbum(it) } }))
     }
 }
 
 /**
- * Genius and Lyrics (spec 5; 2026-11-20, the user's request: out of the cover
- * menu, the same size as each other and not large): `toolButton` round
- * buttons, `toolGap` apart, the icons in `control.iconNeutral`, at the right of the
- * artist and album lines ([TitleBlock]; above the quality line in 0.23.0). Compose
- * widens each touch area to 48 dp itself. With no song they are drawn but can't be
- * pressed, so the screen doesn't jump. Analyze was the first of them until 2026-11-23,
- * when a tap on the quality line took its place ([Quality]; the user's call).
+ * A long-press and nothing else (the title's, which opens Genius; 2026-12-08): the press shown
+ * as [tappable]'s while the finger is down, the system's long-press buzz when it fires (the
+ * heart's), and [label] as a screen reader's long-press. A sideways drag (the skip) takes the
+ * touch before it is a long press, as on the cover. With [onLongPress] null, nothing.
  */
 @Composable
-private fun ToolButtons(track: Track?, actions: NowPlayingActions) {
+private fun Modifier.longPressable(shape: Shape, label: String, onLongPress: (() -> Unit)?): Modifier {
+    if (onLongPress == null) return this
     val t = LocalAppTheme.current
-    val size = t.dp("nowPlaying.toolButton")
-    val icon = size * t.number("nowPlaying.toolIconOfButton").toFloat()
-    val color = t.color("color.control.iconNeutral")
-    Row(horizontalArrangement = Arrangement.spacedBy(t.dp("nowPlaying.toolGap"))) {
-        RoundButton(size, size, size, "Genius", track?.let { { actions.genius(it) } }) { Icon(AppIcons.GENIUS, icon, color) }
-        RoundButton(size, size, size, "Lyrics", track?.let { actions.lyrics }) { Icon(AppIcons.LYRICS, icon, color) }
-    }
+    val haptics = LocalHapticFeedback.current
+    var pressed by remember { mutableStateOf(false) }
+    val overlay = t.color("color.state.hoverOverlay")
+    val action by rememberUpdatedState(onLongPress)
+    return this
+        .pointerInput(Unit) {
+            detectTapGestures(
+                onPress = {
+                    pressed = true
+                    tryAwaitRelease()
+                    pressed = false
+                },
+                onLongPress = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    action()
+                },
+            )
+        }
+        .semantics {
+            onLongClick(label) {
+                action()
+                true
+            }
+        }
+        .drawWithContent {
+            drawContent()
+            if (pressed) drawOutline(shape.createOutline(size, layoutDirection, this), overlay)
+        }
 }
 
 /**
@@ -818,17 +836,21 @@ private class WaveShape(private val levels: FloatArray?) {
 
 /**
  * The controls row (spec 5; 2026-11-10, the user's calls): Previous, Play/Pause and
- * Next centred on the screen, the heart at the left (Repeat until 2026-11-12, the user's
- * request) and Shuffle at the right, each `paddingX` from its edge and level with Play/Pause's middle (Repeat over Shuffle at
- * the left until the user's second call that day). They keep the size they had
- * stacked, (Play/Pause − `modeGap`) / 2 within `modeButton.min` and `max`: 44 dp on
- * the S24, 35 on the M21. The transport's sizes are fractions of the screen height
- * between a min and a max. At least `modeToTransportGap` lies between the heart and
- * Previous, and between Next and Shuffle: where the screen is too narrow for that
+ * Next centred on the screen; at the left the heart (Repeat until 2026-11-12, the user's
+ * request) over Lyrics, at the right Shuffle over EQ (2026-12-08, the user's request), each
+ * pair `paddingX` from its edge. A pair is as tall as Play/Pause: the top button's top level
+ * with its top, the bottom one's bottom with its bottom, `modeGap` between them, so each is
+ * (Play/Pause − `modeGap`) / 2: 44 dp on the S24, 35 on the M21 (the size the heart and
+ * Shuffle had alone, level with Play/Pause's middle, from 2026-11-10; Repeat was over Shuffle
+ * this way before that). The transport's sizes are fractions of the screen height
+ * between a min and a max. At least `modeToTransportGap` lies between the left pair and
+ * Previous, and between Next and the right pair: where the screen is too narrow for that
  * (the S24), the transport's gaps shrink, to `transportGap.fitMin` at most, and then
  * Previous and Next do.
- * [accent] is the cover's colour, for the transport's icons and for Shuffle when on
- * (`control.shuffleOn` without one). The heart keeps the desktop's like colour.
+ * [accent] is the cover's colour, for the transport's icons, for Shuffle when on
+ * (`control.shuffleOn` without one) and for EQ's letters while the equalizer is on
+ * (`status.eqOn`, the desktop's EQ-on colour, without one; my call). The heart keeps the
+ * desktop's like colour; Lyrics is `control.iconNeutral`, as it was beside the names.
  */
 @Composable
 private fun Controls(nowPlaying: NowPlaying, actions: NowPlayingActions, screenHeight: Dp, accent: ThemeColor?) {
@@ -837,7 +859,8 @@ private fun Controls(nowPlaying: NowPlaying, actions: NowPlayingActions, screenH
         (screenHeight.value * t.number("$path.ofScreenHeight")).coerceIn(t.number("$path.min"), t.number("$path.max")).dp
     val play = scaled("nowPlaying.playButton")
     val modeGap = t.dp("nowPlaying.modeGap")
-    val mode = ((play - modeGap) / 2).coerceIn(t.dp("nowPlaying.modeButton.min"), t.dp("nowPlaying.modeButton.max"))
+    // Exactly half of Play/Pause less the gap, so the pairs' edges are level with its edges on any screen.
+    val mode = (play - modeGap) / 2
     val modeIcon = mode * t.number("nowPlaying.modeIconOfButton").toFloat()
     val padX = t.dp("nowPlaying.paddingX")
 
@@ -856,7 +879,7 @@ private fun Controls(nowPlaying: NowPlaying, actions: NowPlayingActions, screenH
         // A long-press opens Liked Songs (2026-11-16, the user's request).
         val track = nowPlaying.shownTrack
         val liked = track != null && actions.isLiked(track)
-        Box(Modifier.align(Alignment.CenterStart).padding(start = padX)) {
+        Column(Modifier.align(Alignment.CenterStart).padding(start = padX), verticalArrangement = Arrangement.spacedBy(modeGap)) {
             RoundButton(
                 mode, mode, mode, "Like", track?.let { { actions.toggleLike(it) } }, state = if (liked) "Liked" else "Not liked",
                 onLongClick = actions.openLiked, longClickLabel = "Open Liked Songs",
@@ -864,14 +887,49 @@ private fun Controls(nowPlaying: NowPlaying, actions: NowPlayingActions, screenH
                 if (liked) Icon(AppIcons.HEART_FILLED, modeIcon, t.color("color.accent.like"))
                 else Icon(AppIcons.HEART, modeIcon, off)
             }
+            // Lyrics under the heart (2026-12-08, the user's request; beside the album's name from 2026-11-20).
+            // With no song it is drawn but can't be pressed.
+            RoundButton(mode, mode, mode, "Lyrics", track?.let { actions.lyrics }) {
+                Icon(AppIcons.LYRICS, modeIcon, t.color("color.control.iconNeutral"))
+            }
         }
         TransportButtons(nowPlaying, actions, skip, play, gap, accent, Modifier.align(Alignment.Center))
-        Box(Modifier.align(Alignment.CenterEnd).padding(end = padX)) {
+        Column(Modifier.align(Alignment.CenterEnd).padding(end = padX), verticalArrangement = Arrangement.spacedBy(modeGap)) {
             RoundButton(mode, mode, mode, "Shuffle", actions.toggleShuffle, state = if (nowPlaying.shuffle) "On" else "Off") {
                 Icon(AppIcons.SHUFFLE, modeIcon, if (nowPlaying.shuffle) accent?.toCompose() ?: t.color("color.control.shuffleOn") else off)
             }
+            // EQ under Shuffle (2026-12-08, the user's request: "a button that says EQ"): opens the Equalizer
+            // screen. Its letters light up as Shuffle's icon does while the equalizer is on (the user's call).
+            val eqOn = actions.equalizerOn()
+            RoundButton(mode, mode, mode, "Equalizer", actions.openEqualizer, state = if (eqOn) "On" else "Off") {
+                EqLetters(mode, if (eqOn) accent?.toCompose() ?: t.color("color.status.eqOn") else off)
+            }
         }
     }
+}
+
+/**
+ * The EQ button's "EQ" (2026-12-08): `eqLabelOfButton` of the button high, at `eqLabelWeight`,
+ * sized in dp like the icons beside it, so Android's font size doesn't push it out of its circle.
+ * Its line trimmed to the letters, so they sit in the middle of the face.
+ */
+@Composable
+private fun EqLetters(button: Dp, color: Color) {
+    val t = LocalAppTheme.current
+    val size = with(LocalDensity.current) { (button * t.number("nowPlaying.eqLabelOfButton").toFloat()).toSp() }
+    BasicText(
+        "EQ",
+        style = TextStyle(
+            fontFamily = AppTheme.Selawik,
+            fontWeight = FontWeight(t.number("nowPlaying.eqLabelWeight").toInt()),
+            fontSize = size,
+            lineHeight = size,
+            color = color,
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+        ),
+        maxLines = 1,
+        softWrap = false,
+    )
 }
 
 /**

@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-08 (0.28.0, the built-in equalizer, published; not yet tried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-08 (0.28.0, the built-in equalizer, published, untried on the phones; since then, the EQ button, unbuilt). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -10,9 +10,6 @@ listed under *Other docs* at the end: read each only when the work touches it.
 
 - **Read:** `CLAUDE.md`, then this file. Before UI work, the "Decisions made for the build"
   section of `design/progress.md` from the top.
-- **0.25.0** (75, 2026-12-02): the listening record synced through `mpaulrenlund/audiofool-listens`,
-  **confirmed by the user** on both phones; **no sync on pause** (the user's call). More:
-  `design/progress-archive.md`, *Moved out of HANDOFF.md on 2026-12-05*.
 - **Reading the sync repo from this PC:** `marcusrenlund` is a collaborator on the private
   `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
   `gh api repos/mpaulrenlund/audiofool-listens/contents/listens/<file> -H "Accept:
@@ -29,11 +26,15 @@ listed under *Other docs* at the end: read each only when the work touches it.
   the user's calls). Off until turned on. Commits `1c072bd`, `60c1852`, bump `6fa6c3d`. **Not yet
   tried on the phones**: the *built-in equalizer* lists in `design/progress.md`. Left, small: the
   band's box cuts the frequency labels beside it; Debug's Equalizer row reads once per opening.
-- **Before it: 0.27.0** (78): the volume keys set the Cast device's volume (spec 6.6); not yet seen
-  by the user (do the keys reach the soundbar with the screen locked or another app in front?).
-- **Before it:** 0.26.1 (77, Play On rides out a dropped connection; Open bugs, below) and 0.26.0
-  (76, **Play On**, Google Cast to the user's soundbar, spec 6.6; nothing of it has met a real Cast
-  device yet): `design/progress.md`; the bullets as they stood: `design/progress-archive.md`.
+- **Before it: 0.27.0** (78): the volume keys set the Cast device's volume (spec 6.6); unseen by the
+  user (do the keys reach the soundbar locked or with another app in front?).
+- **Before it:** 0.26.1 (77, Play On's drop fix; Open bugs, below) and 0.26.0 (76, **Play On**,
+  Google Cast, spec 6.6; never met a real Cast device yet): `design/progress.md`.
+- **Since 0.28.0, on `main`, not yet built** (2026-12-08, the user's request; decisions in
+  `design/progress.md`): Now Playing's heart over **Lyrics**, Shuffle over an **EQ** button (opens
+  the Equalizer; lit while on), each pair as tall as Play/Pause; **Genius is a long-press on the
+  title**; the cover menu's Equalizer row went. Tests and pictures pass; emulator check at the
+  release. Its device items lead both test lists.
 - **Next build:** 0.28.1 for fixes, 0.29.0 for new features (confirm the number with the user);
   **versionCode 80**. The emulator has 0.28.0, the EQ off. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.

@@ -150,8 +150,8 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
             openAlbum = { track -> albumRouteFor(track, app.library.state.value.library)?.let(nav::open) },
             // Spec 6.6 (2026-12-04): the cover menu's Play On, where Google Cast is there.
             playOn = app.casting,
-            // Spec 6.7 (2026-12-08): the cover menu's Equalizer row, the preset playing or Off.
-            equalizer = { app.equalizer.let { if (it.on) it.preset.name else "Off" } },
+            // Spec 6.7: the EQ button under Shuffle (2026-12-08; the cover menu's Equalizer row until then), lit while the EQ is on.
+            equalizerOn = { app.equalizer.on },
             openEqualizer = { nav.open(Route.Equalizer) },
         )
     }
