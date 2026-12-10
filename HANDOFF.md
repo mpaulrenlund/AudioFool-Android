@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-10 (the code review's bug fixes on `main`, not released; 0.28.0 to 0.30.0 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-10 (0.30.1, the code review's bug fixes, published; 0.28.0 to 0.30.1 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -17,24 +17,23 @@ listed under *Other docs* at the end: read each only when the work touches it.
 - **Before it:** 0.24.1 (74, the audio path panel) back to 0.21.0 (65, playlists and the heart;
   making other playlists is for later, the user's words) and older: `design/progress.md`. Still
   open from 0.24.0: Wavelet untried on the S24; the Peace presets in `dist/wavelet-presets/`.
-- **Latest build: 0.30.0** (versionCode 82), published 2026-12-09 as the pre-release
-  [`v0.30.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.0) (APK in `dist/AudioFool-0.30.0.apk`, SHA-256
-  `93cc3535…a236b3633`, notes in `dist/notes-0.30.0.md`): **YouTube comments** after the Genius
-  screen's sections, the 20 most-liked of the top 100 on the video Genius links, with **the user's
-  own key** typed in Settings › YouTube on each phone (spec 5.2, 4.5). Commit `e56db82`, bump
-  `71727e0`. **Not yet seen by the user**, and the comments never seen for real (no key here;
-  Genius blocked on the emulator); its items lead both lists in `design/progress.md`.
+- **Latest build: 0.30.1** (versionCode 83), published 2026-12-10 as the pre-release
+  [`v0.30.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.1) (APK in `dist/AudioFool-0.30.1.apk`, SHA-256
+  `d87e98df…b12ee41da`, notes in `dist/notes-0.30.1.md`): **the code review's bug fixes**
+  (2026-12-10; the decision of that day in `design/progress.md`, with what the review left for
+  later): the index strip's crash when a scan lands mid-touch, the seekbar frozen by a new song
+  mid-scrub, the waveform holding an ejected SD card's file, the player's start order, the update
+  pop-up's Cancel, and guards for the Keystore and the C++ tag reader. Commit `252d53f`, bump
+  `a49d394`. **Not yet seen by the user**; its items lead both lists.
+- **Before it: 0.30.0** (82): **YouTube comments** after the Genius screen's sections, with **the
+  user's own key** in Settings › YouTube on each phone (spec 5.2, 4.5); the comments never seen
+  for real (no key here; Genius blocked on the emulator).
 - **Before it, all untried on the phones:** 0.29.1 (81, a **tap** on the title opens Genius),
   0.29.0 (80, Now Playing's **Lyrics** and **EQ** buttons), 0.28.0 (79, **the built-in equalizer**,
   spec 6.7; left, small: the band's box cuts the frequency labels beside it; Debug's Equalizer row
   reads once per opening).
-- **On `main`, not released: the code review's bug fixes** (2026-12-10; the decision of that day in
-  `design/progress.md`, with what the review left for later): the index strip's crash when a scan
-  lands mid-touch, the seekbar frozen by a new song mid-scrub, the waveform holding an ejected SD
-  card's file, the player's start order, the update pop-up's Cancel, and guards for the Keystore and
-  the C++ tag reader. Their test items lead both lists.
-- **Next build:** 0.30.1 for the fixes above (confirm the number with the user);
-  **versionCode 83**. The emulator has 0.30.0 with the review's fixes over it (same versionCode), the EQ off, no YouTube key. ThemeLab's menu pictures use a fixed "0.7.0", so a
+- **Next build:** 0.30.2 for fixes, 0.31.0 for new features (confirm the number with the user);
+  **versionCode 84**. The emulator has 0.30.1, the EQ off, no YouTube key. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)

@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.30.1** (versionCode 83): the code review's bug fixes: the index strip's crash when a scan lands mid-touch, the seekbar frozen by a new song mid-scrub, the waveform holding an ejected SD card's file, the player's start order, the update pop-up's Cancel, guards for the Keystore and the C++ tag reader (the user asked for an app review, then "Fix the bugs first") — 2026-12-10, released as pre-release [`v0.30.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.1) (APK SHA-256 `d87e98df…b12ee41da`, the uploaded copy and GitHub's digest checked). Core 740 and app 252 tests, 488 screenshots (one full run failed Search's six cursor pictures, the known trap; the rerun passed); two new touch tests fail on the old code. On the emulator (subagent): installs over 0.30.0 keeping the library, cold start 1.5 s, Version reads 0.30.1, plays, an SD card ejected with a card song shown (also 180 ms after a new one) leaves the app running; the emulator shut down after.
 - [x] **0.30.0** (versionCode 82): YouTube comments on the Genius screen, after Genius's sections, the 20 most-liked of the video's top 100 comments, with the user's own key in Settings › YouTube (the user's request and picks) — 2026-12-09, released as pre-release [`v0.30.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.0) (APK SHA-256 `93cc3535…a236b3633`, the uploaded copy checked). Core 740 and app 249 tests, 488 screenshots; on the emulator (subagent): installs over 0.29.1 with the library kept (901 tracks), no crash; Settings' YouTube panel and form, the wrong-shaped key refused, and a made-up key turned down by the real YouTube ("YouTube didn't accept the key.": the emulator reaches googleapis.com through Zscaler); History Sync was never set up there, so a saved token opening after `KeystoreSecret` is for the S24; Genius itself can't load there (Zscaler), so the comments are untried. Commits `e56db82` (feature), `71727e0` (bump), `0ad7b0e` (docs); after it, spec 5.2's opening line fixed to the title's tap (`c236211`, the user's OK). The user's calls: the own-key official API, the 20 most-liked of 100, no panel without Genius's video, the hint before a key; turned down: reading YouTube without a key (posing as a browser), YouTube's own top 20, a YouTube search when Genius has no video, no panel before a key (Decisions, 2026-12-09)
 - [x] **0.29.1** (versionCode 81): a tap on Now Playing's title opens Genius, no long-press (the user's request) — 2026-12-09, released as pre-release [`v0.29.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.1) (APK SHA-256 `ebf2bd8f…e71a720b`, the uploaded copy checked). Core 727 and app 231 tests, 468 screenshots; on the emulator (subagent): installs over 0.29.0 with the library kept; a tap on the title opens Genius, a long hold opens it once, a swipe on it skips both ways and opens nothing; no crash; shut down
 - [x] **0.29.0** (versionCode 80): Now Playing's heart over Lyrics and Shuffle over a new EQ button, each pair as tall as Play/Pause; Genius on a long-press of the title; the cover menu's Equalizer row gone (the user's request) — 2026-12-08, released as pre-release [`v0.29.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.0) (APK SHA-256 `13a1081b…a048c85`, the uploaded copy checked). Core 727 and app 230 tests, 468 screenshots; on the emulator (subagent): installs over 0.28.0 with the library kept; the four buttons' tops and bottoms level with Play/Pause's (within 1 px); no Genius button; no Equalizer row in the cover menu; Lyrics and EQ open their screens; EQ's letters #8C93A0 off, #598AFF (the cover's blue) on, the readout "Speaker · 48 kHz · EQ"; a long-press on the title opens Genius, a tap does nothing, a swipe on it skips; no crash; left with the EQ off, shut down
@@ -98,8 +99,8 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-10, the next build (not released; 0.30.1 if the user takes the number): **the code review's
-bug fixes** (the user asked for an app review for cleanup and technical debt on 2026-12-09, four
+2026-12-10, 0.30.1 (versionCode 83; released the same day as pre-release [`v0.30.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.1), the user took
+the number and the notes as shown): **the code review's bug fixes** (the user asked for an app review for cleanup and technical debt on 2026-12-09, four
 reviewers over the code plus a compile and lint run, then chose "Fix the bugs first"). Found by
 reading the code; none was seen on a phone.
 - **The index strip** (Artists' letters, Albums' years): a scan bringing a new library while a
@@ -1967,7 +1968,7 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
-### The code review's fixes (from the next build)
+### The code review's fixes (from 0.30.1)
 
 - [ ] **Artists' letter strip right after opening the app** (while the library is checked): hold a
   finger on it, slide, lift. The bubble goes when the finger lifts; no crash.
@@ -2495,7 +2496,7 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 
 Sorted on 2026-10-30, as the S24's list above.
 
-### The code review's fixes (from the next build)
+### The code review's fixes (from 0.30.1)
 
 - [ ] The letter strip and the scrub, as on the S24.
 - [ ] **An SD card song, then eject**: open a song from the card that has never played here (no
