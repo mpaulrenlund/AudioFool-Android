@@ -101,6 +101,14 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-10, after 0.31.0: **UI/UX review finding 5, the screen-reader gaps, skipped** (the user's
+call, "I think we can skip fixing this", on seeing the plan). The plan, not built: headings on
+panel headers and screen titles, the music folder rows as checkboxes, Listening History's period
+switch as named tabs ("Last Week, selected"), names for the top bars' search button and Music
+folders' refresh, the theme chip hidden behind its row, labels on Search's and Settings' fields,
+the seekbar's time ("1:23 of 4:56"), chips and menu rows as buttons. Since the review, Search's ×
+got its name ("Clear") and Last.fm's field went. Don't offer it again unasked.
+
 2026-12-10, 0.31.0 (versionCode 85; released the same day as pre-release [`v0.31.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.31.0), the user took the number and the notes as shown): **UI/UX review finding 4, Light contrast on the
 window** (the user's pick from the outstanding list, and "Yes, build it" to the plan, the seekbar
 included). In Light, text and the seekbar that sit straight on the window grey (#BAB7B3) were under

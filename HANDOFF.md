@@ -32,7 +32,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   use a fixed "0.7.0", so a bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
-  went out in 0.23.3, 4 in 0.31.0; next on its roadmap: 3, 5 (and 9, 10, 11). Mark each one built there with its version.
+  went out in 0.23.3, 4 in 0.31.0; next on its roadmap: 3 (and 9, 10, 11). **5 (screen-reader
+  gaps) the user skipped** (2026-12-10, after the plan): don't offer it again unasked. Mark each one built there with its version.
 - **Code review (2026-12-09): `design/code-review-2026-12-09.md`**. Its bugs went out in 0.30.1,
   its quick cleanup and decisions 1–4 are done since. Open, for the user to pick: a few risks
   (Play On's Wi-Fi lock first), the cleanup's leftovers, refactors, docs drift, Git LFS (not
