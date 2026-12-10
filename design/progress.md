@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.30.2** (versionCode 84): the code review's quick cleanup: R8 on for release (32.7 → 10.8 MB), lint in `tools/build.sh`, dead code, unread tokens and two libraries out, 0 compiler warnings, three jobs off the main thread, Repeat out of `resume.json`, Last.fm's leftovers deleted at start, `dist/` pruned (the user's "move forward with cleaning these up") — 2026-12-10, released as pre-release [`v0.30.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.2) (APK SHA-256 `39f7c901…f4467e927eb`, the uploaded copy checked). Core 741 and app 254 tests, 488 screenshots unchanged, lint against the new baseline. On the emulator (subagents): a full pass on the first R8 build, then 0.30.2 itself over 0.30.1: Version 0.30.2, tags, FLAC and Gapless (2 joins, 0 underruns, 11.94/12.00 s), Now Playing, media keys, Statistics and Debug, the queue reopened paused; no crash; the emulator shut down after.
 - [x] **0.30.1** (versionCode 83): the code review's bug fixes: the index strip's crash when a scan lands mid-touch, the seekbar frozen by a new song mid-scrub, the waveform holding an ejected SD card's file, the player's start order, the update pop-up's Cancel, guards for the Keystore and the C++ tag reader (the user asked for an app review, then "Fix the bugs first") — 2026-12-10, released as pre-release [`v0.30.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.1) (APK SHA-256 `d87e98df…b12ee41da`, the uploaded copy and GitHub's digest checked). Core 740 and app 252 tests, 488 screenshots (one full run failed Search's six cursor pictures, the known trap; the rerun passed); two new touch tests fail on the old code. On the emulator (subagent): installs over 0.30.0 keeping the library, cold start 1.5 s, Version reads 0.30.1, plays, an SD card ejected with a card song shown (also 180 ms after a new one) leaves the app running; the emulator shut down after.
 - [x] **0.30.0** (versionCode 82): YouTube comments on the Genius screen, after Genius's sections, the 20 most-liked of the video's top 100 comments, with the user's own key in Settings › YouTube (the user's request and picks) — 2026-12-09, released as pre-release [`v0.30.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.0) (APK SHA-256 `93cc3535…a236b3633`, the uploaded copy checked). Core 740 and app 249 tests, 488 screenshots; on the emulator (subagent): installs over 0.29.1 with the library kept (901 tracks), no crash; Settings' YouTube panel and form, the wrong-shaped key refused, and a made-up key turned down by the real YouTube ("YouTube didn't accept the key.": the emulator reaches googleapis.com through Zscaler); History Sync was never set up there, so a saved token opening after `KeystoreSecret` is for the S24; Genius itself can't load there (Zscaler), so the comments are untried. Commits `e56db82` (feature), `71727e0` (bump), `0ad7b0e` (docs); after it, spec 5.2's opening line fixed to the title's tap (`c236211`, the user's OK). The user's calls: the own-key official API, the 20 most-liked of 100, no panel without Genius's video, the hint before a key; turned down: reading YouTube without a key (posing as a browser), YouTube's own top 20, a YouTube search when Genius has no video, no panel before a key (Decisions, 2026-12-09)
 - [x] **0.29.1** (versionCode 81): a tap on Now Playing's title opens Genius, no long-press (the user's request) — 2026-12-09, released as pre-release [`v0.29.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.1) (APK SHA-256 `ebf2bd8f…e71a720b`, the uploaded copy checked). Core 727 and app 231 tests, 468 screenshots; on the emulator (subagent): installs over 0.29.0 with the library kept; a tap on the title opens Genius, a long hold opens it once, a swipe on it skips both ways and opens nothing; no crash; shut down
@@ -99,7 +100,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-10, after 0.30.1 (not yet in a build; next 0.30.2 or 0.31.0, versionCode 84): **the code
+2026-12-10, 0.30.2 (versionCode 84; released the same day as pre-release [`v0.30.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.2), the user took the number and the notes as shown): **the code
 review's quick cleanup and its four decisions** (the user's pick: "We can move forward with
 cleaning these up, too"). Nothing on screen changes: the 488 pictures are unchanged. What was done
 and what is left: `design/code-review-2026-12-09.md`, *Done on 2026-12-10*.
@@ -2004,9 +2005,9 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
-### The quick cleanup, with R8 (from the build after 0.30.1)
+### The quick cleanup, with R8 (from 0.30.2)
 
-R8 shrinks the release build from this one on: something that works on the emulator can still
+R8 shrinks the release build from 0.30.2 on: something that works on the emulator can still
 break where only the phone goes. A crash here: ask for the time, and read it with
 `dist/mapping-<version>.txt`.
 - [ ] **Through the USB DAC with Bit-Perfect on** (the S24's own driver, C++ over JNI): a FLAC
@@ -2550,7 +2551,7 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 
 Sorted on 2026-10-30, as the S24's list above.
 
-### The quick cleanup, with R8 (from the build after 0.30.1)
+### The quick cleanup, with R8 (from 0.30.2)
 
 - [ ] **Through the jack with Bit-Perfect on** (the M21's own way): a FLAC 24/96 and a DSD song
   play, the readout as before; unplugging pauses.

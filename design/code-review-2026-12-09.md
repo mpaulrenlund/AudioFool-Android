@@ -21,7 +21,7 @@ mid-scrub; the waveform holding an ejected SD card's file; the player's start or
 before set, made on an IO thread); the update pop-up's Cancel; `KeystoreSecret.open` reading any
 failure as null; the C++ tag reader's exception guard.
 
-## Done on 2026-12-10, after 0.30.1 ✅ (in the next build)
+## Done on 2026-12-10 ✅ (in 0.30.2)
 
 The user's pick after 0.30.1: the quick cleanup and decisions 1–4 below. Decision of 2026-12-10
 (the second) in `design/progress.md`.

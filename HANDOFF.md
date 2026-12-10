@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-10 (0.30.1 published; since then, not yet in a build, the code review's quick cleanup with R8; 0.28.0 to 0.30.1 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-10 (0.30.2, the code review's quick cleanup with R8, published; 0.28.0 to 0.30.2 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -14,26 +14,22 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
   `gh api repos/mpaulrenlund/audiofool-listens/contents/listens/<file> -H "Accept:
   application/vnd.github.raw+json"` shows what the phones and the desktop uploaded. Never write there.
-- **Latest build: 0.30.1** (versionCode 83), published 2026-12-10 as the pre-release
-  [`v0.30.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.1) (APK in `dist/AudioFool-0.30.1.apk`, SHA-256
-  `d87e98df…b12ee41da`, notes in `dist/notes-0.30.1.md`): **the code review's bug fixes**
-  (2026-12-10; the decision of that day in `design/progress.md`, with what the review left for
-  later): the index strip's crash when a scan lands mid-touch, the seekbar frozen by a new song
-  mid-scrub, the waveform holding an ejected SD card's file, the player's start order, the update
-  pop-up's Cancel, and guards for the Keystore and the C++ tag reader. Commit `252d53f`, bump
-  `a49d394`. **Not yet seen by the user**; its items lead both lists.
-- **Before it, all untried on the phones:** 0.30.0 (82, **YouTube comments** on the Genius screen
-  with the user's own key; never seen for real), 0.29.1 (81), 0.29.0 (80), 0.28.0 (79, **the
-  built-in equalizer**). Older, and what is left of each: `design/progress-archive.md`, *Moved out
-  of HANDOFF.md on 2026-12-10*.
-- **Since 0.30.1, not yet in a build:** the code review's **quick cleanup** (decision of
-  2026-12-10, the second, in `design/progress.md`): **R8 on** (32.7 → 10.8 MB; keep rules in
-  `app/proguard-rules.pro`), lint in `tools/build.sh`, Repeat out of `resume.json`, Last.fm's
-  leftovers deleted at start (`storage/Leftovers`), dead code, comments, warnings, three jobs off
-  the main thread. Its device items lead both lists: R8 can break what only the phones reach.
-- **Next build:** 0.30.2 for fixes, 0.31.0 for new features (confirm the number with the user);
-  **versionCode 84**. The emulator has 0.30.1, the EQ off, no YouTube key. ThemeLab's menu pictures use a fixed "0.7.0", so a
-  bump changes no picture.
+- **Latest build: 0.30.2** (versionCode 84), published 2026-12-10 as the pre-release
+  [`v0.30.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.2) (APK and R8's
+  `mapping-0.30.2.txt` in `dist/`, SHA-256 `39f7c901…f4467e927eb`, notes in `dist/notes-0.30.2.md`):
+  **the code review's quick cleanup** (decision of 2026-12-10, the second, in `design/progress.md`):
+  **R8 on** (33 → 11 MB; keep rules in `app/proguard-rules.pro`), lint in `tools/build.sh`, Repeat
+  out of `resume.json`, Last.fm's leftovers deleted at start (`storage/Leftovers`), dead code,
+  warnings, three jobs off the main thread. Commit `99edf8a`, bump `196d241`. **Not yet seen by the
+  user**; its items lead both lists: R8 can break what only the phones reach. A crash: read it with
+  the mapping.
+- **Before it, all untried on the phones:** 0.30.1 (83, the code review's bug fixes), 0.30.0 (82,
+  **YouTube comments** on the Genius screen with the user's own key; never seen for real), 0.29.1
+  (81), 0.29.0 (80), 0.28.0 (79, **the built-in equalizer**). Older, and what is left of each:
+  `design/progress-archive.md`, *Moved out of HANDOFF.md on 2026-12-10*.
+- **Next build:** 0.30.3 for fixes, 0.31.0 for new features (confirm the number with the user);
+  **versionCode 85**. The emulator has 0.30.2, the EQ off, no YouTube key. ThemeLab's menu pictures
+  use a fixed "0.7.0", so a bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
   went out in 0.23.3; next on its roadmap: 3, 4, 5 (and 9, 10, 11). Mark each one built there with its version.
