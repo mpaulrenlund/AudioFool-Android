@@ -49,7 +49,7 @@ class NowPlaying {
     var castingTo: String? by mutableStateOf(null)
         internal set
 
-    /** The Bit-Perfect setting (spec 6.2, 6.4): the BP button's label and the Settings chip's dot. */
+    /** The Bit-Perfect setting (spec 6.2, 6.4): the cover menu's Bit-Perfect row and the Settings chip's dot. */
     var bitPerfect: Boolean by mutableStateOf(false)
         internal set
 

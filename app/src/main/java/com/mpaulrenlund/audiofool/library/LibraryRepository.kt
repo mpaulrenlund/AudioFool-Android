@@ -114,11 +114,20 @@ class LibraryRepository(
      * Scans the included folders again; tags are reused for files whose size and date haven't changed.
      * One the user [asked] for shows in the headers from the start, and how it ended after (0.7.0).
      */
-    fun rescan(rereadTags: Boolean = false, asked: Boolean = false) {
+    fun rescan(rereadTags: Boolean = false, asked: Boolean = false) = startScan(rereadTags, asked, showKnownFirst = false)
+
+    private fun startScan(rereadTags: Boolean, asked: Boolean, showKnownFirst: Boolean) {
         if (asked) asks++
         scanJob?.cancel()
         scanJob = scope.launch {
             scanLock.withLock {
+                // The folder list changed: what is already known for the new list first. Built here,
+                // off the main thread (27,000 songs on the M21), and under the lock, so it can't land
+                // after a scan's own result (the code review of 2026-12-09).
+                if (showKnownFirst) {
+                    val library = LibraryScanner.build(shown(known))
+                    _state.update { it.copy(library = library) }
+                }
                 val ask = asks
                 val showing = ask > answered
                 val included = included()
@@ -220,10 +229,7 @@ class LibraryRepository(
      * The folder list changed: show what is already known for the new list at
      * once, then scan for the rest.
      */
-    fun foldersChanged() {
-        _state.update { it.copy(library = LibraryScanner.build(shown(known))) }
-        rescan()
-    }
+    fun foldersChanged() = startScan(rereadTags = false, asked = false, showKnownFirst = true)
 
     /**
      * Edit Tags saved [track]'s file (spec 5.4): the library holds it as read again,

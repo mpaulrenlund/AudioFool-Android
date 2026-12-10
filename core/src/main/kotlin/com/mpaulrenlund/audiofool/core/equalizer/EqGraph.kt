@@ -42,12 +42,6 @@ class EqGraph private constructor(
     /** "Preamp −9.8 dB"; "Preamp 0 dB" for none. */
     val preamp: String get() = "Preamp ${formatDb(preset.preampDb, signed = false)} dB"
 
-    /** "+6", the label at the scale's top. */
-    val topLabel: String get() = "+" + rangeDb.toLong()
-
-    /** "−6", the label at the scale's bottom. */
-    val bottomLabel: String get() = "−" + rangeDb.toLong()
-
     /** The highest point of the curve, in dB, preamp left out. */
     val peakDb: Double get() = curve.maxOf { it.db }
 

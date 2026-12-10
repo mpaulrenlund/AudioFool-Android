@@ -145,8 +145,8 @@ sealed interface EqOpen {
  * The Equalizer screen (spec 6.7; 2026-12-08, the user's request: "an EQ into
  * AudioFool-Android … mimicking a lot of the same features as Peace APO. 12 or 13 band eq.
  * Pre-amp gain setting. Saving presets"; layout A of two mock-ups, the user's pick: Peace's
- * sliders under the response curve). Opened from the cover menu's Equalizer row; system back
- * closes it.
+ * sliders under the response curve). Opened from Now Playing's EQ button, under Shuffle
+ * (the cover menu's Equalizer row until later that day); system back closes it.
  *
  * Top to bottom: the title and the On/Off chip; the preset (a tap opens the presets and Save
  * As, Rename, Delete, Import and Export) with the preamp under it; the response curve, as

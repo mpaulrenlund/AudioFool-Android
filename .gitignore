@@ -19,3 +19,7 @@ captures/
 *.keystore
 keystore.properties
 dist/
+
+# Claude Code: this machine's own settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/

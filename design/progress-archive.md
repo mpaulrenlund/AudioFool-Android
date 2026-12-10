@@ -11,6 +11,21 @@ both test lists as they stood at 0.5.1, with every result the user reported.
 
 ## From HANDOFF.md
 
+### Moved out of HANDOFF.md on 2026-12-10 (the quick cleanup)
+
+The bullets for 0.30.0 back to 0.21.0 from *Starting the next session*, as they stood:
+
+- **Before it:** 0.24.1 (74, the audio path panel) back to 0.21.0 (65, playlists and the heart;
+  making other playlists is for later, the user's words) and older: `design/progress.md`. Still
+  open from 0.24.0: Wavelet untried on the S24; the Peace presets in `dist/wavelet-presets/`.
+- **Before it: 0.30.0** (82): **YouTube comments** after the Genius screen's sections, with **the
+  user's own key** in Settings › YouTube on each phone (spec 5.2, 4.5); the comments never seen
+  for real (no key here; Genius blocked on the emulator).
+- **Before it, all untried on the phones:** 0.29.1 (81, a **tap** on the title opens Genius),
+  0.29.0 (80, Now Playing's **Lyrics** and **EQ** buttons), 0.28.0 (79, **the built-in equalizer**,
+  spec 6.7; left, small: the band's box cuts the frequency labels beside it; Debug's Equalizer row
+  reads once per opening).
+
 ### Moved out of HANDOFF.md on 2026-12-09 (YouTube comments)
 
 The 0.27.0, 0.26.1 and 0.26.0 bullets from *Starting the next session*, as they stood:

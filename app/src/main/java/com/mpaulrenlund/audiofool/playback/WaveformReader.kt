@@ -34,9 +34,6 @@ class WaveformReader(private val folder: File, private val columns: Int = Wavefo
         return levels
     }
 
-    /** Just the cache, for a waveform shown at once when it is there. */
-    fun cached(track: Track): FloatArray? = load(cacheFile(track))
-
     private suspend fun read(path: String): FloatArray? {
         if (!File(path).isFile || !BassRuntime.initialise()) return null
         val flags = BASS.BASS_STREAM_DECODE or BASS.BASS_SAMPLE_FLOAT

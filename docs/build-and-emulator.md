@@ -44,10 +44,21 @@ After a deliberate visual change, re-record with `:app:recordRoborazziDebug`, lo
 new pictures in both themes at both sizes, and compare them with `design/screens/`.
 
 ```bash
+./gradlew :app:lintDebug
+```
+
+Lint (in `tools/build.sh` since 2026-12-10): only a finding that isn't in `app/lint-baseline.xml`
+fails it. After fixing a baselined one, `./gradlew :app:updateLintBaseline` and commit the file.
+
+```bash
 ./gradlew :app:assembleRelease
 ```
 
-The signed APK is `app/build/outputs/apk/release/app-release.apk`. Bump `versionCode`
+The signed APK is `app/build/outputs/apk/release/app-release.apk`, shrunk by R8 since 2026-12-10
+(keep rules in `app/proguard-rules.pro`; the tests run unshrunk, so a missing rule shows only on
+the emulator or a phone, as a `ClassNotFound`/`NoSuchMethod`/`NoSuchField` crash). R8's
+`app/build/outputs/mapping/release/mapping.txt` reads a crash's shortened names back;
+`tools/build.sh` copies it to `dist/mapping-<version>.txt` beside the APK. Bump `versionCode`
 (every build) and `versionName` in `app/build.gradle.kts` first.
 
 ### The emulator

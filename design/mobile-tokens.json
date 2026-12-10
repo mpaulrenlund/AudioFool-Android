@@ -9,8 +9,7 @@
   },
   "font": {
     "family": "Selawik",
-    "$note": "Segoe UI can't be bundled. Selawik is Microsoft's open-source (OFL) stand-in with Segoe UI's metrics, bundled (the user's call, session 1): Regular, Semibold and Bold, which have tabular digits by default.",
-    "tabularFigures": ["trackNumber", "time", "trackCount", "quality", "output", "albumDetails"]
+    "$note": "Segoe UI can't be bundled. Selawik is Microsoft's open-source (OFL) stand-in with Segoe UI's metrics, bundled (the user's call, session 1): Regular, Semibold and Bold, which have tabular digits by default."
   },
   "icon": { "strokeOn24Grid": 2.2, "searchStrokeOn24Grid": 2 },
   "disabledOpacity": 0.32,
@@ -60,7 +59,6 @@
   "artists": {
     "rowHeight": 64,
     "rowPaddingX": 8,
-    "rowPaddingY": 4,
     "thumb": 48,
     "thumbGap": 14,
     "nameSize": 16,
@@ -86,7 +84,6 @@
   "albums": {
     "rowHeight": 76,
     "rowPaddingX": 8,
-    "rowPaddingY": 4,
     "thumb": 64,
     "thumbGap": 14,
     "titleSize": 16,
@@ -112,9 +109,8 @@
     "tablePaddingX": 16,
     "columnGap": 10,
     "columns": [
-      { "id": "number", "width": 18, "align": "left" },
-      { "id": "song", "flex": 1, "align": "left" },
-      { "id": "time", "width": 40, "align": "right" }
+      { "id": "number", "width": 18 },
+      { "id": "time", "width": 40 }
     ],
     "listPaddingX": 8,
     "listPaddingY": 6,
@@ -127,7 +123,6 @@
   "search": {
     "artistRowHeight": 56,
     "artistRowPaddingX": 12,
-    "albumRowHeight": 76,
     "songRowHeight": 56,
     "songRowPaddingX": 8,
     "songRowGap": 10,

@@ -43,8 +43,9 @@ both sizes.
 - **signer**: the APK is signed with the release key. A build signed with any other key
   won't install as an update, and the user would have to uninstall, which wipes the
   library cache and settings.
-- **last.fm**: the APK carries **no** Last.fm key or secret (since 2026-11-12: the user types
-  them on each phone, spec 7, so the repo and its releases can be public). The script looks
+- **last.fm**: the APK carries **no** Last.fm key or secret (since 2026-11-12, so the repo and its
+  releases can be public; no build has read it since the listening record replaced Last.fm,
+  2026-12-02). The script looks
   for the values kept in `~/.gradle/gradle.properties` in every file inside the APK, without
   printing them. Never print them yourself, and never upload an APK this check hasn't passed.
 

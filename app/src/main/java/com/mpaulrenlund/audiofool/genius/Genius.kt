@@ -216,8 +216,8 @@ object GeniusRows {
 }
 
 /**
- * The Genius screen (spec 5.2): what genius.com has on one library song, from Now
- * Playing's cover menu. Ported from the desktop's `GeniusViewModel` (session 75).
+ * The Genius screen (spec 5.2): what genius.com has on one library song, from a tap on
+ * Now Playing's title. Ported from the desktop's `GeniusViewModel` (session 75).
  * Read-only; nothing is saved.
  *
  * Held by the app, so its [GeniusLookup] keeps what it found for the run, as the
@@ -249,7 +249,7 @@ class Genius(
 
     /**
      * Looks the song up and fills the screen: the page that is the song, or the
-     * nearest results when none is. Opened from the cover menu each time, as the
+     * nearest results when none is. Opened from Now Playing's title each time, as the
      * desktop's Ctrl+G is: a song already found shows at once.
      */
     fun show(track: Track) {

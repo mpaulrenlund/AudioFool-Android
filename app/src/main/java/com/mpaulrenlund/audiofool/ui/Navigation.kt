@@ -43,21 +43,21 @@ sealed interface Route {
     @Serializable data object Search : Route
     @Serializable data object Settings : Route
     @Serializable data object Statistics : Route
-    /** Listening History (spec 4.7), from the logo menu and the cover menu. */
+    /** Listening History (spec 4.7), from the logo menu. */
     @Serializable data object ListeningHistory : Route
     @Serializable data object Debug : Route
     @Serializable data object NowPlaying : Route
     /** Analyze (0.6.0), from a tap on Now Playing's quality line: the song named by its path, as albums are by name. */
     @Serializable data class Analysis(val path: String) : Route
-    /** Genius (spec 5.2), from Now Playing's cover menu: the song by its path, so it stays on it when the next one plays. */
+    /** Genius (spec 5.2), from a tap on Now Playing's title: the song by its path, so it stays on it when the next one plays. */
     @Serializable data class Genius(val path: String) : Route
     /** The cover full screen, to zoom (spec 5.3), from the cover menu's Resolution row: the song by its path, as Genius. */
     @Serializable data class Cover(val path: String) : Route
     /** Edit Tags (spec 5.4), from the cover menu: the song by its path, as Genius. */
     @Serializable data class EditTags(val path: String) : Route
-    /** Lyrics (spec 5.5), from the cover menu: no song named, as it follows the song playing. */
+    /** Lyrics (spec 5.5), from Now Playing's Lyrics button: no song named, as it follows the song playing. */
     @Serializable data object Lyrics : Route
-    /** The Equalizer (spec 6.7, 2026-12-08), from the cover menu's Equalizer row. */
+    /** The Equalizer (spec 6.7, 2026-12-08), from Now Playing's EQ button. */
     @Serializable data object Equalizer : Route
     @Serializable data class TokenSheet(val page: SheetPage) : Route
 }

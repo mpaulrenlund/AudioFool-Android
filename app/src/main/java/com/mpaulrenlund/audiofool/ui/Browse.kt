@@ -67,7 +67,6 @@ class Browse(
 /** What the screens can ask for. */
 class AppActions(
     val open: (Route) -> Unit = {},
-    val back: () -> Unit = {},
     val toggleTheme: () -> Unit = {},
     /** A tap on a song (spec 2): it plays, and Now Playing opens. */
     val play: (Track) -> Unit = {},

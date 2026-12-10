@@ -99,6 +99,42 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-10, after 0.30.1 (not yet in a build; next 0.30.2 or 0.31.0, versionCode 84): **the code
+review's quick cleanup and its four decisions** (the user's pick: "We can move forward with
+cleaning these up, too"). Nothing on screen changes: the 488 pictures are unchanged. What was done
+and what is left: `design/code-review-2026-12-09.md`, *Done on 2026-12-10*.
+- **R8 on for the release build** (decision 2): the APK went from 32.7 MB to 10.8 MB (code 24 MB →
+  3.4 MB). `app/proguard-rules.pro` keeps BASS's Java bindings whole (its libraries fill fields and
+  call back by name) and the Cast options provider (named only in the manifest's meta-data); the
+  JNI bridges are kept by the default rules (their C++ passes only byte arrays and numbers). The
+  mapping for a crash's stack trace is `app/build/outputs/mapping/release/mapping.txt`, rebuilt each
+  build: keep the one of a build that goes out beside its APK in `dist/` (`mapping-<version>.txt`).
+  Debug builds and the tests are not shrunk, so only the emulator pass and the phones can show a
+  missing rule. **Emulator pass on the R8 APK** (2026-12-10, installed over 0.30.1): tags read, Vorbis,
+  FLAC, MP3 and DSF played through BASS, Gapless Live 2 joins and 0 underruns with the songs 11.95
+  and 11.99 s apart, the waveform, media keys and session, the EQ, Genius and Lyrics screens (their
+  Zscaler errors only), a folder ticked off and on, Statistics and Debug ("BASS 2.4.18.3"), the
+  queue reopened paused at 4.17 s; cold start 1.1–1.8 s; no crash or missing-class line in logcat.
+- **Repeat no longer saved** in `resume.json` (decision 1): a file written before still loads, its
+  `repeat` passed over (`a_file_saved_with_repeat_still_loads`). `Player`'s Repeat branches stay:
+  they are the desktop's Next/Previous rules, ported.
+- **Leftovers deleted at start** (decision 1; `storage/Leftovers`, off the main thread): Last.fm's
+  SharedPreferences `lastfm`, its Keystore key `audiofool.lastfm`, `no_backup/scrobbles.json` (+
+  `.bak`), and 0.2.4's `no_backup/waveforms` (moved there from `AudioFoolApp`). `LeftoversTest`.
+- **`tools/build.sh`** runs lint (`:app:lintDebug`); only what isn't in `app/lint-baseline.xml`
+  fails it (24 findings of 2026-12-10; the one error, `NotificationPermission` at
+  `PlaybackService`'s fallback `notify`, is a media notification, which needs no permission).
+  After fixing a baselined one, `:app:updateLintBaseline`. The Last.fm key check stays (decision 3)
+  while the key is in `gradle.properties`; its comment no longer says the user types it (spec 7).
+- **Off the main thread**: ticking a folder builds the library on the scan's thread, under the
+  scan lock so it can't land after the scan's own result; the equalizer keeps a slider's edits
+  300 ms after it rests (`aSlidersEditsAreKeptOnceItRestsNotAtEachMove`), anything else at once;
+  Settings asks Android's storage service about the folders once per folder list.
+- **Byte-order marks** written `\uFEFF` in `EqualizerFiles` (lint's error) and in core's `Lyrics`
+  and its test (lint doesn't read `core/`).
+- **`dist/`** pruned to 0.30.1's APK (decision 4, the user's pick over keeping the last three): the
+  0.8.1–0.18.0 APKs with the Last.fm key are gone from this PC; notes, pictures, logs and presets stay.
+
 2026-12-10, 0.30.1 (versionCode 83; released the same day as pre-release [`v0.30.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.1), the user took
 the number and the notes as shown): **the code review's bug fixes** (the user asked for an app review for cleanup and technical debt on 2026-12-09, four
 reviewers over the code plus a compile and lint run, then chose "Fix the bugs first"). Found by
@@ -1968,6 +2004,24 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### The quick cleanup, with R8 (from the build after 0.30.1)
+
+R8 shrinks the release build from this one on: something that works on the emulator can still
+break where only the phone goes. A crash here: ask for the time, and read it with
+`dist/mapping-<version>.txt`.
+- [ ] **Through the USB DAC with Bit-Perfect on** (the S24's own driver, C++ over JNI): a FLAC
+  24/96 and a DSD song play, the readout as before; the volume keys.
+- [ ] **Play On** to the soundbar: the list finds it, a song plays, Next works.
+- [ ] **Edit Tags**: save a change to a song; it shows in the lists.
+- [ ] Genius with YouTube's comments, Lyrics, Listening History's sync: each loads as before.
+- [ ] **The update pop-up** for the build after this: Version › Update downloads and installs.
+- [ ] After the update: the queue reopens where it was (the resume file no longer keeps Repeat);
+  History Sync and the YouTube key still set up.
+- [ ] The equalizer: move a slider, leave the screen at once, close the app from recents, open it:
+  the change is kept.
+- [ ] Settings: untick a music folder and tick it again: the library shows its music again, no
+  stall.
+
 ### The code review's fixes (from 0.30.1)
 
 - [ ] **Artists' letter strip right after opening the app** (while the library is checked): hold a
@@ -2495,6 +2549,14 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### The quick cleanup, with R8 (from the build after 0.30.1)
+
+- [ ] **Through the jack with Bit-Perfect on** (the M21's own way): a FLAC 24/96 and a DSD song
+  play, the readout as before; unplugging pauses.
+- [ ] Edit Tags, Genius, Lyrics, the update pop-up, the queue after the update, the equalizer and
+  a folder ticked off and on, as on the S24.
+- [ ] Start time with the whole library (27,000 songs): as before or quicker.
 
 ### The code review's fixes (from 0.30.1)
 

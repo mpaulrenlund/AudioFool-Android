@@ -3,9 +3,10 @@ Traps worth not rediscovering: playback, the output stage, scanning, ThemeLab, J
 ## Traps worth not rediscovering
 
 - **No APK may carry AudioFool's Last.fm key** (since 2026-11-12, the user's call, so the repo
-  and its releases can be public): the user types it on each phone (spec 7). `tools/build.sh`
+  and its releases can be public; no build reads it since the listening record replaced Last.fm
+  on 2026-12-02). `tools/build.sh`
   fails a build whose APK holds the key or secret, looking for the values kept in
-  `gradle.properties` for that. The APKs of 0.8.1 to 0.18.0 in `dist/` do carry it: never put
+  `gradle.properties` for that. The APKs of 0.8.1 to 0.18.0 did carry it (deleted from `dist/` on 2026-12-10): never put
   them anywhere public (their GitHub copies, v0.9.0 to v0.18.0, were removed on 2026-11-12). While the repo was
   public, Claude's safety check blocked 0.8.1's upload as a credential leak; if an upload is
   ever blocked that way, don't look for a way round it: tell the user.
@@ -35,6 +36,12 @@ Traps worth not rediscovering: playback, the output stage, scanning, ThemeLab, J
   `AudioTrack` playing, Samsung/Android stops the whole process for about a second at an app
   switch, foreground service or not. Anything new that plays through `UsbOutput` (or another
   path around `AudioTrack`) starts and pauses the silent track with it.
+- **The release build is shrunk by R8** (2026-12-10) and the tests are not: anything found by
+  name at run time (a class named in the manifest's meta-data, code native libraries call back,
+  reflection) needs a rule in `app/proguard-rules.pro`, and only the emulator or a phone shows a
+  missing one. BASS's bindings are kept whole; the JNI bridges pass only byte arrays and numbers,
+  so the default rules cover them. Check a new library's or bridge's needs with an emulator pass
+  on the release APK.
 - **`AudioFoolApp.playerLazy` must be declared before `player`** (which delegates to it), or
   the app crashes at start with a null delegate.
 - **`adb shell mkdir` with a space** needs inner quotes (`"'/storage/…/SD Card Band'"`), or it

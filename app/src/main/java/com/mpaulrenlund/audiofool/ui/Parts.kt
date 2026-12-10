@@ -622,5 +622,3 @@ fun ChipButton(text: String, modifier: Modifier = Modifier, onClick: (() -> Unit
     }
 }
 
-@Composable
-fun VerticalGap(height: Dp) = Spacer(Modifier.height(height))

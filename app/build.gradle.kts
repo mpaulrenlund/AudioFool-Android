@@ -84,7 +84,13 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 (2026-12-10, the user's go-ahead): unused code and resources left out, names
+            // shortened. What must keep its name (BASS, the Cast options provider) is in
+            // proguard-rules.pro; the mapping for a crash's stack trace is
+            // build/outputs/mapping/release/mapping.txt.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release").takeIf { signingProperties != null }
         }
     }
@@ -127,6 +133,16 @@ android {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
 
+    // Lint runs in tools/build.sh (2026-12-10). lint-baseline.xml holds what it found that day, so
+    // only something new fails the build; regenerate it with :app:updateLintBaseline after fixing
+    // one. Its only error then was NotificationPermission at PlaybackService's fallback notify: a
+    // media session's notification needs no POST_NOTIFICATIONS (Android 13's rules).
+    lint {
+        baseline = file("lint-baseline.xml")
+        abortOnError = true
+        checkDependencies = false
+    }
+
     // BASS for Android (un4seen), vendored unchanged in third_party/bass: the
     // prebuilt libraries for the phones (arm64-v8a) and the emulator (x86_64),
     // and their Java bindings, which must stay in package com.un4seen.bass.
@@ -147,11 +163,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
-    implementation(libs.compose.ui.tooling.preview)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     // Play On (2026-12-04, the user's call): Google Cast to speakers and TVs, through Google Play

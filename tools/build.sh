@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Build AudioFool for Android the way a release needs it, and print a few lines.
 #
-#   tools/build.sh               all tests, the screenshot tests, the signed release build,
+#   tools/build.sh               all tests, the screenshot tests, lint, the signed release build,
 #                                the signer check and the no-Last.fm-key check, then copy to dist/
 #   tools/build.sh --no-copy     the same, but leave dist/ alone
-#   tools/build.sh --skip-tests  the release build and its checks only
+#   tools/build.sh --skip-tests  the release build and its checks only (no tests, no lint)
 #
 # It never uploads anything. Publishing is the /release skill, after the user says so.
 # Bump versionName and versionCode in app/build.gradle.kts before a build that will go out:
@@ -60,7 +60,8 @@ echo "version  $VERSION (versionCode $CODE)"
 
 TASKS=":app:assembleRelease"
 if [ "$SKIP_TESTS" -eq 0 ]; then
-  TASKS=":core:test :app:testDebugUnitTest :app:verifyRoborazziDebug $TASKS"
+  # Lint (2026-12-10): only what isn't in app/lint-baseline.xml fails it.
+  TASKS=":core:test :app:testDebugUnitTest :app:verifyRoborazziDebug :app:lintDebug $TASKS"
 fi
 # shellcheck disable=SC2086
 ./gradlew $TASKS --console=plain -q > "$LOG" 2>&1 || fail "gradle"
@@ -68,6 +69,7 @@ fi
 if [ "$SKIP_TESTS" -eq 0 ]; then
   PICTURES=$(ls app/screenshots/*.png 2>/dev/null | wc -l | tr -d ' ')
   echo "tests    core: $(count_tests core/build/test-results/test); app: $(count_tests app/build/test-results/testDebugUnitTest); $PICTURES screenshots match"
+  echo "lint     ok, nothing beyond app/lint-baseline.xml"
 else
   echo "tests    skipped (--skip-tests)"
 fi
@@ -86,10 +88,10 @@ if [ "$SIGNER" != "$RELEASE_KEY" ]; then
 fi
 echo "signer   ok, the release key"
 
-# The Last.fm key and secret must NOT be in the APK (2026-11-12, spec 7): the user types
-# them on each phone, so the repo and its releases can be public. gradle.properties keeps
-# them only so this check knows what to look for, in every file inside the APK. The values
-# stay in shell variables and are never printed.
+# AudioFool's Last.fm key and secret must NOT be in the APK (2026-11-12), so the repo and its
+# releases can be public. No build has read them since the listening record replaced Last.fm
+# (2026-12-02): gradle.properties keeps them only so this check knows what to look for, in
+# every file inside the APK. The values stay in shell variables and are never printed.
 prop_value() { grep -E "^$1=" "$GRADLE_PROPS" 2>/dev/null | head -1 | cut -d= -f2- | tr -d ' \r'; }
 LASTFM_KEY=$(prop_value 'audiofool\.lastfm\.apiKey')
 LASTFM_SECRET=$(prop_value 'audiofool\.lastfm\.secret')
@@ -124,6 +126,9 @@ elif [ -e "$DEST" ]; then
 else
   mkdir -p dist
   cp "$APK" "$DEST"
-  echo "dist     $DEST, sha256 $SHA"
+  # R8's mapping (2026-12-10): reads a crash's shortened names back for this build only.
+  MAPPING=app/build/outputs/mapping/release/mapping.txt
+  [ -f "$MAPPING" ] && cp "$MAPPING" "dist/mapping-$VERSION.txt"
+  echo "dist     $DEST, sha256 $SHA (and mapping-$VERSION.txt)"
 fi
 exit 0

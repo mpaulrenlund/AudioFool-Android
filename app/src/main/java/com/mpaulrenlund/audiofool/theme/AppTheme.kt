@@ -51,7 +51,7 @@ class AppTheme(val isDark: Boolean, val tokens: AppTokens) {
      * theme's colours on Now Playing (spec 5): its hue, at a lightness within
      * `nowPlaying.coverAccent.lightnessRange` of the colour it [standsInFor], so
      * it reads as well as the theme's own. That is `accent.playback`, for the
-     * seekbar, Play/Pause, the lit Repeat and Shuffle and, since 2026-11-11, the
+     * seekbar, Play/Pause, Shuffle when on and, since 2026-11-11, the
      * artist's name (fitted to `accent.blue` until then). A black and white cover's
      * grey is `nowPlaying.coverAccent.greyOnDark` light on Dark (2026-11-11). Worked
      * out from the theme each time, as any colour is: a theme switch gives the other theme's.

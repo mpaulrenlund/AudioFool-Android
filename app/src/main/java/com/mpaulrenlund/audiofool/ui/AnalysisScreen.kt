@@ -262,7 +262,6 @@ private fun Spectrum(state: AnalysisState, stops: List<Color>) {
                         Modifier.padding(horizontal = t.dp("analysis.errorPaddingX")),
                         t.text("analysis.statusSize", "color.text.heading", weight = 600).copy(textAlign = TextAlign.Center),
                     )
-                    else -> {}
                 }
             }
         }

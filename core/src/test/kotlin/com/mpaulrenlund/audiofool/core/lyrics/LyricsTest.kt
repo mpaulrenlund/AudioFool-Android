@@ -82,7 +82,7 @@ class LyricsTest {
 
     @Test
     fun `text with no times is plain lyrics, verses kept apart once`() {
-        val lyrics = parse("﻿\r\nFirst line\r\nSecond line\r\n\r\n\r\nNext verse\r\n\r\n")!!
+        val lyrics = parse("\uFEFF\r\nFirst line\r\nSecond line\r\n\r\n\r\nNext verse\r\n\r\n")!!
         assertFalse(lyrics.synced)
         assertEquals(listOf("First line", "Second line", "", "Next verse"), lyrics.lines.map { it.text })
         assertTrue(lyrics.lines.all { it.startMs == -1L })
@@ -219,8 +219,8 @@ class LyricsTest {
         val online = OnlineLyrics(LrcLibClient(fake))
         val found = online.find("Band", "Band", "Song", "Album", 200_400)
         assertTrue(found.lyrics!!.synced)
-        assertEquals(LyricsSource.LrcLib, found.lyrics!!.source)
-        assertEquals(listOf("One", "Two"), found.lyrics!!.lines.map { it.text })
+        assertEquals(LyricsSource.LrcLib, found.lyrics.source)
+        assertEquals(listOf("One", "Two"), found.lyrics.lines.map { it.text })
         assertEquals(listOf("get?track_name=Song&artist_name=Band&album_name=Album&duration=200"), fake.asked)
 
         online.find("Band", "Band", "Song", "Album", 200_400)

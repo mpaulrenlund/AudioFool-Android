@@ -128,7 +128,7 @@ class NowPlayingActions(
     val analyze: (Track) -> Unit = {},
     /** The cover menu's Resolution row (spec 5.3): opens the cover full screen, to zoom. */
     val openCover: (Track) -> Unit = {},
-    /** A long-press on the song's title (spec 5.2; 2026-12-08, the user's call; a button beside the names from 2026-11-20, the cover menu's before): opens the Genius screen on the song, looked up afresh. */
+    /** A tap on the song's title (spec 5.2; 2026-12-09, the user's call; a long-press from 2026-12-08, a button beside the names from 2026-11-20, the cover menu's before): opens the Genius screen on the song, looked up afresh. */
     val genius: (Track) -> Unit = {},
     /** The cover menu's Edit Tags (spec 5.4): opens the Edit Tags screen on the song. */
     val editTags: (Track) -> Unit = {},
@@ -168,7 +168,7 @@ fun albumRouteFor(track: Track, library: MusicLibrary?): Route.Album? =
  * Now Playing (spec 5), opened from the mini player. No buttons at the top:
  * system back closes it. A sideways swipe on the art or the title block skips:
  * left for Next, right for the song before. From the top: the art, the title block
- * (a long-press on the title opens Genius; 2026-12-08), the quality line with the track count (a tap opens Analyze; 2026-11-23), the waveform seekbar with the times,
+ * (a tap on the title opens Genius; 2026-12-09), the quality line with the track count (a tap opens Analyze; 2026-11-23), the waveform seekbar with the times,
  * the controls row (the heart over Lyrics at the left, the transport centred, Shuffle over EQ
  * at the right; 2026-12-08) and the output readout. A tap on the art opens its menu (0.6.0; a long
  * press until 2026-11-10), which holds Bit-Perfect and ends with the logo menu's rows

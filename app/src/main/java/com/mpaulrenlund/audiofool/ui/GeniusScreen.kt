@@ -53,7 +53,7 @@ class GeniusActions(
 )
 
 /**
- * The Genius screen (spec 5.2), from Now Playing's cover menu: the desktop's Genius
+ * The Genius screen (spec 5.2), from a tap on Now Playing's title: the desktop's Genius
  * window (session 75) as a screen, in its one column. The library's own song at the
  * top, drawn as the Album screen's header ([album] gives the cover), with "Open on
  * Genius" once a page is loaded; then, each only when Genius has something for it,

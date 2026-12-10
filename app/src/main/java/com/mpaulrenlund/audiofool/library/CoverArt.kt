@@ -8,7 +8,7 @@ import java.io.IOException
 
 /**
  * A track's cover: the best embedded picture (the desktop's BestCover rules),
- * else the cover file beside it. Session 2 adds the thumbnail cache on top.
+ * else the cover file beside it. The small copies the lists show are `art/Thumbnails`.
  */
 object CoverArt {
     enum class Source { Embedded, Folder }

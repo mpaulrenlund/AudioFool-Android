@@ -62,7 +62,7 @@ class LyricsActions(
 
 /**
  * The Lyrics screen (spec 5.5; 2026-11-11, the user's request; no mockup, and the
- * phone's own: the desktop has no lyrics), from Now Playing's cover menu. The song
+ * phone's own: the desktop has no lyrics), from Now Playing's Lyrics button, under the heart. The song
  * playing's title over "Artist · Album" (Analyze's header), then its lyrics. Timed
  * lyrics light the line being sung in the cover's colour (the user's call: the
  * seekbar's and Play/Pause's, `accent.playback` without a cover), a little larger;

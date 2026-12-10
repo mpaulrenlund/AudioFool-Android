@@ -90,7 +90,6 @@ class UsbStream private constructor(private var handle: Long) {
 
     companion object {
         const val LIBUSB_ERROR_NO_DEVICE = -4
-        const val LIBUSB_ERROR_NOT_FOUND = -5
 
         init { System.loadLibrary("audiofoolusb") }
 

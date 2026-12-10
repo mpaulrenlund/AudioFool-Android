@@ -43,6 +43,6 @@ object EqualizerFiles {
     internal fun text(bytes: ByteArray): String = when {
         bytes.size >= 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte() -> String(bytes, 2, bytes.size - 2, Charsets.UTF_16LE)
         bytes.size >= 2 && bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte() -> String(bytes, 2, bytes.size - 2, Charsets.UTF_16BE)
-        else -> String(bytes, Charsets.UTF_8).removePrefix("﻿")
+        else -> String(bytes, Charsets.UTF_8).removePrefix("\uFEFF")
     }
 }

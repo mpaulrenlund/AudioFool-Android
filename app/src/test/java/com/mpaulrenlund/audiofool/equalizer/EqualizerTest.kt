@@ -41,7 +41,7 @@ class EqualizerTest {
 
     private fun equalizer() = Equalizer(
         folder, app.getSharedPreferences(Equalizer.PREFS, Context.MODE_PRIVATE), app.assets, scope,
-        main = Dispatchers.Unconfined, serial = Dispatchers.Unconfined,
+        main = Dispatchers.Unconfined, serial = Dispatchers.Unconfined, keepAfterMs = 0,
     ).also { it.onChange = { p -> heard.add(p) } }
 
     private fun files() = folder.list()!!.filterNot { it.startsWith(".") }.sorted()
@@ -98,6 +98,20 @@ class EqualizerTest {
         assertEquals(-7.5, again.preset.preampDb)
         assertEquals("IER-M9 ChatGPT", again.source)
         assertTrue(again.edited, "the edit isn't saved to the preset's file")
+    }
+
+    @Test
+    fun aSlidersEditsAreKeptOnceItRestsNotAtEachMove() {
+        // 2026-12-10, the code review: a slider sends dozens of edits a second.
+        val eq = Equalizer(
+            folder, app.getSharedPreferences(Equalizer.PREFS, Context.MODE_PRIVATE), app.assets, scope,
+            main = Dispatchers.Unconfined, serial = Dispatchers.Unconfined, keepAfterMs = 150,
+        )
+        eq.edit(EqEdit.withPreamp(eq.preset, -1.0))
+        eq.edit(EqEdit.withPreamp(eq.preset, -2.0))
+        assertEquals(-6.1, equalizer().preset.preampDb, "nothing kept while the slider moves")
+        Thread.sleep(600)
+        assertEquals(-2.0, equalizer().preset.preampDb, "the last edit kept once it rested")
     }
 
     @Test

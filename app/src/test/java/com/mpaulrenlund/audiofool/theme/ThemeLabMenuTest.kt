@@ -1,9 +1,10 @@
 package com.mpaulrenlund.audiofool.theme
 
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -31,6 +32,7 @@ import org.robolectric.annotation.GraphicsMode
  * ThemeLab's picture of the logo menu (spec 4.1). The menu is a popup, a window of
  * its own, so the whole screen is captured, once per test (a test sets its content once).
  */
+@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ThemeLabMenuTest {

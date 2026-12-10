@@ -60,8 +60,6 @@ class EqGraphTest {
         val graph = EqGraph.forPreset(preset(0.0, EqBand.peak(100.0, -8.0, 1.0)))
 
         assertEquals(12.0, graph.rangeDb)
-        assertEquals("+12", graph.topLabel)
-        assertEquals("−12", graph.bottomLabel)
     }
 
     @Test

@@ -45,7 +45,7 @@ object Display {
     /** "8,127": a whole number with thousands separated, as the desktop's N0. */
     fun count(value: Int): String = "%,d".format(Locale.ROOT, value)
 
-    /** [count] for Last.fm's totals, which are longs. */
+    /** [count] for longs (YouTube's likes). */
     fun count(value: Long): String = "%,d".format(Locale.ROOT, value)
 
     /**

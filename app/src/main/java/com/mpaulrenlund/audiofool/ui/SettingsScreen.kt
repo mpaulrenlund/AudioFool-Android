@@ -39,12 +39,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.autofill.ContentType
 import java.time.ZoneId
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -226,8 +224,8 @@ private fun SetUpForm(status: Listens.SyncStatus, actions: HistorySyncActions) {
             ChipButton("New Token", onClick = { actions.openLink(NEW_TOKEN_URL) })
         }
         if (status.formError != null) Line(status.formError, t.text("form.messageSize", "color.text.primary"), maxLines = 4)
-        FormField("Repository", repo, null, KeyboardType.Uri, ImeAction.Next) { repo = it.trim() }
-        FormField("Token", token, null, KeyboardType.Password, ImeAction.Done, hidden = true, onDone = send.takeIf { canSend }) { token = it.trim() }
+        FormField("Repository", repo, KeyboardType.Uri, ImeAction.Next) { repo = it.trim() }
+        FormField("Token", token, KeyboardType.Password, ImeAction.Done, hidden = true, onDone = send.takeIf { canSend }) { token = it.trim() }
         ButtonRow {
             if (status.sending) Line("Syncing…", message, Modifier.weight(1f))
             ChipButton("Cancel", onClick = actions.cancel.takeUnless { status.sending })
@@ -308,7 +306,7 @@ private fun YouTubeKeyForm(status: YouTubeSetup.Status, actions: YouTubeActions)
             ChipButton("New Key", onClick = { actions.openLink(YouTubeSetup.NEW_KEY_URL) })
         }
         if (status.formError != null) Line(status.formError, t.text("form.messageSize", "color.text.primary"), maxLines = 4)
-        FormField("Key", key, null, KeyboardType.Password, ImeAction.Done, hidden = true, onDone = save.takeIf { canSave }) { key = it.trim() }
+        FormField("Key", key, KeyboardType.Password, ImeAction.Done, hidden = true, onDone = save.takeIf { canSave }) { key = it.trim() }
         ButtonRow {
             if (status.checking) Line("Checking…", message, Modifier.weight(1f))
             ChipButton("Cancel", onClick = actions.cancel.takeUnless { status.checking })
@@ -338,14 +336,12 @@ private fun ButtonRow(content: @Composable RowScope.() -> Unit) {
 
 /**
  * A labelled one-line field, drawn as the search field is (`panel.bg`, `panel.border`,
- * `shadow.searchInset`). [contentType] lets the phone's password manager fill it;
- * a [hidden] one shows dots.
+ * `shadow.searchInset`). A [hidden] one shows dots.
  */
 @Composable
 private fun FormField(
     label: String,
     value: String,
-    contentType: ContentType?,
     keyboardType: KeyboardType,
     imeAction: ImeAction,
     hidden: Boolean = false,
@@ -374,8 +370,7 @@ private fun FormField(
             modifier = Modifier.fillMaxWidth().height(t.dp("form.fieldHeight"))
                 .bringIntoViewRequester(requester)
                 .onSizeChanged { size = it }
-                .onFocusChanged { focused = it.isFocused }
-                .then(if (contentType != null) Modifier.semantics { this.contentType = contentType } else Modifier),
+                .onFocusChanged { focused = it.isFocused },
             singleLine = true,
             textStyle = t.text("form.fieldTextSize", "color.text.primary"),
             cursorBrush = SolidColor(t.color("color.accent.playback")),

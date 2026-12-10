@@ -6,7 +6,7 @@ import java.net.UnknownHostException
 import javax.net.ssl.SSLException
 
 /**
- * A request that failed before any answer came (Genius, LRCLIB, Last.fm, GitHub),
+ * A request that failed before any answer came (Genius, LRCLIB, YouTube, GitHub),
  * in a sentence for the screen: the UI/UX review of 2026-11-22, finding 2.
  *
  * The desktop puts .NET's own message after "Couldn't reach Genius:"

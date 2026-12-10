@@ -7,8 +7,10 @@ import kotlinx.serialization.json.Json
 
 /**
  * What the app reopens to (spec 6.1, Resume): the queue, the track, the place
- * in it, and shuffle and repeat, restored paused. Saved as a small JSON file
- * with [com.mpaulrenlund.audiofool.core.library.SafeFile].
+ * in it, and shuffle, restored paused. Saved as a small JSON file with
+ * [com.mpaulrenlund.audiofool.core.library.SafeFile]. Repeat was saved too until 2026-12-10
+ * (always off since the heart took its button, 2026-11-12): a file written before then still
+ * loads, its `repeat` passed over.
  *
  * New for the phone: the desktop reopens on the last song at 0:00 (its
  * `LastPlayed` setting). The place is the heard one ([ReopenPoint]), not the
@@ -22,7 +24,6 @@ data class ResumePoint(
     val index: Int,
     val positionMs: Long,
     val shuffle: Boolean = false,
-    val repeat: RepeatMode = RepeatMode.Off,
     /** The play order ([PlayOrder.order]) when shuffled, so Next carries on as it would have. */
     val order: List<Int> = emptyList(),
 ) {
@@ -47,7 +48,7 @@ data class ResumePoint(
 
         // A shuffled order survives only if nothing dropped out of the queue.
         val keptOrder = if (shuffle && tracks.size == paths.size && isPermutation(order, tracks.size)) order else emptyList()
-        return Restored(tracks, current, positionMs.coerceIn(0, maxOf(0, tracks[current].durationMs)), shuffle, repeat, keptOrder)
+        return Restored(tracks, current, positionMs.coerceIn(0, maxOf(0, tracks[current].durationMs)), shuffle, keptOrder)
     }
 
     class Restored(
@@ -55,7 +56,6 @@ data class ResumePoint(
         val index: Int,
         val positionMs: Long,
         val shuffle: Boolean,
-        val repeat: RepeatMode,
         /** The saved play order, or empty to shuffle again. */
         val order: List<Int>,
     )

@@ -67,7 +67,7 @@ object Lrc {
         val plain = ArrayList<String>()
         var offsetMs = 0L
 
-        for (raw in text.removePrefix("﻿").replace("\r\n", "\n").replace('\r', '\n').split('\n')) {
+        for (raw in text.removePrefix("\uFEFF").replace("\r\n", "\n").replace('\r', '\n').split('\n')) {
             val line = raw.trim()
             offset.matchEntire(line)?.let { m ->
                 offsetMs = m.groupValues[1].toLongOrNull() ?: 0

@@ -21,6 +21,38 @@ mid-scrub; the waveform holding an ejected SD card's file; the player's start or
 before set, made on an IO thread); the update pop-up's Cancel; `KeystoreSecret.open` reading any
 failure as null; the C++ tag reader's exception guard.
 
+## Done on 2026-12-10, after 0.30.1 ✅ (in the next build)
+
+The user's pick after 0.30.1: the quick cleanup and decisions 1–4 below. Decision of 2026-12-10
+(the second) in `design/progress.md`.
+
+- **Dead code** removed: `AppIcons.GENIUS`, `VerticalGap`, `AppActions.back`, `FormField`'s
+  `contentType`, `Player.hasQueue`, `HeardPoint.describe`, `WaveformReader.cached`,
+  `UsbStream.LIBUSB_ERROR_NOT_FOUND`, `AppSettings.removeFolder`, `EqGraph.topLabel`/`bottomLabel`
+  (AudioFool's own, not ported). Kept: `HearingTimeline.markSeek` and `PlayOrder.isShuffled`,
+  ported desktop code with its tests.
+- **Token keys** removed: `search.albumRowHeight`, `artists.rowPaddingY`, `albums.rowPaddingY`,
+  the `album.columns` aligns, the song column (only its `flex`), `font.tabularFigures`.
+  Kept: `font.family` (ThemeTokensTest checks it against the spec).
+- **Libraries** removed: `lifecycle-viewmodel-compose`, `compose-ui-tooling-preview`
+  (`compose-ui-tooling`, debug only, kept).
+- **Comments** brought up to date (Genius from the title, Lyrics and EQ buttons, the cover menu's
+  Bit-Perfect row, no lit Repeat, YouTube in the manifest and the HTTP comments, `CoverArt`).
+- **Lint** in `tools/build.sh` (`:app:lintDebug`), with `app/lint-baseline.xml` (24 findings of
+  2026-12-10, `NotificationPermission` the one error); the byte-order mark written `\uFEFF`.
+- **Compiler warnings**: 0 (were 29): the test rule moved to `junit4.v2`, Roborazzi's opt-ins,
+  `CastTest`'s `URL(String)`, three needless `!!`, `AnalysisScreen`'s `else`.
+- **Main thread**: `foldersChanged` builds the library on the scan's thread, under its lock;
+  `Equalizer.keep` 300 ms after the slider rests; Settings' folder descriptions remembered.
+- **`.gitignore`**: `.claude/settings.local.json`, `.claude/worktrees/`.
+- **Decisions 1–4** (below): Repeat no longer saved in `resume.json`; Last.fm's leftovers and 0.2.4's
+  waveforms deleted at start (`storage/Leftovers`); R8 on for release; `build.sh`'s wording; `dist/`
+  pruned to 0.30.1's APK.
+
+Still open from the quick cleanup (not in the user's list): Repeat's plumbing in `Player` (kept:
+the ported Next/Previous rules), `ListeningHistory`'s and `Player.save`'s copies on main, the
+deprecated or ignored APIs, the file-writing items and the run-long caches.
+
 ## Bugs and risks still open
 
 - **Play On's Wi-Fi lock** (`Casting.kt`, `wifiLock`, `WIFI_MODE_FULL_HIGH_PERF`): by Android's
@@ -49,8 +81,8 @@ failure as null; the C++ tag reader's exception guard.
 - **No exception handler** on the app's scope or the private `MainScope()`s (`Genius`,
   `SongLyrics`, `ListeningHistory`, `Updates`): an unexpected exception in a background job ends
   the app. One scope with a handler that logs. S–M.
-- **Lint has never been in the loop** and `:app:lintDebug` fails with 2 errors: a literal
-  byte-order mark inside a string in `EqualizerFiles.kt` (write `"﻿"`), and
+- ✅ 2026-12-10. **Lint has never been in the loop** and `:app:lintDebug` fails with 2 errors: a literal
+  byte-order mark inside a string in `EqualizerFiles.kt` (write `"\uFEFF"`), and
   `NotificationPermission` at `PlaybackService`'s fallback `notify` (likely a false alarm for a
   media notification). Fix the first, baseline the rest, add lint to `tools/build.sh`. S.
 
@@ -148,13 +180,13 @@ failure as null; the C++ tag reader's exception guard.
 
 ## Waiting on the user's decision
 
-1. **Repeat in `resume.json`**: remove it (old files still load), or leave it. Recommended:
+1. ✅ 2026-12-10, removed (the user's call). **Repeat in `resume.json`**: remove it (old files still load), or leave it. Recommended:
    remove, together with the Last.fm leftovers on the phones.
-2. **Shrinking the release build (R8)**: the APK is 32.7 MB, 24.4 MB of it code. Needs keep
+2. ✅ 2026-12-10, on (the user's call): 32.7 MB → 10.8 MB. **Shrinking the release build (R8)**: the APK is 32.7 MB, 24.4 MB of it code. Needs keep
    rules for `com.un4seen.bass` and an emulator pass. Worth doing, not urgent.
-3. **`tools/build.sh`'s Last.fm key check**: it requires the old key in `gradle.properties`
+3. ✅ 2026-12-10, kept and reworded (the user's call). **`tools/build.sh`'s Last.fm key check**: it requires the old key in `gradle.properties`
    though no build reads it (question 4 of `docs/listening-history-plan.md` was never asked).
    Recommended: keep the check while the key is there; reword "spec 7".
-4. **`dist/` on this PC**: 2 GB of old builds; the 0.8.1–0.18.0 APKs carry the Last.fm key.
+4. ✅ 2026-12-10, pruned to 0.30.1's APK (the user's pick). **`dist/` on this PC**: 2 GB of old builds; the 0.8.1–0.18.0 APKs carry the Last.fm key.
    Not in git.
 5. **Git LFS** for the screenshots' history (`.git` 203 MB): a new tool; not recommended.

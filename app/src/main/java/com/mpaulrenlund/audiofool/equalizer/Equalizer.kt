@@ -15,6 +15,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -47,6 +49,8 @@ class Equalizer(
     private val main: CoroutineDispatcher = Dispatchers.Main,
     /** Where files are read and written, one thing at a time. */
     private val serial: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1),
+    /** How long a slider rests before its edits are kept (a test passes 0: kept at once). */
+    private val keepAfterMs: Long = KEEP_AFTER_MS,
 ) {
 
     /** Whether the equalizer runs. Off when nothing is saved: the sound only changes when the user asks. */
@@ -116,11 +120,11 @@ class Equalizer(
         use(chosen, chosen.name)
     }
 
-    /** A slider or a box moved: [edited] plays at once and is kept. */
+    /** A slider or a box moved: [edited] plays at once, and is kept once the slider rests ([keepSoon]). */
     fun edit(edited: EqPreset) {
         if (edited == preset) return
         preset = edited
-        keep()
+        keepSoon()
         if (on) onChange(heard)
     }
 
@@ -269,7 +273,26 @@ class Equalizer(
 
     // ---- the working copy, kept ----
 
+    private var keeping: Job? = null
+
+    /**
+     * Keeps the working copy [keepAfterMs] after the last of a run of edits, not at each one: a
+     * slider sends dozens a second, and each keep writes the whole preset out (the code review of
+     * 2026-12-09). Anything else that changes the preset keeps it at once ([keep]).
+     */
+    private fun keepSoon() {
+        if (keepAfterMs <= 0) return keep()
+        keeping?.cancel()
+        keeping = scope.launch(main) {
+            delay(keepAfterMs)
+            keeping = null
+            keep()
+        }
+    }
+
     private fun keep() {
+        keeping?.cancel()
+        keeping = null
         prefs.edit()
             .putString(KEY_TEXT, EqPresetWriter.write(preset))
             .putString(KEY_NAME, preset.name)
@@ -290,6 +313,7 @@ class Equalizer(
 
     companion object {
         const val PREFS = "equalizer"
+        private const val KEEP_AFTER_MS = 300L
         private const val ASSETS = "eq"
         private const val FIRST_PRESET = "Marcus Bass Boost"
         private const val KEY_ON = "on"

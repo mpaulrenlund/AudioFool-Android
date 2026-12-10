@@ -42,8 +42,15 @@ class NowPlayingTextTest {
     private val c = Track(filePath = "/storage/0000-0000/Music/A/03.flac", durationMs = 240_000)
 
     @Test fun a_saved_queue_survives_a_round_trip() {
-        val point = ResumePoint(listOf(a, b, c).map { it.filePath }, 1, 61_500, shuffle = true, repeat = RepeatMode.One, order = listOf(1, 2, 0))
+        val point = ResumePoint(listOf(a, b, c).map { it.filePath }, 1, 61_500, shuffle = true, order = listOf(1, 2, 0))
         assertEquals(point, ResumePoint.decode(point.encode()))
+    }
+
+    @Test fun a_file_saved_with_repeat_still_loads() {
+        // Repeat was saved until 2026-12-10: such a file reopens as it was, its repeat passed over.
+        val old = """{"paths":["${a.filePath}","${b.filePath}"],"index":1,"positionMs":5000,"shuffle":false,"repeat":"All","order":[]}"""
+        assertEquals(ResumePoint(listOf(a.filePath, b.filePath), 1, 5_000), ResumePoint.decode(old.toByteArray()))
+        assertTrue("repeat" !in ResumePoint(listOf(a.filePath), 0, 0).encode().toString(Charsets.UTF_8))
     }
 
     @Test fun it_restores_the_librarys_tracks_ignoring_case() {

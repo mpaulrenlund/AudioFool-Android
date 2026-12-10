@@ -20,7 +20,6 @@ import com.mpaulrenlund.audiofool.core.library.Paths
 import com.mpaulrenlund.audiofool.core.library.SafeFile
 import com.mpaulrenlund.audiofool.core.model.Track
 import com.mpaulrenlund.audiofool.core.playback.AudioPathFacts
-import com.mpaulrenlund.audiofool.core.playback.HeardPoint
 import com.mpaulrenlund.audiofool.core.playback.LibraryShuffle
 import com.mpaulrenlund.audiofool.core.playback.OutputNames
 import com.mpaulrenlund.audiofool.core.playback.OutputPath
@@ -114,7 +113,6 @@ class Player(
 
     // The start (routes, the first readout) is the `init` near the class's end, after every field.
 
-    val hasQueue: Boolean get() = queue.isNotEmpty()
 
     // ---- what the screens and the system ask for ----
 
@@ -373,7 +371,7 @@ class Player(
 
     // ---- Bit-Perfect (spec 6.2, 6.4) ----
 
-    /** The BP button and the Settings chip: on or off, saved; nothing where it is greyed out. */
+    /** The cover menu's Bit-Perfect row and the Settings chip: on or off, saved; nothing where it is greyed out. */
     fun toggleBitPerfect() {
         if (routes.greyed || remote != null) return
         val on = !routes.bitPerfectOn
@@ -459,7 +457,7 @@ class Player(
         queue = restored.queue
         state.shuffle = restored.shuffle
         // Repeat stays off (2026-11-12, the user's call: Now Playing's Repeat button made way for
-        // the heart), so one saved on before then is dropped here.
+        // the heart); the resume point no longer keeps it (2026-12-10).
         state.repeat = RepeatMode.Off
         if (!(restored.shuffle && order.restore(restored.order))) order.reset(queue.size, restored.index, restored.shuffle)
         heardIndex = restored.index
@@ -493,12 +491,11 @@ class Player(
         val tracks = queue
         val positionMs = positionMs()
         val shuffle = state.shuffle
-        val repeat = state.repeat
         val playOrder = if (shuffle) order.order else emptyList()
         val asked = savesAsked.incrementAndGet()
         scope.launch(saving) {
             if (asked != savesAsked.get()) return@launch
-            val point = ResumePoint(tracks.map { it.filePath }, index, positionMs, shuffle, repeat, playOrder)
+            val point = ResumePoint(tracks.map { it.filePath }, index, positionMs, shuffle, playOrder)
             try {
                 SafeFile.write(resumePath) { it.write(point.encode()) }
             } catch (e: IOException) {
@@ -1110,6 +1107,3 @@ class Player(
         fun describe(f: PcmFormat) = OutputRoutes.describe(f)
     }
 }
-
-/** For the debug panel: a heard point as text. */
-fun HeardPoint.describe(): String = "${track?.displayTitle ?: "silence"} at ${Display.time(positionMs)}"

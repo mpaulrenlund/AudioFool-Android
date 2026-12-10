@@ -3,7 +3,7 @@ package com.mpaulrenlund.audiofool.core.cast
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.InetAddress
-import java.net.URL
+import java.net.URI
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
@@ -156,24 +156,24 @@ class CastTest {
         server.start(InetAddress.getLoopbackAddress())
         try {
             val base = "http://127.0.0.1:${server.port}"
-            val whole = URL("$base/t/abc/song.flac").openConnection() as HttpURLConnection
+            val whole = URI("$base/t/abc/song.flac").toURL().openConnection() as HttpURLConnection
             assertEquals(200, whole.responseCode)
             assertEquals("audio/flac", whole.contentType)
             assertEquals("bytes", whole.getHeaderField("Accept-Ranges"))
             assertContentEquals(content, whole.inputStream.readBytes())
 
-            val part = URL("$base/t/abc/song.flac").openConnection() as HttpURLConnection
+            val part = URI("$base/t/abc/song.flac").toURL().openConnection() as HttpURLConnection
             part.setRequestProperty("Range", "bytes=150000-")
             assertEquals(206, part.responseCode)
             assertEquals("bytes 150000-199999/200000", part.getHeaderField("Content-Range"))
             assertContentEquals(content.copyOfRange(150_000, 200_000), part.inputStream.readBytes())
 
-            val head = URL("$base/t/abc/song.flac").openConnection() as HttpURLConnection
+            val head = URI("$base/t/abc/song.flac").toURL().openConnection() as HttpURLConnection
             head.requestMethod = "HEAD"
             assertEquals(200, head.responseCode)
             assertEquals("200000", head.getHeaderField("Content-Length"))
 
-            val other = URL("$base/t/nope/song.flac").openConnection() as HttpURLConnection
+            val other = URI("$base/t/nope/song.flac").toURL().openConnection() as HttpURLConnection
             assertEquals(404, other.responseCode)
         } finally {
             server.stop()

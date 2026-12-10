@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-10 (0.30.1, the code review's bug fixes, published; 0.28.0 to 0.30.1 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-10 (0.30.1 published; since then, not yet in a build, the code review's quick cleanup with R8; 0.28.0 to 0.30.1 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -14,9 +14,6 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
   `gh api repos/mpaulrenlund/audiofool-listens/contents/listens/<file> -H "Accept:
   application/vnd.github.raw+json"` shows what the phones and the desktop uploaded. Never write there.
-- **Before it:** 0.24.1 (74, the audio path panel) back to 0.21.0 (65, playlists and the heart;
-  making other playlists is for later, the user's words) and older: `design/progress.md`. Still
-  open from 0.24.0: Wavelet untried on the S24; the Peace presets in `dist/wavelet-presets/`.
 - **Latest build: 0.30.1** (versionCode 83), published 2026-12-10 as the pre-release
   [`v0.30.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.1) (APK in `dist/AudioFool-0.30.1.apk`, SHA-256
   `d87e98df…b12ee41da`, notes in `dist/notes-0.30.1.md`): **the code review's bug fixes**
@@ -25,23 +22,25 @@ listed under *Other docs* at the end: read each only when the work touches it.
   mid-scrub, the waveform holding an ejected SD card's file, the player's start order, the update
   pop-up's Cancel, and guards for the Keystore and the C++ tag reader. Commit `252d53f`, bump
   `a49d394`. **Not yet seen by the user**; its items lead both lists.
-- **Before it: 0.30.0** (82): **YouTube comments** after the Genius screen's sections, with **the
-  user's own key** in Settings › YouTube on each phone (spec 5.2, 4.5); the comments never seen
-  for real (no key here; Genius blocked on the emulator).
-- **Before it, all untried on the phones:** 0.29.1 (81, a **tap** on the title opens Genius),
-  0.29.0 (80, Now Playing's **Lyrics** and **EQ** buttons), 0.28.0 (79, **the built-in equalizer**,
-  spec 6.7; left, small: the band's box cuts the frequency labels beside it; Debug's Equalizer row
-  reads once per opening).
+- **Before it, all untried on the phones:** 0.30.0 (82, **YouTube comments** on the Genius screen
+  with the user's own key; never seen for real), 0.29.1 (81), 0.29.0 (80), 0.28.0 (79, **the
+  built-in equalizer**). Older, and what is left of each: `design/progress-archive.md`, *Moved out
+  of HANDOFF.md on 2026-12-10*.
+- **Since 0.30.1, not yet in a build:** the code review's **quick cleanup** (decision of
+  2026-12-10, the second, in `design/progress.md`): **R8 on** (32.7 → 10.8 MB; keep rules in
+  `app/proguard-rules.pro`), lint in `tools/build.sh`, Repeat out of `resume.json`, Last.fm's
+  leftovers deleted at start (`storage/Leftovers`), dead code, comments, warnings, three jobs off
+  the main thread. Its device items lead both lists: R8 can break what only the phones reach.
 - **Next build:** 0.30.2 for fixes, 0.31.0 for new features (confirm the number with the user);
   **versionCode 84**. The emulator has 0.30.1, the EQ off, no YouTube key. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
   went out in 0.23.3; next on its roadmap: 3, 4, 5 (and 9, 10, 11). Mark each one built there with its version.
-- **Code review (2026-12-09): `design/code-review-2026-12-09.md`**. Its bugs went out in 0.30.1
-  (the user's pick, over the quick cleanup). Open, for the user to pick: a few risks (Play On's
-  Wi-Fi lock first), the quick cleanup, refactors, docs drift; five decisions wait on them (its
-  last section). Mark each item done there.
+- **Code review (2026-12-09): `design/code-review-2026-12-09.md`**. Its bugs went out in 0.30.1,
+  its quick cleanup and decisions 1–4 are done since. Open, for the user to pick: a few risks
+  (Play On's Wi-Fi lock first), the cleanup's leftovers, refactors, docs drift, Git LFS (not
+  recommended). Mark each item done there.
 - **Waiting on the user's phone tests:** the unticked items in *To test on the S24* and *To test
   on the M21* in `design/progress.md`, newest build first. Nothing from 0.9.0 to 0.24.1 has been
   reported yet (0.25.0's sync has: see above) (the last report, on 0.8.1: "looks its working on both devices"). When the user
@@ -68,13 +67,14 @@ listed under *Other docs* at the end: read each only when the work touches it.
   - Bit-Perfect items still open but not asked for (don't start them unasked): `docs/background.md`.
 - **Publishing:** builds go out as GitHub pre-releases with the APK attached. No APK may carry
   AudioFool's Last.fm key (since 2026-11-12): upload only one `tools/build.sh` passed. The APKs
-  of 0.8.1 to 0.18.0 carry it: never anywhere public. The History Sync token and the YouTube key
+  of 0.8.1 to 0.18.0 carry it (gone from `dist/` since 2026-12-10): never anywhere public. The History Sync token and the YouTube key
   are never in code, a test, a log or an APK (`docs/traps.md`).
 
 ## Build and release
 
-- `tools/build.sh` sets the Java environment, runs all tests and the signed release build, and
-  checks the signer and that no Last.fm key is in the APK. It never uploads.
+- `tools/build.sh` sets the Java environment, runs all tests, lint (against
+  `app/lint-baseline.xml`) and the signed, R8-shrunk release build, and checks the signer and that
+  no Last.fm key is in the APK; it copies the APK and R8's `mapping-<version>.txt` to `dist/`. It never uploads.
 - Publishing a build: the `/release` skill, `.claude/skills/release/SKILL.md`.
 - Details (this PC's quirks, each Gradle task, the emulator and driving it, comparing with the
   mockups): `docs/build-and-emulator.md`.
@@ -130,10 +130,9 @@ listed under *Other docs* at the end: read each only when the work touches it.
 | On the phone: the YouTube key | SharedPreferences `youtube`, encrypted (Keystore key `audiofool.youtube`), 2026-12-09 |
 | On the phone: settings | SharedPreferences `settings` (theme, music folders, `bitPerfect`, `fiioJack`: the last jack a FiiO named, since 0.2.5; `updateCheckedAt`, `updateSkipped`: the update pop-up, spec 9) |
 | On the phone: the listening record | `no_backup/listens/<device>-<yyyy-MM>.json` (+ `.bak`): the phone's (`phone-…`), and the desktop's and Last.fm's imported history once synced; `no_backup/listens-sync.json`: what the last sync saw. SharedPreferences `history`: the repository and the token (AES-GCM, Keystore key `audiofool.history`) |
-| On the phone: Last.fm's leftovers | SharedPreferences `lastfm`, `no_backup/scrobbles.json`: no longer read since 2026-12-02; deleting them waits on the user |
 | On the phone: listening time | `no_backup/listening.json` (+ `.bak`): total ms and since when |
 | On the phone: cover copies | `/data/data/com.mpaulrenlund.audiofool/no_backup/art/*.art` (ArtDiskCache; empty file = no cover) |
-| On the phone: resume point | `no_backup/resume.json` (+ `.bak`): the queue, song, place, shuffle, repeat (always off since the heart, 2026-11-12) |
+| On the phone: resume point | `no_backup/resume.json` (+ `.bak`): the queue, song, place, shuffle (and repeat until 2026-12-10; old files still load) |
 | On the phone: playlists | `no_backup/playlists.json` (+ `.bak`): Liked and any other playlist, the desktop's `PlaylistStore` format (2026-11-12) |
 | On the phone: waveforms | `no_backup/waveforms-600/*.wave` (600 levels per file, named from path, size, date and columns; the old 96-level `waveforms/` is deleted at start since 0.2.4) |
 

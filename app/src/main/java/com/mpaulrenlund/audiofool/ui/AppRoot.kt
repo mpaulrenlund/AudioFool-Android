@@ -65,7 +65,6 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
     val actions = remember(nav) {
         AppActions(
             open = nav::open,
-            back = nav::back,
             toggleTheme = { app.settings.setDarkTheme(!app.settings.darkTheme.value) },
             // Spec 2: a tap on a song plays it, with the rest of its album after it,
             // and opens Now Playing on it (the user's call, 0.1.1).
@@ -336,8 +335,13 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
                         EqualizerScreen(view, equalizerActions, curveTrack = app.nowPlaying.track)
                     }
                     Route.Settings -> SettingsScreen(
-                        folders = folders.map { f ->
-                            FolderLine(f, Storage.describe(context, f.path), state.unavailableFolders.any { it.equals(f.path, ignoreCase = true) })
+                        // Asked of Android's storage service once per folder list, not at every redraw
+                        // (the code review of 2026-12-09); a card coming or going changes the unavailable
+                        // folders, which asks again.
+                        folders = remember(folders, state.unavailableFolders) {
+                            folders.map { f ->
+                                FolderLine(f, Storage.describe(context, f.path), state.unavailableFolders.any { it.equals(f.path, ignoreCase = true) })
+                            }
                         },
                         actions = SettingsActions(
                             toggleTheme = actions.toggleTheme,

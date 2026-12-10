@@ -71,7 +71,6 @@ class AppSettings(context: Context) {
     fun setIncluded(path: String, included: Boolean) =
         setFolders(folders.value.map { if (MusicFolderList.sameFolder(it.path, path)) it.copy(included = included) else it })
 
-    fun removeFolder(path: String) = setFolders(folders.value.filterNot { MusicFolderList.sameFolder(it.path, path) })
 
     private fun readFolders(): List<MusicFolder> =
         prefs.getString(KEY_FOLDERS, null)?.let { runCatching { json.decodeFromString<List<MusicFolder>>(it) }.getOrNull() }

@@ -247,7 +247,7 @@ class OutputStage(
         }
         if (fresh || preset !== eqStagePreset) {
             val design = preset?.let { runCatching { EqDesign.forPreset(it, format.sampleRate) }.getOrNull() }
-            if (fresh) stage!!.startWith(design) else stage!!.set(design)
+            if (fresh) stage.startWith(design) else stage.set(design)
             eqStagePreset = preset
             eqSummary = design?.let { "${it.name} · ${it.filterCount} filters at ${format.sampleRate} Hz" + if (it.skippedBands > 0) " (${it.skippedBands} above half the rate left out)" else "" } ?: "off"
         }

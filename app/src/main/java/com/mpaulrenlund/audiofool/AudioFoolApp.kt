@@ -28,6 +28,7 @@ import com.mpaulrenlund.audiofool.library.LibraryRepository
 import com.mpaulrenlund.audiofool.playlists.Playlists
 import com.mpaulrenlund.audiofool.settings.AppSettings
 import com.mpaulrenlund.audiofool.settings.MusicFolder
+import com.mpaulrenlund.audiofool.storage.Leftovers
 import com.mpaulrenlund.audiofool.storage.Storage
 import com.mpaulrenlund.audiofool.theme.AppTokens
 import com.mpaulrenlund.audiofool.art.CoverColors
@@ -209,8 +210,8 @@ class AudioFoolApp : Application() {
         scope.launch(Dispatchers.IO) { tokens }
         // The YouTube key is read (and opened with the Keystore) off the main thread.
         scope.launch(Dispatchers.IO) { youtube }
-        // 0.2.4: the 96-bar waveforms are no longer read (the user's call: delete them); each song's is worked out again.
-        scope.launch(Dispatchers.IO) { File(noBackupFilesDir, OLD_WAVEFORMS).deleteRecursively() }
+        // What older builds left that nothing reads: 0.2.4's waveforms, Last.fm's settings and queue.
+        scope.launch(Dispatchers.IO) { Leftovers.clear(this@AudioFoolApp) }
         startLibrary()
         prefillCovers()
         restoreQueue()
@@ -284,9 +285,6 @@ class AudioFoolApp : Application() {
     private companion object {
         /** In `no_backup`: the seekbar's waveforms, 600 columns each (0.2.4). */
         const val WAVEFORMS = "waveforms-600"
-
-        /** The 96-bar ones before 0.2.4, deleted at start. */
-        const val OLD_WAVEFORMS = "waveforms"
 
         /** Logcat's tag for requests that failed: `adb logcat -s AudioFoolNet:W`. */
         const val NET_TAG = "AudioFoolNet"
