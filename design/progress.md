@@ -98,6 +98,40 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-10, the next build (not released; 0.30.1 if the user takes the number): **the code review's
+bug fixes** (the user asked for an app review for cleanup and technical debt on 2026-12-09, four
+reviewers over the code plus a compile and lint run, then chose "Fix the bugs first"). Found by
+reading the code; none was seen on a phone.
+- **The index strip** (Artists' letters, Albums' years): a scan bringing a new library while a
+  finger was on the strip ended the touch (the gesture was keyed on the index) and left the bubble
+  on screen; with fewer labels than the one held it asked for a label that wasn't there and
+  **crashed** (`IndexStripTouchTest` showed it on the old code: index 25 of 3). The touch now reads
+  the labels and their places as they are, and the held label within them.
+- **Now Playing's seekbar**: the next song starting mid-scrub ended the drag without
+  `onDragCancel`, and the bar, the times and the bubble stayed where the finger was until the next
+  drag. The drag now ends with its song, and letting go seeks nothing (`NowPlayingTouchTest`).
+- **An SD card ejected**: the seekbar's waveform, decoded from the file on its own BASS stream,
+  wasn't let go (only a playing or decoding song was), so a just-shown song from the card could
+  get the app ended by Android on the M21. `Player.letGoOf` cancels it; the reader stops at its
+  next block and frees the stream.
+- **The player's start**: its `init` ran above fields it reads (the FiiO jack read as 0, a null
+  runnable posted for the readout's second look), and `restoreQueue` often made the player on an
+  IO thread. The start is now below every field, and the player made on the main thread.
+- **The update pop-up's Cancel** during "Installing" brought it back as "Failed: … was
+  cancelled"; an install resumed after Settings couldn't be cancelled at all. Both fixed.
+- **Hardening**: `KeystoreSecret.open` reads any failure as null (a `ProviderException` there
+  would have ended the app at every start); the C++ tag reader catches any C++ exception, the
+  song reading as unparsed, instead of ending the app mid-scan (as `tagedit_jni.cpp` already did).
+
+Left for later, found by the same review: Play On's Wi-Fi lock (`WIFI_MODE_FULL_HIGH_PERF`) does
+nothing with the screen off from Android 14 on, by Android's docs, which may be behind the
+soundbar's drops (check `adb logcat -s AudioFoolCast` on the S24 before changing anything);
+`KeystoreSecret.seal` failing at Save still ends the app (it needs a form error, wording to agree);
+the USB driver holds its lock across sleeps, so a volume key can wait about 0.5 s during a song
+change with the driver; lint has never been in the loop and fails with 2 errors (a literal
+byte-order mark in `EqualizerFiles.kt`, a notification-permission complaint). The review's
+cleanup, refactor and docs items wait on the user's pick.
+
 2026-12-09, 0.30.0 (versionCode 82; released the same day as pre-release [`v0.30.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.0), the user took the number and the notes as shown): **YouTube comments on the
 Genius screen** (the user's request: "on our genius screen, can we show the top 20 highest rated
 Youtube comments from the official video of the song? It can just be added after all of the Genius
@@ -1933,6 +1967,14 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### The code review's fixes (from the next build)
+
+- [ ] **Artists' letter strip right after opening the app** (while the library is checked): hold a
+  finger on it, slide, lift. The bubble goes when the finger lifts; no crash.
+- [ ] **Scrub into the next song**: near a song's end, drag the seekbar and hold until the next
+  song starts. The bar shows the new song; letting go doesn't jump.
+- [ ] History Sync and the YouTube key still set up after the update.
+
 ### YouTube comments on the Genius screen (from 0.30.0)
 
 - [ ] **History Sync still set up** after the update (its token's encryption moved to shared code).
@@ -2452,6 +2494,14 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### The code review's fixes (from the next build)
+
+- [ ] The letter strip and the scrub, as on the S24.
+- [ ] **An SD card song, then eject**: open a song from the card that has never played here (no
+  waveform yet), pause at once, and eject the card in Android's settings. The app stays open; the
+  song shows as unavailable until the card is back.
+- [ ] Right after opening the app, the output readout names the jack in use.
 
 ### YouTube comments on the Genius screen (from 0.30.0)
 

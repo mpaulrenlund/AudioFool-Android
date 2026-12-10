@@ -692,18 +692,24 @@ private fun Seekbar(nowPlaying: NowPlaying, seek: (Long) -> Unit, height: Dp, ac
                 }
                 .pointerInput(duration) {
                     if (duration <= 0) return@pointerInput
-                    detectHorizontalDragGestures(
-                        onDragStart = { offset -> dragging = (offset.x / size.width).coerceIn(0f, 1f) },
-                        onDragEnd = {
-                            dragging?.let {
-                                seek((it * duration).toLong())
-                                ticked = (it * duration).toLong()
-                            }
-                            dragging = null
-                        },
-                        onDragCancel = { dragging = null },
-                        onHorizontalDrag = { change, _ -> dragging = (change.position.x / size.width).coerceIn(0f, 1f) },
-                    )
+                    try {
+                        detectHorizontalDragGestures(
+                            onDragStart = { offset -> dragging = (offset.x / size.width).coerceIn(0f, 1f) },
+                            onDragEnd = {
+                                dragging?.let {
+                                    seek((it * duration).toLong())
+                                    ticked = (it * duration).toLong()
+                                }
+                                dragging = null
+                            },
+                            onDragCancel = { dragging = null },
+                            onHorizontalDrag = { change, _ -> dragging = (change.position.x / size.width).coerceIn(0f, 1f) },
+                        )
+                    } finally {
+                        // The next song (a new length) mid-scrub ends the drag without onDragCancel:
+                        // without this the bar, the times and the bubble stayed where the finger was (2026-12-10).
+                        dragging = null
+                    }
                 },
         ) {
             val path = shape.pathFor(size, floor.toPx())

@@ -20,6 +20,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -100,7 +102,8 @@ class Updates(
         inSight = true
         confirmation?.let { showConfirmation(it) }
         (prompt as? Prompt.NeedsPermission)?.let { p ->
-            if (context.packageManager.canRequestPackageInstalls() && apkFile.isFile) scope.launch { install(p.release) }
+            // Kept in `job`, so Cancel stops this one too (2026-12-10).
+            if (context.packageManager.canRequestPackageInstalls() && apkFile.isFile) job = scope.launch { install(p.release) }
         }
     }
 
@@ -204,6 +207,9 @@ class Updates(
                 apkFile.delete()
             }
         } catch (e: Exception) {
+            // Cancelled while the APK went into Android's installer (2026-12-10): the pop-up stays
+            // closed. The cancel ends this coroutine, or the session Cancel abandoned fails its write.
+            currentCoroutineContext().ensureActive()
             prompt = Prompt.Failed(release, "Android couldn't start the update: ${e.message ?: e.javaClass.simpleName}")
         }
     }

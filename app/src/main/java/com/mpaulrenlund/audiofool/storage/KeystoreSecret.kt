@@ -3,7 +3,6 @@ package com.mpaulrenlund.audiofool.storage
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import java.security.GeneralSecurityException
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -33,9 +32,10 @@ class KeystoreSecret(private val alias: String) {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, sealed, 0, IV_BYTES))
         cipher.doFinal(sealed, IV_BYTES, sealed.size - IV_BYTES).toString(Charsets.UTF_8)
-    } catch (e: GeneralSecurityException) {
-        null
-    } catch (e: IllegalArgumentException) {
+    } catch (e: Exception) {
+        // Any failure, not only a key gone (2026-12-10): the Keystore can also throw
+        // ProviderException, an unchecked one, and this runs at every start, where an
+        // uncaught one ended the app at every start. Read as null, Settings asks again.
         null
     }
 

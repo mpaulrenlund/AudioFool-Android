@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-09 (0.30.0, YouTube comments on the Genius screen, published; 0.28.0 to 0.30.0 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-10 (the code review's bug fixes on `main`, not released; 0.28.0 to 0.30.0 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -24,16 +24,17 @@ listed under *Other docs* at the end: read each only when the work touches it.
   own key** typed in Settings › YouTube on each phone (spec 5.2, 4.5). Commit `e56db82`, bump
   `71727e0`. **Not yet seen by the user**, and the comments never seen for real (no key here;
   Genius blocked on the emulator); its items lead both lists in `design/progress.md`.
-- **Before it: 0.29.1** (81): a **tap** on Now Playing's title opens Genius (spec 5). Untried.
-- **Before it: 0.29.0** (80): Now Playing's heart over **Lyrics**, Shuffle over an **EQ** button
-  (opens the Equalizer; lit while on), each pair as tall as Play/Pause; the cover menu's Equalizer
-  row went (the user's calls; spec 5). **Not yet tried on the phones** either.
-- **Before it: 0.28.0** (79): **the built-in equalizer** (spec 6.7): Peace's 13 bands, the
-  preamp and presets, on every way out but DoP. **Untried on the phones** (the *built-in equalizer* lists).
-  Left, small: the band's box cuts the frequency labels beside it; Debug's Equalizer row reads once
-  per opening.
-- **Next build:** 0.30.1 for fixes, 0.31.0 for new features (confirm the number with the user);
-  **versionCode 83**. The emulator has 0.30.0, the EQ off, no YouTube key. ThemeLab's menu pictures use a fixed "0.7.0", so a
+- **Before it, all untried on the phones:** 0.29.1 (81, a **tap** on the title opens Genius),
+  0.29.0 (80, Now Playing's **Lyrics** and **EQ** buttons), 0.28.0 (79, **the built-in equalizer**,
+  spec 6.7; left, small: the band's box cuts the frequency labels beside it; Debug's Equalizer row
+  reads once per opening).
+- **On `main`, not released: the code review's bug fixes** (2026-12-10; the decision of that day in
+  `design/progress.md`, with what the review left for later): the index strip's crash when a scan
+  lands mid-touch, the seekbar frozen by a new song mid-scrub, the waveform holding an ejected SD
+  card's file, the player's start order, the update pop-up's Cancel, and guards for the Keystore and
+  the C++ tag reader. Their test items lead both lists.
+- **Next build:** 0.30.1 for the fixes above (confirm the number with the user);
+  **versionCode 83**. The emulator has 0.30.0 with the review's fixes over it (same versionCode), the EQ off, no YouTube key. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)

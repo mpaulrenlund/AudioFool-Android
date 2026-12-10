@@ -78,8 +78,10 @@ fun BoxScope.IndexStrip(index: ScrollIndex, list: LazyListState, preview: IndexP
         LaunchedEffect(Unit) { pressed?.let { list.scrollToItem(index.sections[it].firstIndex) } }
     }
 
-    val current = pressed ?: index.sectionAt(list.firstVisibleItemIndex)
     val sections by rememberUpdatedState(index.sections)
+    // A scan can bring a new library under the finger, with fewer labels: the one held is read within them.
+    val held = pressed?.coerceAtMost(sections.lastIndex)
+    val current = held ?: index.sectionAt(list.firstVisibleItemIndex)
     BoxWithConstraints(
         Modifier
             .align(Alignment.CenterEnd)
@@ -93,12 +95,15 @@ fun BoxScope.IndexStrip(index: ScrollIndex, list: LazyListState, preview: IndexP
         val stripHeight = slot * sections.size + paddingY * 2
         val groups = labelGroups(sections.size, slot, t.dp("artists.index.minSlot"))
         val density = LocalDensity.current
-        val slotPx = with(density) { slot.toPx() }
-        val lettersTopPx = with(density) { ((maxHeight - stripHeight) / 2 + paddingY).toPx() }
+        val slotPx by rememberUpdatedState(with(density) { slot.toPx() })
+        val lettersTopPx by rememberUpdatedState(with(density) { ((maxHeight - stripHeight) / 2 + paddingY).toPx() })
         Box(
             Modifier
                 .matchParentSize()
-                .pointerInput(index, slotPx, lettersTopPx) {
+                // Keyed on nothing, reading the labels and their places as they are now
+                // (2026-12-10): keyed on them, a library arriving mid-touch ended the touch
+                // and left the bubble on screen.
+                .pointerInput(Unit) {
                     // The whole column takes the finger, so above the first label is the
                     // first and below the last is the last.
                     fun pick(y: Float) {
@@ -109,16 +114,21 @@ fun BoxScope.IndexStrip(index: ScrollIndex, list: LazyListState, preview: IndexP
                             scope.launch { list.scrollToItem(sections[i].firstIndex) }
                         }
                     }
-                    awaitEachGesture {
-                        val down = awaitFirstDown()
-                        down.consume()
-                        pick(down.position.y)
-                        while (true) {
-                            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                            if (!change.pressed) break
-                            change.consume()
-                            pick(change.position.y)
+                    try {
+                        awaitEachGesture {
+                            val down = awaitFirstDown()
+                            down.consume()
+                            pick(down.position.y)
+                            while (true) {
+                                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed) break
+                                change.consume()
+                                pick(change.position.y)
+                            }
+                            pressed = null
                         }
+                    } finally {
+                        // Ended mid-touch (the strip left the screen): no bubble stays behind.
                         pressed = null
                     }
                 },
@@ -137,8 +147,7 @@ fun BoxScope.IndexStrip(index: ScrollIndex, list: LazyListState, preview: IndexP
             }
         }
     }
-    val bubble = pressed
-    if (bubble != null) IndexBubble(sections[bubble].bubble, Modifier.align(Alignment.Center))
+    if (held != null) IndexBubble(sections[held].bubble, Modifier.align(Alignment.Center))
 }
 
 /**

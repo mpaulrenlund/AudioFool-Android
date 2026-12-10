@@ -465,6 +465,31 @@ class NowPlayingTouchTest {
         assertEquals(0, compose.onAllNodes(hasText("2:46")).fetchSemanticsNodes().size, "the bubble is gone")
     }
 
+    /**
+     * The next song starts mid-scrub (2026-12-10): the drag ends with the song it was on, and
+     * letting go seeks nothing. The bar, the times and the bubble used to stay where the finger
+     * was until the next drag.
+     */
+    @Test fun a_new_song_mid_scrub_ends_the_drag() {
+        nowPlaying.showForPictures(song, playing = false, index = 2, size = 10)
+        show()
+        val bar = compose.onNodeWithContentDescription("Seek")
+        bar.performTouchInput {
+            down(Offset(width * 0.25f, centerY))
+            repeat(10) { moveBy(Offset(width * 0.02515f, 0f), delayMillis = 16) }
+        }
+        compose.waitForIdle()
+        assertEquals(2, compose.onAllNodes(hasText("2:46")).fetchSemanticsNodes().size, "scrubbing: the bubble and the elapsed time")
+        nowPlaying.showForPictures(song.copy(title = "The Next Song", durationMs = 200_000L), playing = false, index = 3, size = 10)
+        compose.waitForIdle()
+        // Half of the new 3:20 would be 1:40: nothing is held where the finger is; the new song shows its own place.
+        assertEquals(0, compose.onAllNodes(hasText("1:40")).fetchSemanticsNodes().size, "no bubble")
+        compose.onNodeWithText("0:00").assertExists()
+        bar.performTouchInput { up() }
+        compose.waitForIdle()
+        assertEquals(emptyList(), seeks, "letting go seeks nothing")
+    }
+
     // ---- where the lines lead ----
 
     private val library = ThemeLabFixtures.library

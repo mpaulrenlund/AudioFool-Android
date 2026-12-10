@@ -257,6 +257,9 @@ class AudioFoolApp : Application() {
      */
     private fun restoreQueue() {
         scope.launch {
+            // Made on the main thread, where it lives (2026-12-10): this was often the first to
+            // touch it, and made it on an IO thread while the routes' news came in on main.
+            val player = withContext(Dispatchers.Main) { player }
             val point = withContext(Dispatchers.IO) { player.readResumePoint() } ?: return@launch
             val lib = library.state.filter { it.library?.allTracks?.isNotEmpty() == true }.map { it.library!! }.first()
             // Found off the main thread: a shuffled library is 27,000 paths (0.9.0).

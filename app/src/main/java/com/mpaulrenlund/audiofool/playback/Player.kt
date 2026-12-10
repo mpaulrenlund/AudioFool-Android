@@ -112,16 +112,7 @@ class Player(
     /** The track the watchers were last told started, by identity. */
     private var watchedTrack: Track? = null
 
-    init {
-        state.positionSource = ::positionMs
-        routes.bitPerfectOn = settings.bitPerfect.value
-        state.bitPerfect = routes.bitPerfectOn
-        routes.onChange = ::routeChanged
-        routes.onPlug = ::plugged
-        routes.onPluggedIn = ::pluggedIn
-        routes.start()
-        showRoute()
-    }
+    // The start (routes, the first readout) is the `init` near the class's end, after every field.
 
     val hasQueue: Boolean get() = queue.isNotEmpty()
 
@@ -293,8 +284,11 @@ class Player(
      * stay in the queue, unavailable until the card is back.
      */
     fun letGoOf(root: String) {
-        if (!engaged) return
         val on = { t: Track -> LibraryRelocator.isUnder(t.filePath, root) }
+        // The seekbar's waveform may be decoding the song shown, paused or not (a restored
+        // queue too): it stops at its next block and lets go of the file (2026-12-10).
+        state.track?.let { if (on(it)) waveformJob?.cancel() }
+        if (!engaged) return
         remote?.let { r ->
             // Casting: the device stops fetching the song (the server lets go of the file itself).
             val heard = queue.getOrNull(heardIndex)
@@ -1047,6 +1041,23 @@ class Player(
     /** An extra of a type not known in advance (the typed getters need it known). */
     @Suppress("DEPRECATION")
     private fun anyExtra(bundle: android.os.Bundle, key: String): Any? = bundle.get(key)
+
+    /**
+     * The start, below every field on purpose (2026-12-10): Kotlin sets fields and runs `init`
+     * blocks top to bottom, and this one reads fields declared far down (the FiiO jack, the
+     * plug guard, the readout's second look). Above them it read the jack as 0 and posted a
+     * null runnable. Main thread: `AudioFoolApp` makes the player there.
+     */
+    init {
+        state.positionSource = ::positionMs
+        routes.bitPerfectOn = settings.bitPerfect.value
+        state.bitPerfect = routes.bitPerfectOn
+        routes.onChange = ::routeChanged
+        routes.onPlug = ::plugged
+        routes.onPluggedIn = ::pluggedIn
+        routes.start()
+        showRoute()
+    }
 
     init {
         val filter = IntentFilter().apply {

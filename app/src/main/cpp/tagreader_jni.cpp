@@ -62,10 +62,11 @@ int bitsPerSample(TagLib::AudioProperties *p) {
 
 }  // namespace
 
-extern "C" JNIEXPORT jobjectArray JNICALL
-Java_com_mpaulrenlund_audiofool_library_TagLibNative_read(JNIEnv *env, jobject, jbyteArray pathUtf8) {
+static jobjectArray readTags(JNIEnv *env, jbyteArray pathUtf8) {
     jclass byteArrayClass = env->FindClass("[B");
     jobjectArray out = env->NewObjectArray(SLOT_COUNT, byteArrayClass, nullptr);
+    if (out == nullptr)
+        return nullptr;  // OutOfMemoryError pending: Java throws it
     const std::string path = pathOf(env, pathUtf8);
 
     if (!canOpen(path)) {
@@ -130,8 +131,7 @@ Java_com_mpaulrenlund_audiofool_library_TagLibNative_read(JNIEnv *env, jobject, 
 // names them), any "LYRICS:<description>", SYNCEDLYRICS and UNSYNCEDLYRICS, as
 // they are (often LRC too). Empty when there are none; null when the file can't
 // be read. Kotlin picks timed over plain (core `Lrc.pick`).
-extern "C" JNIEXPORT jobjectArray JNICALL
-Java_com_mpaulrenlund_audiofool_library_TagLibNative_lyrics(JNIEnv *env, jobject, jbyteArray pathUtf8) {
+static jobjectArray readLyrics(JNIEnv *env, jbyteArray pathUtf8) {
     const std::string path = pathOf(env, pathUtf8);
     if (!canOpen(path))
         return nullptr;
@@ -184,6 +184,8 @@ Java_com_mpaulrenlund_audiofool_library_TagLibNative_lyrics(JNIEnv *env, jobject
 
     jclass byteArrayClass = env->FindClass("[B");
     jobjectArray out = env->NewObjectArray(static_cast<jsize>(texts.size()), byteArrayClass, nullptr);
+    if (out == nullptr)
+        return nullptr;
     for (size_t i = 0; i < texts.size(); i++) {
         jbyteArray b = bytes(env, texts[i].data(), texts[i].size());
         env->SetObjectArrayElement(out, static_cast<jsize>(i), b);
@@ -194,8 +196,7 @@ Java_com_mpaulrenlund_audiofool_library_TagLibNative_lyrics(JNIEnv *env, jobject
 
 // Every embedded picture as [type, data, type, data, ...], type being TagLib's
 // picture type name ("Front Cover", ...). Null when the file can't be read.
-extern "C" JNIEXPORT jobjectArray JNICALL
-Java_com_mpaulrenlund_audiofool_library_TagLibNative_pictures(JNIEnv *env, jobject, jbyteArray pathUtf8) {
+static jobjectArray readPictures(JNIEnv *env, jbyteArray pathUtf8) {
     const std::string path = pathOf(env, pathUtf8);
     if (!canOpen(path))
         return nullptr;
@@ -207,6 +208,8 @@ Java_com_mpaulrenlund_audiofool_library_TagLibNative_pictures(JNIEnv *env, jobje
     const TagLib::List<TagLib::VariantMap> pictures = ref.file()->complexProperties("PICTURE");
     jclass byteArrayClass = env->FindClass("[B");
     jobjectArray out = env->NewObjectArray(static_cast<jsize>(pictures.size() * 2), byteArrayClass, nullptr);
+    if (out == nullptr)
+        return nullptr;
 
     jsize i = 0;
     for (const auto &picture : pictures) {
@@ -220,4 +223,42 @@ Java_com_mpaulrenlund_audiofool_library_TagLibNative_pictures(JNIEnv *env, jobje
         env->DeleteLocalRef(d);
     }
     return out;
+}
+
+// The entry points (2026-12-10). A C++ exception thrown inside TagLib or the standard
+// library (a malformed tag asking for a huge allocation, say) must not cross into Java:
+// it would end the app mid-scan, and the next start would read the same file again.
+// The song reads as unparsed (no tags, as for any file TagLib can't make sense of), and
+// its lyrics and pictures as unreadable; the edit side does the same (tagedit_jni.cpp).
+
+extern "C" JNIEXPORT jobjectArray JNICALL
+Java_com_mpaulrenlund_audiofool_library_TagLibNative_read(JNIEnv *env, jobject, jbyteArray pathUtf8) {
+    try {
+        return readTags(env, pathUtf8);
+    } catch (...) {
+        if (env->ExceptionCheck())
+            return nullptr;
+        jobjectArray out = env->NewObjectArray(SLOT_COUNT, env->FindClass("[B"), nullptr);
+        if (out != nullptr)
+            put(env, out, STATUS, kUnparsed);
+        return out;
+    }
+}
+
+extern "C" JNIEXPORT jobjectArray JNICALL
+Java_com_mpaulrenlund_audiofool_library_TagLibNative_lyrics(JNIEnv *env, jobject, jbyteArray pathUtf8) {
+    try {
+        return readLyrics(env, pathUtf8);
+    } catch (...) {
+        return nullptr;
+    }
+}
+
+extern "C" JNIEXPORT jobjectArray JNICALL
+Java_com_mpaulrenlund_audiofool_library_TagLibNative_pictures(JNIEnv *env, jobject, jbyteArray pathUtf8) {
+    try {
+        return readPictures(env, pathUtf8);
+    } catch (...) {
+        return nullptr;
+    }
 }
