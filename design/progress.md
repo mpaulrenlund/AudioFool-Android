@@ -131,7 +131,7 @@ soundbar's drops (check `adb logcat -s AudioFoolCast` on the S24 before changing
 the USB driver holds its lock across sleeps, so a volume key can wait about 0.5 s during a song
 change with the driver; lint has never been in the loop and fails with 2 errors (a literal
 byte-order mark in `EqualizerFiles.kt`, a notification-permission complaint). The review's
-cleanup, refactor and docs items wait on the user's pick.
+cleanup, refactor and docs items wait on the user's pick: all in `design/code-review-2026-12-09.md`.
 
 2026-12-09, 0.30.0 (versionCode 82; released the same day as pre-release [`v0.30.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.0), the user took the number and the notes as shown): **YouTube comments on the
 Genius screen** (the user's request: "on our genius screen, can we show the top 20 highest rated

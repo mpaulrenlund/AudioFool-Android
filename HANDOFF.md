@@ -38,6 +38,10 @@ listed under *Other docs* at the end: read each only when the work touches it.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
   went out in 0.23.3; next on its roadmap: 3, 4, 5 (and 9, 10, 11). Mark each one built there with its version.
+- **Code review (2026-12-09): `design/code-review-2026-12-09.md`**. Its bugs went out in 0.30.1
+  (the user's pick, over the quick cleanup). Open, for the user to pick: a few risks (Play On's
+  Wi-Fi lock first), the quick cleanup, refactors, docs drift; five decisions wait on them (its
+  last section). Mark each item done there.
 - **Waiting on the user's phone tests:** the unticked items in *To test on the S24* and *To test
   on the M21* in `design/progress.md`, newest build first. Nothing from 0.9.0 to 0.24.1 has been
   reported yet (0.25.0's sync has: see above) (the last report, on 0.8.1: "looks its working on both devices"). When the user
@@ -95,7 +99,6 @@ listed under *Other docs* at the end: read each only when the work touches it.
 - Reports back in a sentence ("Seems to be fixed", "looks its working on both devices"); tick
   the matching items in `design/progress.md` and push, leaving open what the sentence doesn't
   cover.
-- **Asks before a change to the spec or to stored data is fine; they expect it** (CLAUDE.md).
 - **Copies example lines literally** (kept the `<` `>` of a placeholder once): write
   placeholders that can't be pasted wrongly, and check a pasted secret by its shape, never by
   printing it.
