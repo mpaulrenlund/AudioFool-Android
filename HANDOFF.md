@@ -22,8 +22,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `93cc3535…a236b3633`, notes in `dist/notes-0.30.0.md`): **YouTube comments** after the Genius
   screen's sections, the 20 most-liked of the top 100 on the video Genius links, with **the user's
   own key** typed in Settings › YouTube on each phone (spec 5.2, 4.5). Commit `e56db82`, bump
-  `71727e0`. **Comments never seen for real** (no key here; Genius blocked on the emulator); its
-  items lead both lists in `design/progress.md`, History Sync's token first.
+  `71727e0`. **Not yet seen by the user**, and the comments never seen for real (no key here;
+  Genius blocked on the emulator); its items lead both lists in `design/progress.md`.
 - **Before it: 0.29.1** (81): a **tap** on Now Playing's title opens Genius (spec 5). Untried.
 - **Before it: 0.29.0** (80): Now Playing's heart over **Lyrics**, Shuffle over an **EQ** button
   (opens the Equalizer; lit while on), each pair as tall as Play/Pause; the cover menu's Equalizer
