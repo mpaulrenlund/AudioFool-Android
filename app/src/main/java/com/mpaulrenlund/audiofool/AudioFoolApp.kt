@@ -10,10 +10,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.mpaulrenlund.audiofool.core.genius.GeniusClient
 import com.mpaulrenlund.audiofool.core.genius.GeniusLookup
+import com.mpaulrenlund.audiofool.core.youtube.YouTubeClient
+import com.mpaulrenlund.audiofool.core.youtube.YouTubeLookup
 import com.mpaulrenlund.audiofool.core.library.DriveChange
 import com.mpaulrenlund.audiofool.core.net.NetworkError
 import com.mpaulrenlund.audiofool.equalizer.Equalizer
 import com.mpaulrenlund.audiofool.genius.Genius
+import com.mpaulrenlund.audiofool.youtube.YouTubeSetup
+import com.mpaulrenlund.audiofool.youtube.YouTubeStore
 import com.mpaulrenlund.audiofool.core.lyrics.LrcLibClient
 import com.mpaulrenlund.audiofool.core.lyrics.OnlineLyrics
 import com.mpaulrenlund.audiofool.lyrics.SongLyrics
@@ -136,8 +140,14 @@ class AudioFoolApp : Application() {
     /** Listening History (spec 4.7): the record added up, kept while its screen is under another. */
     val history: ListeningHistory by lazy { ListeningHistory(listens, library = { library.state.value.library }) }
 
-    /** The Genius screen (spec 5.2): what genius.com has on a song, each song's lookup kept for the run (nothing saved). */
-    val genius: Genius by lazy { Genius(GeniusLookup(GeniusClient())) }
+    /** Settings' YouTube key (spec 4.5, 2026-12-09), which the Genius screen's YouTube comments need. Made in the background at start. */
+    val youtube: YouTubeSetup by lazy { YouTubeSetup(YouTubeStore(this), YouTubeClient(), scope) }
+
+    /**
+     * The Genius screen (spec 5.2): what genius.com has on a song, and the YouTube comments on the
+     * video it links (2026-12-09), each song's kept for the run (nothing saved).
+     */
+    val genius: Genius by lazy { Genius(GeniusLookup(GeniusClient()), YouTubeLookup(YouTubeClient()), youtubeKey = { youtube.key }) }
 
     /** Playlists and Liked (2026-11-12): the desktop's store, in `no_backup/playlists.json` (+ `.bak`). */
     val playlists: Playlists by lazy { Playlists(File(noBackupFilesDir, "playlists.json").path, scope) }
@@ -197,6 +207,8 @@ class AudioFoolApp : Application() {
             folders = { settings.folders.value },
         )
         scope.launch(Dispatchers.IO) { tokens }
+        // The YouTube key is read (and opened with the Keystore) off the main thread.
+        scope.launch(Dispatchers.IO) { youtube }
         // 0.2.4: the 96-bar waveforms are no longer read (the user's call: delete them); each song's is worked out again.
         scope.launch(Dispatchers.IO) { File(noBackupFilesDir, OLD_WAVEFORMS).deleteRecursively() }
         startLibrary()

@@ -10,6 +10,9 @@ import com.mpaulrenlund.audiofool.core.genius.GeniusLookup
 import com.mpaulrenlund.audiofool.core.genius.GeniusTransport
 import com.mpaulrenlund.audiofool.core.model.Track
 import com.mpaulrenlund.audiofool.core.net.HttpAnswer
+import com.mpaulrenlund.audiofool.core.youtube.YouTubeClient
+import com.mpaulrenlund.audiofool.core.youtube.YouTubeLookup
+import com.mpaulrenlund.audiofool.core.youtube.YouTubeTransport
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
@@ -19,6 +22,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.util.Collections
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -238,5 +242,143 @@ class GeniusTest {
         g.show(Track(filePath = "/sdcard/Music/untitled.flac"))
         assertEquals(GeniusRows.NO_TITLE, g.state.note?.text)
         assertEquals(asked, fake.asked.size)
+    }
+
+    // ------------------------------------------------------------ YouTube comments (2026-12-09)
+
+    private val songWithVideo = ok(
+        """{"song":{"id":42,"title":"Song","url":"https://genius.com/42","primary_artist":{"name":"Band"},
+            "description":{"plain":"About it."},"youtube_url":"http://www.youtube.com/watch?v=1uYWYWPc9HU"}}""",
+    )
+
+    private fun threads(count: Int) = """{"items":[""" + (1..count).joinToString(",") {
+        """{"snippet":{"topLevelComment":{"snippet":{"authorDisplayName":"@c$it","textDisplay":"Comment $it.","likeCount":$it,"publishedAt":"2020-01-02T10:00:00Z"}}}}"""
+    } + "]}"
+
+    /** YouTube made up: [answer] gives the status and body; [offline] makes it unreachable. */
+    private class FakeYouTube(var offline: Boolean = false, var answer: () -> HttpAnswer) : YouTubeTransport {
+        val asked: MutableList<String> = Collections.synchronizedList(ArrayList())
+
+        override fun get(url: String, key: String): HttpAnswer {
+            asked.add(url)
+            if (offline) throw UnknownHostException("Unable to resolve host \"www.googleapis.com\"")
+            return answer()
+        }
+    }
+
+    private class Key(var value: String?)
+
+    private fun withYouTube(key: Key, song: String = songWithVideo, youtube: () -> HttpAnswer = { HttpAnswer(200, threads(30)) }): Pair<Genius, FakeYouTube> {
+        val genius = FakeGenius { path ->
+            when {
+                path.startsWith("/api/search") -> search(Triple(42, "Band", "Song"))
+                path.startsWith("/api/songs/42/comments") -> comments(1)
+                path.startsWith("/api/songs/42") -> song
+                path.startsWith("/api/questions") -> ok("""{"questions":[]}""")
+                else -> ok("""{"referents":[]}""")
+            }
+        }
+        val tube = FakeYouTube(answer = youtube)
+        val g = Genius(GeniusLookup(GeniusClient(genius)), YouTubeLookup(YouTubeClient(tube)), youtubeKey = { key.value }, zone = { ZoneOffset.UTC })
+        return g to tube
+    }
+
+    private val aKey = "AIza" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6-_q"
+
+    @Test
+    fun `after the page, the video's twenty most-liked comments`() {
+        val (g, tube) = withYouTube(Key(aKey))
+
+        g.show(track)
+        waitFor { g.state.youtube?.comments?.isNotEmpty() == true }
+
+        val yt = g.state.youtube!!
+        assertEquals("https://www.youtube.com/watch?v=1uYWYWPc9HU", yt.videoUrl)
+        assertNull(yt.note)
+        assertEquals("Top 20", yt.count)
+        assertEquals((30 downTo 11).map { "@c$it" }, yt.comments.map { it.heading })
+        assertEquals("Jan 2, 2020 · 30 likes", yt.comments[0].figure)
+        assertEquals("Comment 30.", yt.comments[0].body)
+        assertEquals(1, tube.asked.size)
+        assertTrue("videoId=1uYWYWPc9HU" in tube.asked[0])
+    }
+
+    @Test
+    fun `without a key, the hint, and a key saved later loads the comments`() {
+        val key = Key(null)
+        val (g, tube) = withYouTube(key)
+
+        g.show(track)
+        waitFor { g.state.pageUrl != null }
+        assertEquals(YouTubeRows.NO_KEY, g.state.youtube?.note?.text)
+        assertTrue(g.state.youtube!!.toSettings)
+        assertTrue(tube.asked.isEmpty())
+
+        key.value = aKey
+        g.youtubeKeyChanged()
+        waitFor { g.state.youtube?.comments?.isNotEmpty() == true }
+        assertEquals(20, g.state.youtube!!.comments.size)
+    }
+
+    @Test
+    fun `no panel when Genius links no video`() {
+        val (g, tube) = withYouTube(Key(aKey), song = song)
+
+        g.show(track)
+        waitFor { g.state.pageUrl != null }
+        assertNull(g.state.youtube)
+        assertTrue(tube.asked.isEmpty())
+    }
+
+    @Test
+    fun `a failure says why and a tap asks again`() {
+        val (g, tube) = withYouTube(Key(aKey))
+        tube.offline = true
+
+        g.show(track)
+        waitFor { g.state.youtube?.note?.retry == true }
+        assertEquals(YouTubeRows.FAILED, g.state.youtube?.note?.text)
+        assertEquals("No internet connection. Tap to try again.", g.state.youtube?.note?.detail)
+
+        tube.offline = false
+        g.retryYouTube()
+        waitFor { g.state.youtube?.comments?.isNotEmpty() == true }
+    }
+
+    @Test
+    fun `comments turned off say so, with nothing to try again`() {
+        val (g, _) = withYouTube(Key(aKey)) {
+            HttpAnswer(403, """{"error":{"code":403,"message":"disabled","errors":[{"reason":"commentsDisabled"}]}}""")
+        }
+
+        g.show(track)
+        waitFor { g.state.youtube?.note?.text?.startsWith("Comments") == true }
+        assertEquals("Comments are turned off on this video.", g.state.youtube?.note?.text)
+        assertFalse(g.state.youtube!!.note!!.retry)
+        assertFalse(g.state.youtube!!.toSettings)
+    }
+
+    @Test
+    fun `a key YouTube turns down points to Settings`() {
+        val (g, _) = withYouTube(Key(aKey)) {
+            HttpAnswer(400, """{"error":{"code":400,"message":"API key not valid.","details":[{"reason":"API_KEY_INVALID"}]}}""")
+        }
+
+        g.show(track)
+        waitFor { g.state.youtube?.toSettings == true }
+        assertEquals(YouTubeRows.FAILED, g.state.youtube?.note?.text)
+        assertEquals("YouTube didn't accept the key. Tap to open Settings.", g.state.youtube?.note?.detail)
+    }
+
+    @Test
+    fun `youtube wording`() {
+        assertEquals("Top 20", YouTubeRows.count(20))
+        assertEquals("3 comments", YouTubeRows.count(3))
+        assertEquals("1 comment", YouTubeRows.count(1))
+        val one = YouTubeRows.comment(com.mpaulrenlund.audiofool.core.youtube.YouTubeComment("@a", null, 1, "x"), ZoneOffset.UTC)
+        assertEquals("1 like", one.figure)
+        val many = YouTubeRows.comment(com.mpaulrenlund.audiofool.core.youtube.YouTubeComment("@a", Instant.parse("2017-03-07T12:00:00Z"), 41203, "x"), ZoneOffset.UTC)
+        assertEquals("Mar 7, 2017 · 41,203 likes", many.figure)
+        assertEquals(YouTubeRows.NO_COMMENTS, YouTubeRows.shown("u", emptyList(), ZoneOffset.UTC).note?.text)
     }
 }

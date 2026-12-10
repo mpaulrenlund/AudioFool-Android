@@ -64,8 +64,17 @@ object GeniusJson {
             if (songs.isNotEmpty()) connections.add(GeniusConnection(connectionLabel(type), songs))
         }
 
-        return GeniusSong(hit.id, hit.title, hit.artist, hit.url, about, album, released, credits, connections)
+        return GeniusSong(hit.id, hit.title, hit.artist, hit.url, about, album, released, credits, connections, youtubeUrl(song))
     }
+
+    /**
+     * The video Genius links for the song: `youtube_url`, else the YouTube entry of
+     * `media` (both seen on the live site, 2026-12-09). The phone's own: the desktop
+     * doesn't read it.
+     */
+    fun youtubeUrl(song: JsonElement): String? =
+        text(song, "youtube_url")
+            ?: (song.obj()?.get("media") as? JsonArray)?.firstNotNullOfOrNull { m -> text(m, "url")?.takeIf { text(m, "provider") == "youtube" } }
 
     /**
      * The explanations of a `referents?song_id=` answer, in the order of the

@@ -20,6 +20,9 @@ data class GeniusConnection(val label: String, val songs: List<GeniusHit>)
 /**
  * A song's Genius page, less the lyrics (which Genius never hands out). The
  * write-up is null when the page has none; Genius sends "?" for that.
+ * [youtubeUrl] is the video Genius links for the song (its official video, as a
+ * rule), or null: the phone's own addition (2026-12-09), for the YouTube comments
+ * under the page; the desktop doesn't read it.
  */
 data class GeniusSong(
     val id: Long,
@@ -31,6 +34,7 @@ data class GeniusSong(
     val releaseDate: String?,
     val credits: List<GeniusCredit>,
     val connections: List<GeniusConnection>,
+    val youtubeUrl: String? = null,
 )
 
 /** An explanation of a lyric line. Verified when the artist wrote it. */

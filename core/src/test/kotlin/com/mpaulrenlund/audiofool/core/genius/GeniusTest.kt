@@ -217,6 +217,20 @@ class GeniusTest {
         assertEquals("Old Band", s.connections[0].songs[0].artist)
     }
 
+    /** The phone's own (2026-12-09): the video Genius links, for the YouTube comments. */
+    @Test
+    fun `song reads the YouTube video Genius links`() {
+        fun song(extra: String) = GeniusJson.song(json("""{"song":{"id":1,"title":"T","primary_artist":{"name":"A"}$extra}}"""))
+
+        assertEquals("https://www.youtube.com/watch?v=aaaaaaaaaaa", song(""","youtube_url":"https://www.youtube.com/watch?v=aaaaaaaaaaa"""").youtubeUrl)
+        assertEquals(
+            "https://www.youtube.com/watch?v=bbbbbbbbbbb",
+            song(""","media":[{"provider":"spotify","url":"https://open.spotify.com/track/x"},{"provider":"youtube","type":"video","url":"https://www.youtube.com/watch?v=bbbbbbbbbbb"}]""").youtubeUrl,
+        )
+        assertNull(song(""","youtube_url":null,"media":[{"provider":"soundcloud","url":"https://soundcloud.com/x"}]""").youtubeUrl)
+        assertNull(song("").youtubeUrl)
+    }
+
     @Test
     fun `song without a write-up has no About`() {
         for (description in listOf("""{"plain":"?"}""", """{"plain":""}""", "null")) {

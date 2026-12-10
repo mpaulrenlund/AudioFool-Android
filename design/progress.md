@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [ ] **YouTube comments on the Genius screen** (built 2026-12-09, not released; next build 0.30.0): after Genius's sections, the 20 most-liked of the video's top 100 comments, with the user's own key in Settings › YouTube (the user's request and picks)
 - [x] **0.29.1** (versionCode 81): a tap on Now Playing's title opens Genius, no long-press (the user's request) — 2026-12-09, released as pre-release [`v0.29.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.1) (APK SHA-256 `ebf2bd8f…e71a720b`, the uploaded copy checked). Core 727 and app 231 tests, 468 screenshots; on the emulator (subagent): installs over 0.29.0 with the library kept; a tap on the title opens Genius, a long hold opens it once, a swipe on it skips both ways and opens nothing; no crash; shut down
 - [x] **0.29.0** (versionCode 80): Now Playing's heart over Lyrics and Shuffle over a new EQ button, each pair as tall as Play/Pause; Genius on a long-press of the title; the cover menu's Equalizer row gone (the user's request) — 2026-12-08, released as pre-release [`v0.29.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.0) (APK SHA-256 `13a1081b…a048c85`, the uploaded copy checked). Core 727 and app 230 tests, 468 screenshots; on the emulator (subagent): installs over 0.28.0 with the library kept; the four buttons' tops and bottoms level with Play/Pause's (within 1 px); no Genius button; no Equalizer row in the cover menu; Lyrics and EQ open their screens; EQ's letters #8C93A0 off, #598AFF (the cover's blue) on, the readout "Speaker · 48 kHz · EQ"; a long-press on the title opens Genius, a tap does nothing, a swipe on it skips; no crash; left with the EQ off, shut down
 - [x] **0.28.0** (versionCode 79): the built-in equalizer, Peace's 13 bands, the preamp and presets, from the cover menu (spec 6.7) — 2026-12-08, released as pre-release [`v0.28.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.28.0) (APK SHA-256 `7e582bc3…62fa85e`, the uploaded copy and GitHub's digest checked). Core 727 and app 226 tests, 468 screenshots; on the emulator: installs over 0.27.0 with the library kept (901 tracks), the row and the screen, "Speaker · 48 kHz · EQ", gapless, "USB · 24-Bit · 96 kHz · Exclusive · EQ", DoP untouched ("DoP left alone" in Debug), kept across a restart, no crash
@@ -96,6 +97,36 @@ The user made these while the mockups were designed (October 2026). The spec alr
 - **Theme** defaults to Dark and switches by hand.
 
 ## Decisions made for the build
+
+2026-12-09, not released yet (next build 0.30.0 if the user agrees): **YouTube comments on the
+Genius screen** (the user's request: "on our genius screen, can we show the top 20 highest rated
+Youtube comments from the official video of the song? It can just be added after all of the Genius
+sections"; spec 5.2 and 4.5 changed, with the user's OK). Checked first, on the live sites: Genius's
+song answer names the song's video (`youtube_url`, and a YouTube entry in `media`), its official
+video as a rule (Radiohead's Karma Police: Radiohead's own), on 11 of 12 songs tried; YouTube's
+comments API answers "Permission denied" without a key. Asked as four short choices, the user took
+each recommended one: **the official YouTube Data API v3 with their own key**, typed in Settings on
+each phone (over reading YouTube's website unofficially, which means posing as a browser, against
+YouTube's terms and this project's rule); **the 20 most-liked of YouTube's 100 "Top comments"**
+(YouTube can't sort by likes; over its top 20 as they come); **no panel when Genius links no video**
+(over a YouTube search: 100 units a search and maybe a fan's upload); **a one-line hint until a key
+is set** (over no panel). My calls, open to change: the hint and a key YouTube turns down open
+Settings on a tap, and back from Settings with a key saved, the comments load; "Open on YouTube"
+ends the panel in every state; "Top 20" at the header's right ("3 comments" with fewer); Save
+checks the key's shape ("AIza" + 35) and then with YouTube (`i18nLanguages`, 1 unit), keeping it
+only once YouTube took it (a key whose day is used up counts); the key goes in the `X-Goog-Api-Key`
+header, never in an address; HTML entities YouTube has been seen to leave in plain text (`&#39;`)
+are turned back into characters. History Sync's Keystore encryption moved unchanged into
+`KeystoreSecret`, shared by both (same alias, same stored form: a saved token still opens; not
+checked on a phone). Never run against the real YouTube API (no key on this PC); the answers in
+the tests are in the shape YouTube sent for a made-up key and in its documented shape.
+Verified here: core 740 tests and app 249 pass (new: `YouTubeTest`, `YouTubeSetupTest`,
+`YouTubeKeyButtonTest`, 7 in the app's `GeniusTest`); ThemeLab has 20 new pictures
+(`genius-youtube-no-key`, `genius-youtube-failed`, `settings-youtube`, `-setup`, `-setup-failed`)
+and 44 changed, each only by the new panel (at the Genius screen's end; at the foot of Settings,
+its top 37 dp on the M21), checked against COMMENTS and HISTORY SYNC to the pixel. The first
+status line ("…each song's top YouTube comments.") was cut off beside Remove Key, so it became
+"Set up: Genius shows YouTube comments.", up to three lines. Not checked on the emulator (no key).
 
 2026-12-09, 0.29.1 (versionCode 81; released the same day as pre-release [`v0.29.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.29.1), the user took the
 number and the notes as shown): **a tap on Now Playing's title opens Genius** (the user's request:
@@ -1902,6 +1933,19 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### YouTube comments on the Genius screen (from the next build, 0.30.0)
+
+- [ ] **Settings › YouTube › Set Up**: **Turn On the API** and **New Key** open Google Cloud; make
+  a project, turn on the YouTube Data API v3, make an API key (free), paste it, **Save**:
+  "Checking…", then "Set up: Genius shows YouTube comments." A key typed wrong
+  says why over the field and isn't kept.
+- [ ] **Genius on a song** (tap the title): after Genius's sections, **YOUTUBE COMMENTS**: 20
+  comments, most likes first, each with its author, date and likes; does it read like Genius's
+  COMMENTS? Any odd codes in the text (`&#39;`), emoji or line breaks gone wrong?
+- [ ] **Open on YouTube** opens the right video (the official one?) in YouTube.
+- [ ] Before a key: the hint; a tap opens Settings; with the key saved, Back shows the comments.
+- [ ] A song Genius has no video for: no YouTube panel. Opening the same song again is instant.
+
 ### Genius on a tap of the title (from 0.29.1)
 
 - [ ] **Tap the song's title**: the Genius screen; Back returns to Now Playing. A sideways swipe on
@@ -2407,6 +2451,11 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### YouTube comments on the Genius screen (from the next build, 0.30.0)
+
+- [ ] Set up the YouTube key here too (each phone has its own; the S24's key can be pasted again):
+  the form fits the screen with the keyboard up; the Genius screen then shows the comments.
 
 ### Genius on a tap of the title (from 0.29.1)
 

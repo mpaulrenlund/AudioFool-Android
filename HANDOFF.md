@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-08 (0.29.0, Now Playing's EQ button, published; 0.28.0 and 0.29.0 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-09 (YouTube comments on the Genius screen built, not released; 0.28.0 to 0.29.1 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -23,20 +23,18 @@ listed under *Other docs* at the end: read each only when the work touches it.
   **tap** on Now Playing's title opens Genius; the long-press went (the user's call; spec 5).
   Commit `bea1171`, bump `4734bf3`. **Not yet tried on the phones**: its items lead both lists in
   `design/progress.md`.
+- **Built, not released: YouTube comments on the Genius screen** (2026-12-09; spec 5.2, 4.5):
+  the 20 most-liked of the top 100 on the video Genius links, with **the user's own key** typed in
+  Settings › YouTube on each phone. **Never run against the real YouTube API** (no key here).
 - **Before it: 0.29.0** (80): Now Playing's heart over **Lyrics**, Shuffle over an **EQ** button
   (opens the Equalizer; lit while on), each pair as tall as Play/Pause; the cover menu's Equalizer
   row went (the user's calls; spec 5). **Not yet tried on the phones** either.
-- **Before it: 0.28.0** (79): **the built-in equalizer** (spec 6.7; code in `docs/code-map.md`):
-  Peace's 13 bands, the preamp and presets; on every way out, Bit-Perfect included, DoP never; the
-  user's four Peace presets built in. **Untried on the phones** (the *built-in equalizer* lists).
+- **Before it: 0.28.0** (79): **the built-in equalizer** (spec 6.7): Peace's 13 bands, the
+  preamp and presets, on every way out but DoP. **Untried on the phones** (the *built-in equalizer* lists).
   Left, small: the band's box cuts the frequency labels beside it; Debug's Equalizer row reads once
   per opening.
-- **Before it: 0.27.0** (78): the volume keys set the Cast device's volume (spec 6.6); unseen by the
-  user (do the keys reach the soundbar locked or with another app in front?).
-- **Before it:** 0.26.1 (77, Play On's drop fix; Open bugs, below) and 0.26.0 (76, **Play On**,
-  Google Cast, spec 6.6; never met a real Cast device yet): `design/progress.md`.
-- **Next build:** 0.29.1 for fixes, 0.30.0 for new features (confirm the number with the user);
-  **versionCode 81**. The emulator has 0.29.0, the EQ off. ThemeLab's menu pictures use a fixed "0.7.0", so a
+- **Next build:** 0.30.0 for the YouTube comments (confirm the number with the user);
+  **versionCode 82**. The emulator has 0.29.0, the EQ off. ThemeLab's menu pictures use a fixed "0.7.0", so a
   bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
@@ -67,8 +65,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   - Bit-Perfect items still open but not asked for (don't start them unasked): `docs/background.md`.
 - **Publishing:** builds go out as GitHub pre-releases with the APK attached. No APK may carry
   AudioFool's Last.fm key (since 2026-11-12): upload only one `tools/build.sh` passed. The APKs
-  of 0.8.1 to 0.18.0 carry it: never anywhere public. The History Sync token is never in code,
-  a test, a log or an APK (`docs/traps.md`).
+  of 0.8.1 to 0.18.0 carry it: never anywhere public. The History Sync token and the YouTube key
+  are never in code, a test, a log or an APK (`docs/traps.md`).
 
 ## Build and release
 
@@ -127,6 +125,7 @@ listed under *Other docs* at the end: read each only when the work touches it.
 | **Release keystore** | `C:\Users\MarcusRenlund\AndroidKeys\audiofool-release.jks`, passwords in `audiofool-release.properties` beside it. **Outside the repo.** Back up both files together |
 | Signing pointer | `~/.gradle/gradle.properties`: `audiofool.signing=<path to the .properties>` |
 | On the phone: library cache | `/data/data/com.mpaulrenlund.audiofool/no_backup/library.bin` (+ `.bak`) |
+| On the phone: the YouTube key | SharedPreferences `youtube`, encrypted (Keystore key `audiofool.youtube`), 2026-12-09 |
 | On the phone: settings | SharedPreferences `settings` (theme, music folders, `bitPerfect`, `fiioJack`: the last jack a FiiO named, since 0.2.5; `updateCheckedAt`, `updateSkipped`: the update pop-up, spec 9) |
 | On the phone: the listening record | `no_backup/listens/<device>-<yyyy-MM>.json` (+ `.bak`): the phone's (`phone-…`), and the desktop's and Last.fm's imported history once synced; `no_backup/listens-sync.json`: what the last sync saw. SharedPreferences `history`: the repository and the token (AES-GCM, Keystore key `audiofool.history`) |
 | On the phone: Last.fm's leftovers | SharedPreferences `lastfm`, `no_backup/scrobbles.json`: no longer read since 2026-12-02; deleting them waits on the user |

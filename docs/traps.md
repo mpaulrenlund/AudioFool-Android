@@ -14,6 +14,10 @@ Traps worth not rediscovering: playback, the output stage, scanning, ThemeLab, J
   it in code, a test, a log line, an error message or `rememberSaveable` (saved state can reach
   disk). `GitHubRequest.toString()` leaves the Authorization header out; keep it so. Tests use
   a made-up token and a fake `GitHubTransport`, never the real repository.
+- **The YouTube key is the user's own too** (2026-12-09), with the same rules: SharedPreferences
+  `youtube`, Keystore-encrypted (`KeystoreSecret`, shared with the token), typed on each phone.
+  It goes in the `X-Goog-Api-Key` header, never in an address (`NetworkError` logs Java's text,
+  which can carry one). Tests use a made-up key of the right shape and a fake `YouTubeTransport`.
 - **`listens/phone-*.json` is the phone's to add to; `desktop-*` and `lastfm-*` only arrive
   by sync** (the merge keeps every listen of either copy). Never write the phone's listens into
   another device's file, and never delete a month file to "fix" it: a sync would bring the

@@ -374,8 +374,31 @@ object ThemeLabFixtures {
         comments = geniusComments,
     )
 
-    /** The Genius screen with the whole made-up page. */
-    fun genius(missing: List<String> = emptyList()): com.mpaulrenlund.audiofool.genius.GeniusState =
+    /** The made-up video Genius links, and three of its comments (2026-12-09). */
+    const val GENIUS_VIDEO = "https://www.youtube.com/watch?v=aPhElIoNdRv"
+
+    private val youtubeComments = listOf(
+        com.mpaulrenlund.audiofool.core.youtube.YouTubeComment(
+            "@memorycardclub", java.time.Instant.parse("2019-06-14T18:00:00Z"), 41203,
+            "This song got me through 2008 and it still sounds like the future.",
+        ),
+        com.mpaulrenlund.audiofool.core.youtube.YouTubeComment(
+            "@greychassis", java.time.Instant.parse("2021-01-02T09:15:00Z"), 12880,
+            "The bass at 2:41 is the whole reason I bought a better pair of headphones.",
+        ),
+        com.mpaulrenlund.audiofool.core.youtube.YouTubeComment("@lowpolyfan", java.time.Instant.parse("2024-10-30T21:40:00Z"), 1, "Here from the soundtrack."),
+    )
+
+    /** YOUTUBE COMMENTS with the made-up comments; [YouTubeRows.noKey] without a key. */
+    fun youtube(hasKey: Boolean = true): com.mpaulrenlund.audiofool.genius.YouTubeSection =
+        if (hasKey) com.mpaulrenlund.audiofool.genius.YouTubeRows.shown(GENIUS_VIDEO, youtubeComments, historyZone)
+        else com.mpaulrenlund.audiofool.genius.YouTubeRows.noKey(GENIUS_VIDEO)
+
+    /** The Genius screen with the whole made-up page, and the YouTube comments under it (2026-12-09). */
+    fun genius(
+        missing: List<String> = emptyList(),
+        youtube: com.mpaulrenlund.audiofool.genius.YouTubeSection? = youtube(),
+    ): com.mpaulrenlund.audiofool.genius.GeniusState =
         com.mpaulrenlund.audiofool.genius.GeniusRows.page(
             nowPlayingTrack,
             com.mpaulrenlund.audiofool.core.genius.GeniusPageResult(
@@ -383,7 +406,7 @@ object ThemeLabFixtures {
                 missing,
             ),
             historyZone,
-        )
+        ).copy(youtube = youtube)
 
     /** Genius found no page that is the song: the nearest results. */
     val geniusSuggestions = listOf(

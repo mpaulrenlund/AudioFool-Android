@@ -161,7 +161,25 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
             retry = app.genius::retry,
             showMoreComments = app.genius::showMoreComments,
             openUrl = { url ->
-                // The browser (or Genius's app); with neither, the tap does nothing, as on the desktop.
+                // The browser (or Genius's or YouTube's app); with neither, the tap does nothing, as on the desktop.
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (_: ActivityNotFoundException) {
+                }
+            },
+            retryYouTube = app.genius::retryYouTube,
+            openSettings = { nav.open(Route.Settings) },
+        )
+    }
+    val youtubeActions = remember {
+        val youtube = app.youtube
+        YouTubeActions(
+            startSettingUp = youtube::startSettingUp,
+            save = youtube::save,
+            cancel = youtube::cancelSettingUp,
+            remove = youtube::remove,
+            // Google Cloud's page in the browser; with none, the tap does nothing.
+            openLink = { url ->
                 try {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                 } catch (_: ActivityNotFoundException) {
@@ -293,6 +311,9 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
                     is Route.Genius -> {
                         val track = remember(library, route.path) { trackAt(library, route.path, app) }
                         LaunchedEffect(route.path) { app.genius.showing(track) }
+                        // Back from Settings with a key saved: the hint gives way to the comments.
+                        val youtubeSetUp = app.youtube.status.setUp
+                        LaunchedEffect(youtubeSetUp) { app.genius.youtubeKeyChanged() }
                         // Until the model is on this song (a frame, after Android restored the screen), the header and "Looking up…".
                         val shown = app.genius.state.takeIf { it.track?.filePath == route.path }
                             ?: GeniusState(track = track, note = GeniusNote(GeniusRows.LOOKING_UP))
@@ -333,6 +354,8 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
                         bitPerfectGreyed = app.nowPlaying.bitPerfectGreyed,
                         sync = app.listens.status,
                         syncActions = syncActions,
+                        youtube = app.youtube.status,
+                        youtubeActions = youtubeActions,
                         scanText = scanHeaderText(state),
                     )
                     Route.Statistics -> StatisticsScreen(

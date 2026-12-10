@@ -12,6 +12,11 @@ import com.mpaulrenlund.audiofool.core.genius.GeniusHit
 import com.mpaulrenlund.audiofool.core.genius.GeniusLookup
 import com.mpaulrenlund.audiofool.core.genius.GeniusPageResult
 import com.mpaulrenlund.audiofool.core.model.Track
+import com.mpaulrenlund.audiofool.core.youtube.YouTubeComment
+import com.mpaulrenlund.audiofool.core.youtube.YouTubeException
+import com.mpaulrenlund.audiofool.core.youtube.YouTubeLookup
+import com.mpaulrenlund.audiofool.core.youtube.YouTubeTop
+import com.mpaulrenlund.audiofool.core.youtube.YouTubeVideo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -54,7 +59,68 @@ data class GeniusState(
     val commentCount: String = "",
     /** "Show 50 more" while Genius has more comments; null after the last. */
     val moreComments: String? = null,
+    /** The YOUTUBE COMMENTS panel, after Genius's (2026-12-09): null when no page is loaded or Genius links no video. */
+    val youtube: YouTubeSection? = null,
 )
+
+/**
+ * The comments on the video Genius links for the song (spec 5.2, 2026-12-09, the
+ * user's request): the 20 most-liked of YouTube's top 100, or a [note] in their place
+ * (no key yet, loading, why not). [toSettings] makes a tap on the note open Settings
+ * (no key, or YouTube turned the key down); a note's own [GeniusNote.retry] asks again.
+ */
+data class YouTubeSection(
+    val videoUrl: String,
+    val note: GeniusNote? = null,
+    val comments: List<GeniusEntry> = emptyList(),
+    /** "Top 20", or "3 comments" with fewer, at the right of the header. */
+    val count: String = "",
+    val toSettings: Boolean = false,
+)
+
+/** The YOUTUBE COMMENTS panel's wording: the phone's own (the desktop has no YouTube). */
+object YouTubeRows {
+    const val NO_KEY = "Add a YouTube key in Settings to see the comments on this song's video."
+    const val LOADING = "Loading YouTube comments…"
+    const val NO_COMMENTS = "The video has no comments yet."
+    const val FAILED = "Couldn't load the YouTube comments."
+    const val OPEN = "Open on YouTube"
+
+    fun noKey(videoUrl: String) = YouTubeSection(videoUrl, GeniusNote(NO_KEY), toSettings = true)
+
+    fun loading(videoUrl: String) = YouTubeSection(videoUrl, GeniusNote(LOADING))
+
+    fun shown(videoUrl: String, comments: List<YouTubeComment>, zone: ZoneId): YouTubeSection =
+        if (comments.isEmpty()) {
+            YouTubeSection(videoUrl, GeniusNote(NO_COMMENTS))
+        } else {
+            YouTubeSection(videoUrl, comments = comments.map { comment(it, zone) }, count = count(comments.size))
+        }
+
+    /**
+     * Why there are none: the key (a tap opens Settings), the comments turned off or the
+     * video gone (nothing to try again), or else "Couldn't load the YouTube comments."
+     * with the reason and "Tap to try again.".
+     */
+    fun failed(videoUrl: String, e: YouTubeException): YouTubeSection {
+        val why = (e.message ?: "").trimEnd('.')
+        return when (e.problem) {
+            YouTubeException.Problem.Key -> YouTubeSection(videoUrl, GeniusNote(FAILED, "$why. Tap to open Settings."), toSettings = true)
+            YouTubeException.Problem.CommentsOff, YouTubeException.Problem.NoVideo -> YouTubeSection(videoUrl, GeniusNote("$why."))
+            else -> YouTubeSection(videoUrl, GeniusNote(FAILED, "$why. ${GeniusRows.TAP_TO_RETRY}".trimStart('.', ' '), retry = true))
+        }
+    }
+
+    /** A comment as Genius's are drawn: the author, "Mar 7, 2017 · 41,203 likes", the text. */
+    fun comment(c: YouTubeComment, zone: ZoneId): GeniusEntry {
+        val likes = if (c.likes == 1L) "1 like" else "${Display.count(c.likes)} likes"
+        val figure = c.posted?.let { "${GeniusRows.date(it, zone)} · $likes" } ?: likes
+        return GeniusEntry(c.author, c.body, figure, false)
+    }
+
+    /** "Top 20" when there are twenty; with fewer, how many: "3 comments". */
+    fun count(shown: Int): String = if (shown >= YouTubeTop.SHOWN) "Top ${YouTubeTop.SHOWN}" else GeniusRows.commentCount(shown)
+}
 
 /**
  * How Genius's page becomes the screen's rows: the desktop's `GeniusViewModel`
@@ -104,9 +170,12 @@ object GeniusRows {
 
     fun comment(c: GeniusComment, zone: ZoneId): GeniusEntry {
         val votes = if (c.votes == 1 || c.votes == -1) "${c.votes} vote" else "${Display.count(c.votes)} votes"
-        val figure = c.posted?.let { "${DATE.format(it.atZone(zone))} · $votes" } ?: votes
+        val figure = c.posted?.let { "${date(it, zone)} · $votes" } ?: votes
         return GeniusEntry(c.author, c.body, figure, false)
     }
+
+    /** "Mar 7, 2017", as the desktop writes a comment's date. */
+    fun date(at: java.time.Instant, zone: ZoneId): String = DATE.format(at.atZone(zone))
 
     fun commentCount(total: Int): String = if (total == 1) "1 comment" else "${Display.count(total)} comments"
 
@@ -157,10 +226,18 @@ object GeniusRows {
  * for. Main thread only.
  */
 @Stable
-class Genius(private val lookup: GeniusLookup, private val zone: () -> ZoneId = ZoneId::systemDefault) {
+class Genius(
+    private val lookup: GeniusLookup,
+    /** The YouTube comments under the page (2026-12-09); none without it. */
+    private val youtube: YouTubeLookup? = null,
+    /** The key from Settings, read each time; null while none is saved. */
+    private val youtubeKey: () -> String? = { null },
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
+) {
     private val scope = MainScope()
     private var job: Job? = null
     private var more: Job? = null
+    private var tube: Job? = null
     private var songId: Long? = null
     private var nextCommentPage: Int? = null
     private var commentTotal = 0
@@ -246,19 +323,59 @@ class Genius(private val lookup: GeniusLookup, private val zone: () -> ZoneId = 
         }
     }
 
+    /** The YOUTUBE COMMENTS' note offers it ("Tap to try again."): YouTube asked again. */
+    fun retryYouTube() {
+        if (state.youtube?.note?.retry == true) loadYouTube()
+    }
+
+    /**
+     * Settings' key was saved or removed: the hint, or a key YouTube turned down, gives
+     * way to the comments. Comments already shown stay.
+     */
+    fun youtubeKeyChanged() {
+        if (state.youtube?.toSettings == true) loadYouTube()
+    }
+
     private suspend fun loadPage(track: Track?, id: Long) {
         val result = lookup.load(id)
         songId = result.page.song.id
         nextCommentPage = result.page.comments.nextPage
         commentTotal = maxOf(result.page.comments.total, result.page.comments.comments.size)
-        state = GeniusRows.page(track, result, zone())
+        val video = YouTubeVideo.idOf(result.page.song.youtubeUrl)
+        state = GeniusRows.page(track, result, zone()).copy(youtube = video?.let { YouTubeRows.loading(YouTubeVideo.watchUrl(it)) })
+        loadYouTube()
+    }
+
+    /** The video's comments into YOUTUBE COMMENTS, or the hint without a key. After the page, which names the video. */
+    private fun loadYouTube() {
+        val shown = state.youtube ?: return
+        val video = YouTubeVideo.idOf(shown.videoUrl) ?: return
+        val key = youtubeKey()
+        tube?.cancel()
+        if (youtube == null || key == null) {
+            state = state.copy(youtube = YouTubeRows.noKey(shown.videoUrl))
+            return
+        }
+
+        val id = songId
+        state = state.copy(youtube = YouTubeRows.loading(shown.videoUrl))
+        tube = scope.launch {
+            val section = try {
+                YouTubeRows.shown(shown.videoUrl, youtube.mostLiked(video, key), zone())
+            } catch (e: YouTubeException) {
+                YouTubeRows.failed(shown.videoUrl, e)
+            }
+            if (songId == id) state = state.copy(youtube = section)
+        }
     }
 
     private fun restart() {
         job?.cancel()
         more?.cancel()
+        tube?.cancel()
         job = null
         more = null
+        tube = null
         songId = null
         nextCommentPage = null
         commentTotal = 0

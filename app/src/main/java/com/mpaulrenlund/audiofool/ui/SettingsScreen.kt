@@ -58,6 +58,7 @@ import com.mpaulrenlund.audiofool.history.Listens
 import com.mpaulrenlund.audiofool.settings.MusicFolder
 import com.mpaulrenlund.audiofool.theme.LocalAppTheme
 import com.mpaulrenlund.audiofool.theme.tokenSurface
+import com.mpaulrenlund.audiofool.youtube.YouTubeSetup
 
 /** What Settings can ask for. */
 class SettingsActions(
@@ -72,10 +73,11 @@ class SettingsActions(
 class FolderLine(val folder: MusicFolder, val name: String, val unavailable: Boolean)
 
 /**
- * Settings (spec 4.5): Appearance, Playback, Music folders and History Sync.
+ * Settings (spec 4.5): Appearance, Playback, Music folders, History Sync and YouTube.
  * [readout] is the output readout (spec 6.3); Bit-Perfect's row is the BP
  * button's setting ([bitPerfect]), greyed out in the same cases
- * ([bitPerfectGreyed]). [sync] is History Sync's state (2026-12-02). [scanText] is what
+ * ([bitPerfectGreyed]). [sync] is History Sync's state (2026-12-02); [youtube] the
+ * YouTube key's (2026-12-09). [scanText] is what
  * the Music folders header says of a scan, left of its refresh button (0.7.0).
  */
 @Composable
@@ -87,10 +89,12 @@ fun SettingsScreen(
     bitPerfectGreyed: Boolean = false,
     sync: Listens.SyncStatus = Listens.SyncStatus(),
     syncActions: HistorySyncActions = HistorySyncActions(),
+    youtube: YouTubeSetup.Status = YouTubeSetup.Status(),
+    youtubeActions: YouTubeActions = YouTubeActions(),
     nowMs: Long = System.currentTimeMillis(),
     zone: ZoneId = ZoneId.systemDefault(),
     scanText: String? = null,
-    /** ThemeLab sets it to see the end of the History Sync form. */
+    /** ThemeLab sets it to see the end of the History Sync and YouTube forms. */
     scroll: ScrollState = rememberScrollState(),
 ) {
     val t = LocalAppTheme.current
@@ -138,6 +142,7 @@ fun SettingsScreen(
             )
         }
         Panel("History Sync") { HistorySyncPanel(sync, syncActions, nowMs, zone) }
+        Panel("YouTube") { YouTubePanel(youtube, youtubeActions) }
     }
 }
 
@@ -230,6 +235,91 @@ private fun SetUpForm(status: Listens.SyncStatus, actions: HistorySyncActions) {
         }
     }
 }
+
+/** What the YouTube panel can ask for (spec 4.5). */
+class YouTubeActions(
+    val startSettingUp: () -> Unit = {},
+    val save: (key: String) -> Unit = {},
+    val cancel: () -> Unit = {},
+    val remove: () -> Unit = {},
+    /** Google Cloud's page in the browser: the API to turn on, or a new key. */
+    val openLink: (String) -> Unit = {},
+)
+
+/**
+ * YouTube (spec 4.5, 2026-12-09): the key the Genius screen's YOUTUBE COMMENTS need, in
+ * History Sync's shape. The dot and the status, and Set Up or Remove Key; Set Up opens
+ * the key field in the panel.
+ */
+@Composable
+private fun YouTubePanel(status: YouTubeSetup.Status, actions: YouTubeActions) {
+    val t = LocalAppTheme.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = t.dp("settings.rowPaddingX"), vertical = t.dp("settings.rowPaddingY"))
+            .heightIn(min = t.dp("settings.rowMinHeight")),
+        horizontalArrangement = Arrangement.spacedBy(t.dp("settings.rowGap")),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(t.dp("settings.dotGap")), verticalAlignment = Alignment.CenterVertically) {
+            StatusDot(if (status.setUp) "color.status.lastFmDot" else "color.status.lastFmOff")
+            Line(
+                if (status.setUp) YOUTUBE_ON else YOUTUBE_OFF,
+                t.text("settings.statusTextSize", "color.text.primary"),
+                // Three lines, so a large font size still reads it whole beside the chip.
+                maxLines = 3,
+            )
+        }
+        when {
+            status.settingUp -> {}
+            status.setUp -> ChipButton("Remove Key", onClick = actions.remove)
+            else -> ChipButton("Set Up", onClick = actions.startSettingUp)
+        }
+    }
+    if (status.settingUp) YouTubeKeyForm(status, actions)
+}
+
+/**
+ * The key: a YouTube Data API v3 key from the user's own Google Cloud project. Held only
+ * while the form shows (not in saved state), drawn as dots, checked with YouTube, then
+ * kept encrypted on this phone; never shown again.
+ */
+@Composable
+private fun YouTubeKeyForm(status: YouTubeSetup.Status, actions: YouTubeActions) {
+    val t = LocalAppTheme.current
+    var key by remember { mutableStateOf("") }
+    val canSave = key.isNotBlank() && !status.checking
+    val save = { actions.save(key) }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = t.dp("settings.rowPaddingX"), end = t.dp("settings.rowPaddingX"), bottom = t.dp("form.formPaddingBottom")),
+        verticalArrangement = Arrangement.spacedBy(t.dp("form.formGap")),
+    ) {
+        val message = t.text("form.messageSize", "color.text.secondary")
+        Line(
+            "The comments come through a YouTube Data API key of yours, free from Google Cloud: turn the API on in a project, then make an API key there. The key is kept on this phone, encrypted.",
+            message,
+            maxLines = 6,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(t.dp("form.buttonGap"))) {
+            ChipButton("Turn On the API", onClick = { actions.openLink(YouTubeSetup.API_URL) })
+            ChipButton("New Key", onClick = { actions.openLink(YouTubeSetup.NEW_KEY_URL) })
+        }
+        if (status.formError != null) Line(status.formError, t.text("form.messageSize", "color.text.primary"), maxLines = 4)
+        FormField("Key", key, null, KeyboardType.Password, ImeAction.Done, hidden = true, onDone = save.takeIf { canSave }) { key = it.trim() }
+        ButtonRow {
+            if (status.checking) Line("Checking…", message, Modifier.weight(1f))
+            ChipButton("Cancel", onClick = actions.cancel.takeUnless { status.checking })
+            ChipButton("Save", onClick = save.takeIf { canSave })
+        }
+    }
+}
+
+/** The YouTube panel's status line. */
+const val YOUTUBE_OFF = "Not set up: Genius shows no YouTube comments."
+const val YOUTUBE_ON = "Set up: Genius shows YouTube comments."
 
 /** GitHub's pages for a new repository and a new fine-grained token: the desktop's `HistorySyncViewModel`'s. */
 const val NEW_REPOSITORY_URL = "https://github.com/new"

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +32,8 @@ import com.mpaulrenlund.audiofool.genius.GeniusEntry
 import com.mpaulrenlund.audiofool.genius.GeniusRows
 import com.mpaulrenlund.audiofool.genius.GeniusState
 import com.mpaulrenlund.audiofool.genius.LinkedText
+import com.mpaulrenlund.audiofool.genius.YouTubeRows
+import com.mpaulrenlund.audiofool.genius.YouTubeSection
 import com.mpaulrenlund.audiofool.theme.AppTheme
 import com.mpaulrenlund.audiofool.theme.LocalAppTheme
 
@@ -41,8 +44,12 @@ class GeniusActions(
     /** A note that offers it ("Tap to try again."): whatever failed, asked again. */
     val retry: () -> Unit = {},
     val showMoreComments: () -> Unit = {},
-    /** "Open on Genius", or a web address in the text: the browser. */
+    /** "Open on Genius", "Open on YouTube", or a web address in the text: the browser (or the site's app). */
     val openUrl: (String) -> Unit = {},
+    /** YOUTUBE COMMENTS' "Tap to try again.". */
+    val retryYouTube: () -> Unit = {},
+    /** YOUTUBE COMMENTS' hint, or a key YouTube turned down: Settings, where the key goes. */
+    val openSettings: () -> Unit = {},
 )
 
 /**
@@ -50,8 +57,9 @@ class GeniusActions(
  * window (session 75) as a screen, in its one column. The library's own song at the
  * top, drawn as the Album screen's header ([album] gives the cover), with "Open on
  * Genius" once a page is loaded; then, each only when Genius has something for it,
- * ABOUT, QUESTIONS & ANSWERS, ANNOTATIONS, CREDITS, CONNECTIONS and COMMENTS. With no
- * match, CLOSEST ON GENIUS offers the nearest results. Looking it up, a failure and
+ * ABOUT, QUESTIONS & ANSWERS, ANNOTATIONS, CREDITS, CONNECTIONS and COMMENTS, then
+ * YOUTUBE COMMENTS where Genius links a video (2026-12-09). With no match, CLOSEST ON
+ * GENIUS offers the nearest results. Looking it up, a failure and
  * the parts Genius didn't send are a GENIUS panel's row, as Listening History's are.
  * Web addresses in the text are links. Built from Statistics' and the album header's
  * parts; no new colours.
@@ -105,6 +113,47 @@ fun GeniusScreen(state: GeniusState, album: Album?, actions: GeniusActions, scro
                     }
                 }
             }
+        }
+        state.youtube?.let { YouTubeComments(it, actions) }
+    }
+}
+
+/**
+ * YOUTUBE COMMENTS (2026-12-09, the user's request), after Genius's own: the 20
+ * most-liked of the video's top comments, drawn as COMMENTS is, "Top 20" ("3 comments"
+ * with fewer) at the right of the header; or a note in their place (Genius's note row:
+ * the hint to add a key, a tap opening Settings; loading; why not). "Open on YouTube" at
+ * the end.
+ */
+@Composable
+private fun YouTubeComments(section: YouTubeSection, actions: GeniusActions) {
+    val t = LocalAppTheme.current
+    // A note, not a button, as COMMENTS' count: it keeps the label's own end padding.
+    val count: (@Composable RowScope.() -> Unit)? = if (section.count.isEmpty()) null else {
+        {
+            Line(
+                section.count,
+                t.text("genius.figureSize", "color.text.muted"),
+                Modifier.padding(end = t.dp("panel.headerPaddingX") - t.dp("panel.headerActionPaddingEnd")),
+            )
+        }
+    }
+    Panel("YouTube Comments", headerAction = count) {
+        section.note?.let { note ->
+            val tap = when {
+                note.retry -> actions.retryYouTube
+                section.toSettings -> actions.openSettings
+                else -> null
+            }
+            SettingRow(note.text, note.detail, onClick = tap)
+        }
+        Section {
+            for (e in section.comments) Entry(e, actions.openUrl)
+            Line(
+                YouTubeRows.OPEN,
+                linkStyle(t, "genius.bodySize"),
+                Modifier.tappable(RoundedCornerShape(t.radius("radius.row"))) { actions.openUrl(section.videoUrl) },
+            )
         }
     }
 }

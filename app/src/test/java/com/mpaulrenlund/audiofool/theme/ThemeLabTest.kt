@@ -319,6 +319,31 @@ class ThemeLabTest {
                 scroll = rememberScrollState(Int.MAX_VALUE),
             )
         }
+        // YouTube (spec 4.5, 2026-12-09): a key saved; Set Up tapped (the key field); and a key YouTube turned down.
+        shoot(device, "settings-youtube") {
+            SettingsScreen(
+                folders = listOf(FolderLine(MusicFolder(ThemeLabFixtures.INTERNAL), "Internal storage · Music", unavailable = false)),
+                actions = SettingsActions(),
+                youtube = com.mpaulrenlund.audiofool.youtube.YouTubeSetup.Status(setUp = true),
+                scroll = rememberScrollState(Int.MAX_VALUE),
+            )
+        }
+        shoot(device, "settings-youtube-setup") {
+            SettingsScreen(
+                folders = listOf(FolderLine(MusicFolder(ThemeLabFixtures.INTERNAL), "Internal storage · Music", unavailable = false)),
+                actions = SettingsActions(),
+                youtube = com.mpaulrenlund.audiofool.youtube.YouTubeSetup.Status(settingUp = true),
+                scroll = rememberScrollState(Int.MAX_VALUE),
+            )
+        }
+        shoot(device, "settings-youtube-setup-failed") {
+            SettingsScreen(
+                folders = listOf(FolderLine(MusicFolder(ThemeLabFixtures.INTERNAL), "Internal storage · Music", unavailable = false)),
+                actions = SettingsActions(),
+                youtube = com.mpaulrenlund.audiofool.youtube.YouTubeSetup.Status(settingUp = true, formError = "YouTube didn't accept the key."),
+                scroll = rememberScrollState(Int.MAX_VALUE),
+            )
+        }
         shoot(device, "settings-history-setup-failed") {
             val refused = "GitHub didn't accept the token. It may have expired: make a new one."
             SettingsScreen(
@@ -408,6 +433,17 @@ class ThemeLabTest {
         }
         // A page without the comments Genius didn't send.
         shoot(device, "genius-missing") { GeniusScreen(ThemeLabFixtures.genius(missing = listOf("comments")), album, GeniusActions()) }
+        // YOUTUBE COMMENTS (2026-12-09) without a key: the hint pointing to Settings; and a failure.
+        shoot(device, "genius-youtube-no-key") {
+            GeniusScreen(ThemeLabFixtures.genius(youtube = ThemeLabFixtures.youtube(hasKey = false)), album, GeniusActions(), rememberScrollState(Int.MAX_VALUE))
+        }
+        shoot(device, "genius-youtube-failed") {
+            val failed = com.mpaulrenlund.audiofool.genius.YouTubeRows.failed(
+                ThemeLabFixtures.GENIUS_VIDEO,
+                com.mpaulrenlund.audiofool.core.youtube.YouTubeException("The key's YouTube requests for today are used up.", com.mpaulrenlund.audiofool.core.youtube.YouTubeException.Problem.Quota),
+            )
+            GeniusScreen(ThemeLabFixtures.genius(youtube = failed), album, GeniusActions(), rememberScrollState(Int.MAX_VALUE))
+        }
 
         // Lyrics (spec 5.5, no mockup): made-up timed lyrics at 2:18, the line being sung in a
         // deep red cover's colour, then with no cover (the theme's); plain lyrics; each note.

@@ -11,6 +11,15 @@ both test lists as they stood at 0.5.1, with every result the user reported.
 
 ## From HANDOFF.md
 
+### Moved out of HANDOFF.md on 2026-12-09 (YouTube comments)
+
+The 0.27.0, 0.26.1 and 0.26.0 bullets from *Starting the next session*, as they stood:
+
+- **Before it: 0.27.0** (78): the volume keys set the Cast device's volume (spec 6.6); unseen by the
+  user (do the keys reach the soundbar locked or with another app in front?).
+- **Before it:** 0.26.1 (77, Play On's drop fix; Open bugs, below) and 0.26.0 (76, **Play On**,
+  Google Cast, spec 6.6; never met a real Cast device yet): `design/progress.md`.
+
 ### Moved out of HANDOFF.md on 2026-12-08 (the built-in equalizer)
 
 The 0.26.1 and 0.26.0 bullets from *Starting the next session*, as they stood:
