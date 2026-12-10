@@ -91,7 +91,7 @@ Playback, as the emulator shows it (release builds too):
   (a made-up bit-perfect mixer, never sent to Android) → off; not saved. With USB and BP on,
   a 24/96 FLAC opens "(BitPerfect)" and the DFF opens as DoP at 176.4 kHz. The logcat
   `opened` lines end with the path and the route.
-- The logo button is at (74, 137) in device pixels; the Debug screen is the last row of
+- The logo button is at (1006, 137) in device pixels (at the right since 2026-11-10); the Debug screen is the last row of
   Statistics (swipe up three times), and its Pretend row ends the Playback panel. Too many BACKs leave the app, and the next tap
   lands on the home screen.
 
