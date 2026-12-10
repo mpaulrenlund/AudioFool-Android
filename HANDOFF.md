@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-10 (0.30.2, the code review's quick cleanup with R8, published; 0.28.0 to 0.30.2 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-10 (0.30.2, the code review's quick cleanup with R8, published; 0.28.0 to 0.30.2 untried on the phones; UI/UX finding 4, Light contrast, built after it and not yet released). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -27,12 +27,15 @@ listed under *Other docs* at the end: read each only when the work touches it.
   **YouTube comments** on the Genius screen with the user's own key; never seen for real), 0.29.1
   (81), 0.29.0 (80), 0.28.0 (79, **the built-in equalizer**). Older, and what is left of each:
   `design/progress-archive.md`, *Moved out of HANDOFF.md on 2026-12-10*.
+- **Built since 0.30.2, not released: UI/UX finding 4, Light contrast on the window** (decision of
+  2026-12-10, the third, in `design/progress.md`; spec §2 *On the window*): mobile `color.onWindow.*`
+  for text and the seekbar straight on the window grey: darker in Light (4.5:1), Dark unchanged.
 - **Next build:** 0.30.3 for fixes, 0.31.0 for new features (confirm the number with the user);
   **versionCode 85**. The emulator has 0.30.2, the EQ off, no YouTube key. ThemeLab's menu pictures
   use a fixed "0.7.0", so a bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
-  went out in 0.23.3; next on its roadmap: 3, 4, 5 (and 9, 10, 11). Mark each one built there with its version.
+  went out in 0.23.3, 4 is built (next build); next on its roadmap: 3, 5 (and 9, 10, 11). Mark each one built there with its version.
 - **Code review (2026-12-09): `design/code-review-2026-12-09.md`**. Its bugs went out in 0.30.1,
   its quick cleanup and decisions 1–4 are done since. Open, for the user to pick: a few risks
   (Play On's Wi-Fi lock first), the cleanup's leftovers, refactors, docs drift, Git LFS (not

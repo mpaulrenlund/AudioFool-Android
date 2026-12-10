@@ -5,6 +5,12 @@
     "bpLabel": {
       "on":  { "light": "#15786C", "dark": "#3DDC84" },
       "off": { "light": "#B3261E", "dark": "#FF5A5F" }
+    },
+    "$onWindowNote": "Text and the seekbar where they sit straight on the window (window.bg), not on a panel (2026-12-10, UI/UX review finding 4, the user's go-ahead). The desktop's Light colours were picked for its panels: on Light's window grey #BAB7B3 accent.playback is 2.67:1, accent.blue 3.98, text.muted 4.34, under WCAG AA's 4.5. The Light values here are those colours made just dark enough: playback 4.65 (the cover's colour is fitted to it in Light for Now Playing's artist name, the seekbar's played part and the Lyrics line being sung; Play/Pause and the other buttons keep accent.playback on their faces), blue 4.61, muted 4.62. The Dark values are the desktop's own Dark colours unchanged (accent.playback, accent.blue, text.muted): Dark passed every pair.",
+    "onWindow": {
+      "playback": { "light": "#0E5048", "dark": "#4C8DFF" },
+      "blue":     { "light": "#004888", "dark": "#A9C8FF" },
+      "muted":    { "light": "#4A4744", "dark": "#8C93A0" }
     }
   },
   "font": {

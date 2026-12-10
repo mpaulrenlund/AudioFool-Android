@@ -65,8 +65,9 @@ class LyricsActions(
  * phone's own: the desktop has no lyrics), from Now Playing's Lyrics button, under the heart. The song
  * playing's title over "Artist · Album" (Analyze's header), then its lyrics. Timed
  * lyrics light the line being sung in the cover's colour (the user's call: the
- * seekbar's and Play/Pause's, `accent.playback` without a cover), a little larger;
- * lines sung are `text.muted`, lines to come `text.secondary`. The list keeps the
+ * seekbar's and Play/Pause's, `accent.playback` without a cover; both fitted to
+ * `onWindow.playback`, darker in Light, since 2026-12-10), a little larger;
+ * lines sung are `onWindow.muted` (`text.muted` until 2026-12-10), lines to come `text.secondary`. The list keeps the
  * line being sung `lyrics.anchor` of the way down, and a finger's scroll stops that
  * for `lyrics.followAgainMs`. A tap on a timed line seeks there. Lyrics with no
  * timing are shown as written, in `text.primary`. Under them, where they came
@@ -99,7 +100,7 @@ private fun Header(track: Track?) {
     ) {
         Line(track?.displayTitle ?: "Lyrics", t.text("analysis.titleSize", "color.text.heading", weight = t.number("analysis.titleWeight").toInt()))
         val subtitle = track?.let(LyricsRows::subtitle).orEmpty()
-        if (subtitle.isNotEmpty()) Line(subtitle, t.text("analysis.subtitleSize", "color.text.muted"), maxLines = 2)
+        if (subtitle.isNotEmpty()) Line(subtitle, t.text("analysis.subtitleSize", "color.text.muted").copy(color = t.mobileColor("color.onWindow.muted")), maxLines = 2)
     }
 }
 
@@ -147,9 +148,11 @@ private fun LyricLines(lyrics: Lyrics, track: Track, nowPlaying: NowPlaying, see
     }
 
     val main = rememberCoverColor(track)
-    val accent = remember(t, main) { main?.let { t.coverAccent(it) } }
-    val lit = accent?.toCompose() ?: t.color("color.accent.playback")
-    val sung = t.color("color.text.muted")
+    // Fitted to `onWindow.playback`, as Now Playing's artist name: darker in Light, to read on the
+    // window's grey (2026-12-10, UI/UX finding 4); lines sung likewise `onWindow.muted`.
+    val accent = remember(t, main) { main?.let { t.coverAccentOnWindow(it) } }
+    val lit = accent?.toCompose() ?: t.mobileColor("color.onWindow.playback")
+    val sung = t.mobileColor("color.onWindow.muted")
     val coming = t.color("color.text.secondary")
     val untimed = t.color("color.text.primary")
     val change = t.number("lyrics.changeMs").toInt()
@@ -210,7 +213,7 @@ private fun LyricLines(lyrics: Lyrics, track: Track, nowPlaying: NowPlaying, see
             item {
                 Line(
                     LyricsRows.source(lyrics),
-                    t.text("lyrics.sourceSize", "color.text.muted"),
+                    t.text("lyrics.sourceSize", "color.text.muted").copy(color = t.mobileColor("color.onWindow.muted")),
                     Modifier.padding(horizontal = t.dp("lyrics.paddingX")).padding(top = t.dp("lyrics.sourceTop")),
                     maxLines = 2,
                 )

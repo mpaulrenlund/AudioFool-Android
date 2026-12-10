@@ -75,7 +75,7 @@ fun ListeningHistoryScreen(
  * The period the page covers: the phone's six short words (the user's call, 2026-12-02:
  * 1W · 1M · 3M · YTD · 2025 · All) in equal slots, so the row doesn't shift when the
  * choice moves. As the desktop's switch: the chosen one in `text.heading` at the dialogs'
- * emphasis weight, the rest `text.muted`.
+ * emphasis weight, the rest `onWindow.muted` (`text.muted` until 2026-12-10).
  */
 @Composable
 private fun PeriodSwitch(chosen: HistoryPeriod, labels: List<String>, choose: (HistoryPeriod) -> Unit) {
@@ -97,7 +97,11 @@ private fun PeriodSwitch(chosen: HistoryPeriod, labels: List<String>, choose: (H
                         "listeningHistory.periodTextSize",
                         if (on) "color.text.heading" else "color.text.muted",
                         weight = if (on) t.desktopNumber("dialog.emphasisWeight").toInt() else 400,
-                    ).copy(textAlign = TextAlign.Center),
+                    ).copy(
+                        // On the window, not a panel: `onWindow.muted` (2026-12-10, UI/UX finding 4).
+                        color = if (on) t.color("color.text.heading") else t.mobileColor("color.onWindow.muted"),
+                        textAlign = TextAlign.Center,
+                    ),
                 )
             }
         }

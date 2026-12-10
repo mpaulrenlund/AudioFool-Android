@@ -278,8 +278,8 @@ fun AlbumsScreen(
         topBar = {
             TopBar(t.dp("topBar.paddingStart"), t.dp("topBar.paddingEnd"), t.dp("topBar.gap")) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(t.dp("borderWidth"))) {
-                    Line(artist?.name ?: artistName, t.text("topBar.titleSize", "color.accent.blue", weight = t.number("topBar.titleWeight").toInt()))
-                    Line(artist?.albumCountDisplay ?: "", t.text("topBar.subtitleSize", "color.text.muted"))
+                    Line(artist?.name ?: artistName, t.text("topBar.titleSize", "color.accent.blue", weight = t.number("topBar.titleWeight").toInt()).copy(color = t.mobileColor("color.onWindow.blue")))
+                    Line(artist?.albumCountDisplay ?: "", t.text("topBar.subtitleSize", "color.text.muted").copy(color = t.mobileColor("color.onWindow.muted")))
                 }
                 SearchButton(actions)
             }
@@ -353,7 +353,7 @@ fun AlbumScreen(artistName: String, title: String, browse: Browse, actions: AppA
     ScreenFrame(
         topBar = {
             TopBar(t.dp("topBar.paddingStart"), t.dp("topBar.paddingEnd"), t.dp("topBar.gap")) {
-                Line(artistName, t.text("topBar.parentLabelSize", "color.text.muted"), Modifier.weight(1f))
+                Line(artistName, t.text("topBar.parentLabelSize", "color.text.muted").copy(color = t.mobileColor("color.onWindow.muted")), Modifier.weight(1f))
                 SearchButton(actions)
             }
         },
@@ -498,7 +498,7 @@ fun PlaylistScreen(shown: ShownPlaylist?, browse: Browse, actions: AppActions) {
     ScreenFrame(
         topBar = {
             TopBar(t.dp("topBar.paddingStart"), t.dp("topBar.paddingEnd"), t.dp("topBar.gap")) {
-                Line("Playlists", t.text("topBar.parentLabelSize", "color.text.muted"), Modifier.weight(1f))
+                Line("Playlists", t.text("topBar.parentLabelSize", "color.text.muted").copy(color = t.mobileColor("color.onWindow.muted")), Modifier.weight(1f))
                 SearchButton(actions)
             }
         },

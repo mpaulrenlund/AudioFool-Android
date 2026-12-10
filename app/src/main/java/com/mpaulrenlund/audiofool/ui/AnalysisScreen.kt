@@ -141,7 +141,7 @@ private fun Header(track: Track, claim: QualityClaim) {
         verticalArrangement = Arrangement.spacedBy(t.dp("analysis.headerLineGap")),
     ) {
         Line(track.displayTitle, t.text("analysis.titleSize", "color.text.heading", weight = t.number("analysis.titleWeight").toInt()))
-        Line(subtitle, t.text("analysis.subtitleSize", "color.text.muted"), maxLines = 2)
+        Line(subtitle, t.text("analysis.subtitleSize", "color.text.muted").copy(color = t.mobileColor("color.onWindow.muted")), maxLines = 2)
     }
 }
 
@@ -306,7 +306,7 @@ private fun OpinionText(done: AnalysisState.Done, claim: QualityClaim) {
         BasicText(
             facts(done.analysis, done.opinion, claim),
             Modifier.padding(top = t.dp("analysis.factsTop") - t.dp("analysis.findingGap")),
-            t.text("analysis.factsSize", "color.text.muted"),
+            t.text("analysis.factsSize", "color.text.muted").copy(color = t.mobileColor("color.onWindow.muted")),
         )
     }
 }

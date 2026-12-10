@@ -239,6 +239,9 @@ fun NowPlayingScreen(
         val cover = shownCover(track, art, coverForPictures)
         // Fitted to the theme as it is now, not kept from the last one: a theme switch gives the other theme's.
         val accent = remember(t, cover?.color) { cover?.color?.let { t.coverAccent(it) } }
+        // The same colour fitted to `onWindow.playback` for what sits on the window (the artist's
+        // name, the seekbar): darker in Light, to read on its grey (2026-12-10, UI/UX finding 4).
+        val onWindow = remember(t, cover?.color) { cover?.color?.let { t.coverAccentOnWindow(it) } }
 
         WindowBackground(t, Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(barInsets().only(WindowInsetsSides.Vertical))) {
@@ -249,12 +252,12 @@ fun NowPlayingScreen(
                     ) {
                         BigArt(nowPlaying, art, cover, actions, appActions, version, artMenuForPictures, playOnListForPictures)
                     }
-                    TitleBlock(track, accent, actions)
+                    TitleBlock(track, onWindow, actions)
                 }
                 Spacer(Modifier.weight(aboveWeight))
                 Column(Modifier.onGloballyPositioned { seekBounds = it.boundsInWindow() }.padding(horizontal = padX)) {
                     track?.let { Quality(nowPlaying, it, actions.analyze) }
-                    Seekbar(nowPlaying, actions.seek, t.dp("nowPlaying.waveformHeight") + waveformGrowth, accent, scrubForPictures)
+                    Seekbar(nowPlaying, actions.seek, t.dp("nowPlaying.waveformHeight") + waveformGrowth, onWindow, scrubForPictures)
                 }
                 Spacer(Modifier.weight(belowWeight + (aboveWeight - belowWeight) * evenness))
                 Controls(nowPlaying, actions, screenHeight, accent)
@@ -262,7 +265,7 @@ fun NowPlayingScreen(
                 // A tap opens the audio path panel (spec 6.5; 2026-11-23, the user's request), the press shown as the quality line's.
                 Line(
                     nowPlaying.readout,
-                    t.text("nowPlaying.outputSize", "color.text.muted").copy(textAlign = TextAlign.Center),
+                    t.text("nowPlaying.outputSize", "color.text.muted").copy(color = t.mobileColor("color.onWindow.muted"), textAlign = TextAlign.Center),
                     Modifier
                         .fillMaxWidth()
                         .padding(start = padX, end = padX, bottom = t.dp("nowPlaying.outputBottom") + readoutLift)
@@ -573,7 +576,8 @@ private class AtFinger(private val at: IntOffset, private val room: Int, private
 /**
  * Title, artist and album, left-aligned, the full width (the track count "3 / 10" sat
  * right of the title until 2026-11-11; it is on the quality line now, [Quality]). The artist's name is in the seekbar's and Play/Pause's colour (2026-11-11, the
- * user's call): the cover's ([accent]), or `accent.playback` without one. Up to then it was
+ * user's call): the cover's ([accent]), or `accent.playback` without one, both as `onWindow.playback` fits
+ * them to read on the window (darker in Light, 2026-12-10, UI/UX finding 4). Up to then it was
  * the cover's colour fitted to `accent.blue`, and `accent.blue` without one. A tap on
  * the artist's name opens that artist's albums, a tap on the album's name the album with the song chosen (spec 5); each shows the press, as a
  * row does. A sideways drag across them still skips.
@@ -598,6 +602,7 @@ private fun TitleBlock(track: Track?, accent: ThemeColor?, actions: NowPlayingAc
             Modifier.tappable(lineShape, "Genius", track?.let { { actions.genius(it) } }),
         )
         val artistStyle = t.text("nowPlaying.artistSize", "color.accent.playback", weight = t.number("nowPlaying.artistWeight").toInt())
+            .copy(color = t.mobileColor("color.onWindow.playback"))
         Line(
             track?.let { it.artist.ifBlank { it.groupingArtist } } ?: "",
             if (accent != null) artistStyle.copy(color = accent.toCompose()) else artistStyle,
@@ -644,7 +649,8 @@ private fun Quality(nowPlaying: NowPlaying, track: Track, analyze: (Track) -> Un
  * The waveform seekbar (spec 5): full width, [height] tall (`waveformHeight`, more
  * with spare height), the track's waveform as one filled shape mirrored about the
  * middle line (0.2.4, the user's call; 96 hard-edged bars before), the played part
- * in the cover's colour ([accent]; `slider.seekFill` without one), the rest
+ * in the cover's colour ([accent], fitted to `onWindow.playback`, darker in Light since 2026-12-10;
+ * `onWindow.playback` without one, `slider.seekFill` until then), the rest
  * `slider.track`, split at the exact place so it
  * glides while playing. Until the waveform is ready, a flat bar `waveformFloor` high. Drag or tap to seek; the bar follows
  * the finger and the seek happens on letting go. While a finger drags it, the time
@@ -667,7 +673,7 @@ private fun Seekbar(nowPlaying: NowPlaying, seek: (Long) -> Unit, height: Dp, ac
     val position = if (ticking) ticked else nowPlaying.positionMs()
     val fraction = dragging ?: if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
     val floor = t.dp("nowPlaying.waveformFloor")
-    val played = accent?.toCompose() ?: t.color("color.slider.seekFill")
+    val played = accent?.toCompose() ?: t.mobileColor("color.onWindow.playback")
     val rest = t.color("color.slider.track")
     val levels = nowPlaying.waveform
     val shape = remember(levels) { WaveShape(levels) }
@@ -722,8 +728,9 @@ private fun Seekbar(nowPlaying: NowPlaying, seek: (Long) -> Unit, height: Dp, ac
     }
     val shown = if (dragging != null) (fraction * duration).toLong() else position
     Row(Modifier.fillMaxWidth().padding(top = t.dp("nowPlaying.timesTop")), horizontalArrangement = Arrangement.SpaceBetween) {
-        Line(Display.time(shown), t.text("nowPlaying.timeSize", "color.text.muted"))
-        Line(Display.time(duration), t.text("nowPlaying.timeSize", "color.text.muted"))
+        val times = t.text("nowPlaying.timeSize", "color.text.muted").copy(color = t.mobileColor("color.onWindow.muted"))
+        Line(Display.time(shown), times)
+        Line(Display.time(duration), times)
     }
 }
 

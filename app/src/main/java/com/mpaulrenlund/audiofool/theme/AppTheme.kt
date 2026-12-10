@@ -56,13 +56,27 @@ class AppTheme(val isDark: Boolean, val tokens: AppTokens) {
      * grey is `nowPlaying.coverAccent.greyOnDark` light on Dark (2026-11-11). Worked
      * out from the theme each time, as any colour is: a theme switch gives the other theme's.
      */
-    fun coverAccent(main: Int, standsInFor: String = "color.accent.playback"): ThemeColor {
+    fun coverAccent(main: Int, standsInFor: String = "color.accent.playback"): ThemeColor =
+        fitCover(main, themeColor(standsInFor).argb)
+
+    /**
+     * [coverAccent] for what sits straight on the window rather than on a panel or a
+     * button's face: Now Playing's artist name and the seekbar's played part, and the
+     * Lyrics line being sung. Fitted to `onWindow.playback` (mobile), which in Light is
+     * `accent.playback` made dark enough to read on the window grey (2026-12-10, UI/UX
+     * review finding 4) and in Dark is `accent.playback` itself, so Dark is as before.
+     */
+    fun coverAccentOnWindow(main: Int): ThemeColor = fitCover(main, mobileThemeColor("color.onWindow.playback").argb)
+
+    private fun fitCover(main: Int, anchor: Int): ThemeColor {
         val argb = CoverColor.accent(
-            main, themeColor(standsInFor).argb, isDark, number("nowPlaying.coverAccent.lightnessRange"),
+            main, anchor, isDark, number("nowPlaying.coverAccent.lightnessRange"),
             greyOnDark = number("nowPlaying.coverAccent.greyOnDark"),
         )
         return ThemeColor(a = 0xFF, r = (argb shr 16) and 0xFF, g = (argb shr 8) and 0xFF, b = argb and 0xFF)
     }
+
+    private fun mobileThemeColor(path: String): ThemeColor = tokens.mobile.color("$path.${if (isDark) "dark" else "light"}")
 
     fun shadow(path: String): List<ShadowLayer> = palette.shadow(path)
 

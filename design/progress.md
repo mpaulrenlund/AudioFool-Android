@@ -100,6 +100,33 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-10, not yet released (the next build): **UI/UX review finding 4, Light contrast on the
+window** (the user's pick from the outstanding list, and "Yes, build it" to the plan, the seekbar
+included). In Light, text and the seekbar that sit straight on the window grey (#BAB7B3) were under
+WCAG AA: `accent.playback` 2.67:1 (Now Playing's artist name, the seekbar's played part, the Lyrics
+line being sung; the cover's colour was fitted to it, so the same), `accent.blue` 3.98 (an artist's
+albums' top-bar name), `text.muted` 4.34. The desktop colour files can't change, so:
+- **Mobile `color.onWindow`** (`mobile-tokens.json`): `playback` #0E5048 (4.65), `blue` #004888
+  (4.61), `muted` #4A4744 (4.62) in Light; in Dark the desktop's own `accent.playback`,
+  `accent.blue`, `text.muted`, so Dark doesn't change. Spec §2, *On the window*.
+- **The cover's colour** for those three is fitted to `onWindow.playback`
+  (`AppTheme.coverAccentOnWindow`): in Light a shade darker than Play/Pause's, the same hue (my
+  plan, the user's OK). Play/Pause, Shuffle, Previous/Next, the mini player and everything in a panel
+  keep their colours. Spec §5, *Cover colour*.
+- **Where**: Now Playing (artist, seekbar, times, readout), Lyrics (lit line, lines sung, source,
+  subtitle), Analyze (subtitle, the notes under the spectrum), the top bars of an artist's albums
+  (name, count), an album and a playlist (parent label), Listening History's period switch. Looked
+  through every `text.muted` and `accent.blue`: the rest are in panels or on button faces.
+- **`OnWindowContrastTest`**: the three pairs at 4.5 in both themes, Dark equal to the desktop's,
+  every cover hue (5° steps, 3 saturations × 3 brightnesses, and the greys) at 4.5 on the window in
+  both themes, and in Light the played part at 3:1 against the rest. All pass.
+- **Pictures**: 98 of 488 re-recorded (49 per size): the screens above and the token sheet (three
+  new rows, Light and Dark); every other Dark picture byte-identical. On Now Playing only the
+  artist, waveform, times and readout bands changed; the controls row not at all.
+- Left as it is: the seekbar's unplayed part against the window stays 1.16 (a darker one would cost
+  the played part its 3:1). In Lyrics the lines sung (#4A4744) and to come (#3E3B38) are a little
+  closer than before; not changed unasked.
+
 2026-12-10, 0.30.2 (versionCode 84; released the same day as pre-release [`v0.30.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.2), the user took the number and the notes as shown): **the code
 review's quick cleanup and its four decisions** (the user's pick: "We can move forward with
 cleaning these up, too"). Nothing on screen changes: the 488 pictures are unchanged. What was done
@@ -2005,6 +2032,15 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### Light contrast on the window (next build; UI/UX finding 4)
+
+- [ ] **In Light, Now Playing** in daylight: the artist's name and the seekbar's played part are a
+  darker shade of the cover's colour than Play/Pause, and read easily on the grey; the times and
+  the readout line too. A song with a light, bright cover (yellow, pale blue) is the case to try.
+- [ ] **In Light, Lyrics** with timed lyrics: the line being sung stands out; the lines sung are
+  still clearly greyed.
+- [ ] **Dark** looks exactly as before.
+
 ### The quick cleanup, with R8 (from 0.30.2)
 
 R8 shrinks the release build from 0.30.2 on: something that works on the emulator can still
@@ -2550,6 +2586,11 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### Light contrast on the window (next build; UI/UX finding 4)
+
+- [ ] **In Light, Now Playing**: the artist's name, the seekbar's played part, the times and the
+  readout read easily on the grey at the M21's size; nothing else moved.
 
 ### The quick cleanup, with R8 (from 0.30.2)
 
