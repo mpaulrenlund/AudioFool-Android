@@ -188,8 +188,20 @@ mockups' 28 dp status row and 20 dp handle as insets, so the two line up.
 - **Measuring something that moves** (the seekbar's split): crop one pixel row of rapid
   screenshots with ffmpeg (`crop=1080:1:0:<y>`, `-f rawvideo -pix_fmt rgb24`) and find the
   colour edge with a few lines of node.
-- The back gesture held halfway: `adb shell "input motionevent DOWN 3 1200; input motionevent MOVE 400 1200"`,
-  take the screenshot, then `input motionevent UP 400 1200`.
+- The back gesture held, to see the predictive-back preview: the DOWN and 15 small MOVEs out to
+  x = 800 in one `adb shell` call, wait a second, take the screenshot while it is still held, then
+  the UP in a second call (checked 2026-12-12: the preview showed the screen underneath):
+
+  ```bash
+  mv=""; for x in 30 60 100 150 200 260 320 380 440 500 560 620 680 740 800; do mv="$mv; input motionevent MOVE $x 1200"; done
+  adb -s emulator-5554 shell "input motionevent DOWN 3 1200$mv"
+  sleep 1; adb -s emulator-5554 exec-out screencap -p > held.png
+  adb -s emulator-5554 shell "input motionevent UP 800 1200"
+  ```
+
+  One MOVE to x = 400 (this line until 2026-12-12) shows only the system's back arrow, and 7 steps
+  to 400 barely move the screen; which of the two (more steps, or the longer drag) matters wasn't
+  tried. Let go and back happens either way.
 - Frame times: `dumpsys gfxinfo com.mpaulrenlund.audiofool` (reset first). The headless
   emulator renders in software (~30 ms a frame for anything), so only the phones can judge
   smoothness.
