@@ -101,6 +101,45 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-12, after 0.31.0 (not released yet): **back from Now Playing always goes to the song's
+album, then that artist's albums, then Artists** (the user's request: "From the now playing screen,
+when swiping back, can we make it so it always goes back to the album, then that Artist's albums,
+then all artists?"; "Go ahead" to the plan). Spec §1 and §5; §4.1's and §4.2's shuffle buttons now
+go back that way too (back went straight to Artists and to Albums until then, decisions of 0.9.0
+and 2026-11-10).
+- **How**: while Now Playing is on top, `AppRoot` sets the screens under it to
+  `nowPlayingWayBack` (Artists, `Albums(album.artistName)`, `Album(…, song)`) with
+  `Navigator.setBelowTop`, and again when the song changes, so predictive back shows the album
+  during the gesture. Whatever was under Now Playing (Search, Settings, a playlist, Listening
+  History, an earlier Now Playing) is dropped, as back could no longer reach it.
+- **The song playing when back is pressed** decides the album (my call: the music may have moved on
+  to another album since Now Playing opened).
+- **The album opens scrolled to the song, drawn chosen**, as the album name's tap opens it (my
+  call). A screen already in its place stays as it was (its scroll position): coming from that
+  album, the usual Artists → artist → album path, it is as it was left. Reached through Search, the
+  album was one level deeper, so it opens fresh, scrolled to the song. An album under Now Playing
+  with a song chosen (the way back's own, a Listening History row's) is set again when the song
+  moves on within it, so the song chosen is the one playing.
+- **The artist is the one the album is under**, not the guest a song's artist line leads to
+  (`artistRouteFor`), so the album is in the list back goes to.
+- **Artists ends on its ARTISTS tab** even if it was left on PLAYLISTS (the plan said so; "Go
+  ahead"): the tab's state moved from `ArtistsScreen` up to `AppRoot` (`playlistsTab`), set to
+  ARTISTS when the way back is set.
+- The screens Now Playing opens still come back to it first. A song the library doesn't hold (not
+  read yet at start-up) leaves the stack as it was.
+- **Checked**: `:core:test` (741), `:app:testDebugUnitTest` (266; `NavigatorTest` 13, 8 new:
+  the way back, an album kept, one following the song, an earlier Now Playing dropped, Lyrics
+  first, a guest, a song not held), `:app:verifyRoborazziDebug` (no picture changed), lint (nothing
+  new). On the emulator (release build, a subagent; emulator shut down after): back ×3 from Now
+  Playing opened from Search, from Settings (by the notification: Settings has no mini player),
+  from Liked Songs and Recently Added left on PLAYLISTS (ended on the ARTISTS tab), from Artists'
+  shuffle, and the usual path (the artist's albums and Artists kept their scroll) all went album →
+  artist's albums → Artists; a song played on into another album went back to the new one;
+  Lyrics, the EQ and Genius came back to Now Playing first; the predictive-back preview showed the
+  album; no crash. Not seen there: an album long enough to scroll (the samples have ≤ 6 songs), so
+  "scrolled to the song" is on the phone lists; the follow-the-song fix came after the emulator run
+  and is checked by its test only.
+
 2026-12-10, after 0.31.0: **UI/UX review finding 5, the screen-reader gaps, skipped** (the user's
 call, "I think we can skip fixing this", on seeing the plan). The plan, not built: headings on
 panel headers and screen titles, the music folder rows as checkboxes, Listening History's period
@@ -2041,6 +2080,17 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### Back from Now Playing (from the next build, after 0.31.0)
+
+- [ ] **Start a song from Search**, then swipe back from Now Playing: the song's album (scrolled to
+  the song, which is marked), then that artist's albums, then Artists. Search isn't on the way.
+- [ ] The same from a **playlist** (Liked Songs) left on the PLAYLISTS tab: the last back shows
+  the ARTISTS tab. And from the **two shuffle buttons**, and from the **notification**.
+- [ ] Let a song play into **the next album**, then swipe back: that new album. Hold the swipe
+  halfway: the album shows behind Now Playing.
+- [ ] From an album the usual way (Artists, an artist, an album, a song): back returns to that album
+  where it was scrolled. Lyrics, Genius and the EQ still come back to Now Playing first.
+
 ### Light contrast on the window (from 0.31.0; UI/UX finding 4)
 
 - [ ] **In Light, Now Playing** in daylight: the artist's name and the seekbar's played part are a
@@ -2385,7 +2435,7 @@ break where only the phone goes. A crash here: ask for the time, and read it wit
 - [ ] **Artists**: the search field starts at the left and the logo is at the right; its menu
   opens under it.
 - [ ] **Albums**: the shuffle button at the right of ALBUMS plays that artist shuffled and opens
-  Now Playing; back returns to Albums.
+  Now Playing; back returns to Albums (through the song's album since 2026-12-12).
 - [ ] **Now Playing's controls**: Repeat over Shuffle at the left (44 dp, from 34), Previous,
   Play/Pause and Next centred. Previous and Next are smaller than before (60 dp, from 70) to
   make the room: do they still feel easy to hit? Are Repeat and Shuffle easy to reach with a
@@ -2457,7 +2507,7 @@ The emulator can't reach genius.com from this PC (Zscaler), so this is its first
 ### The shuffle button on Artists (from 0.9.0)
 
 - [ ] The shuffle icon at the right of the ARTISTS header: a tap starts a random song and opens
-  Now Playing on it; back returns to Artists.
+  Now Playing on it; back returns to Artists (through the song's album and artist since 2026-12-12).
 - [ ] Now Playing: Shuffle lit, the count "N / 8,127" (the whole library); Next jumps around the
   library.
 - [ ] Shuffle off in Now Playing: the next songs follow the library's order from there.
@@ -2595,6 +2645,11 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### Back from Now Playing (from the next build, after 0.31.0)
+
+- [ ] Back from Now Playing, started from Search or a playlist: the song's album, that artist's
+  albums, then Artists (the ARTISTS tab), as on the S24.
 
 ### Light contrast on the window (from 0.31.0; UI/UX finding 4)
 

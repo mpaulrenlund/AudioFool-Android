@@ -165,6 +165,18 @@ fun albumRouteFor(track: Track, library: MusicLibrary?): Route.Album? =
     library?.albumHolding(track.filePath)?.let { Route.Album(it.artistName, it.title, track.filePath) }
 
 /**
+ * Where back from Now Playing leads, whatever screen it was opened from (2026-12-12,
+ * the user's call: "always goes back to the album, then that Artist's albums, then all
+ * artists"): the song's album with the song chosen, then the albums of the artist that
+ * album is under (so it is in the list, unlike [artistRouteFor]'s guest), then Artists.
+ * Null when the library doesn't hold the song: back then goes where it always did.
+ */
+fun nowPlayingWayBack(track: Track, library: MusicLibrary?): List<Route>? {
+    val album = library?.albumHolding(track.filePath) ?: return null
+    return listOf(Route.Artists, Route.Albums(album.artistName), Route.Album(album.artistName, album.title, track.filePath))
+}
+
+/**
  * Now Playing (spec 5), opened from the mini player. No buttons at the top:
  * system back closes it. A sideways swipe on the art or the title block skips:
  * left for Next, right for the song before. From the top: the art, the title block

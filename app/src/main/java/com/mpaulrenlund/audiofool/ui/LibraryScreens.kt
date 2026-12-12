@@ -22,6 +22,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,11 +64,13 @@ fun ArtistsScreen(
     playlists: List<PlaylistRow>? = null,
     /** Whether the Playlists tab shows: ThemeLab's pictures of it. */
     initialPlaylistsShown: Boolean = false,
+    /** Whether the Playlists tab shows, held by the caller: AppRoot's, so Now Playing's way back ends on ARTISTS (2026-12-12). */
+    playlistsTab: MutableState<Boolean> = rememberSaveable { mutableStateOf(initialPlaylistsShown) },
 ) {
     val t = LocalAppTheme.current
     var selected by rememberSaveable { mutableStateOf(initialSelected) }
     var menuOpen by rememberSaveable { mutableStateOf(initialMenuOpen) }
-    var playlistsShown by rememberSaveable { mutableStateOf(initialPlaylistsShown) }
+    var playlistsShown by playlistsTab
     // System back on the Playlists tab goes back to Artists (2026-11-12, the user's call), as the desktop's PLAYLISTS header does.
     BackHandler(enabled = playlistsShown) { playlistsShown = false }
     ScreenFrame(

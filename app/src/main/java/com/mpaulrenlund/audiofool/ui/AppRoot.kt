@@ -13,8 +13,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import com.mpaulrenlund.audiofool.core.equalizer.EqPresetNames
 import com.mpaulrenlund.audiofool.equalizer.EqualizerFiles
 import com.mpaulrenlund.audiofool.playlists.PlaylistRow
@@ -96,7 +99,7 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
             },
             // Spec 4.1, 9 (2026-11-12, the user's call): the menus' Version row looks for a newer build.
             checkForUpdates = app.updates::checkNow,
-            // Spec 4.2 (2026-11-10): the same for one artist, from Albums; back returns there.
+            // Spec 4.2 (2026-11-10): the same for one artist, from Albums; back goes Now Playing's way (spec 5).
             shuffleArtist = { name ->
                 val now = app.library.state.value
                 val artist = now.library?.artists?.firstOrNull { it.name == name }
@@ -277,6 +280,21 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
     LaunchedEffect(openNowPlaying) {
         if (openNowPlaying > 0 && app.nowPlaying.track != null) nav.open(Route.NowPlaying)
     }
+    // Artists' tab (2026-11-12), held here so Now Playing's way back can end on ARTISTS.
+    val playlistsTab = rememberSaveable { mutableStateOf(false) }
+    // Back from Now Playing goes to the song's album, then its artist's albums, then Artists,
+    // whatever it was opened from (spec 5, 2026-12-12, the user's call). While Now Playing is
+    // on top the screens under it are set to that way back, and again when the song changes,
+    // so predictive back shows the album during the gesture. A song the library doesn't hold
+    // (not read yet at start-up) leaves the stack as it is.
+    LaunchedEffect(nav, library) {
+        snapshotFlow { if (nav.top == Route.NowPlaying) app.nowPlaying.track else null }
+            .collect { track ->
+                val wayBack = track?.let { nowPlayingWayBack(it, library) } ?: return@collect
+                nav.setBelowTop(wayBack)
+                playlistsTab.value = false
+            }
+    }
     val updateActions = remember {
         UpdateActions(update = app.updates::update, cancel = app.updates::cancel, openSettings = app.updates::openPermission)
     }
@@ -288,7 +306,7 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
                     Route.Artists -> {
                         // The Playlists tab's rows, read again on every playlist change and new library.
                         val rows by produceState<List<PlaylistRow>?>(null, library, app.playlists.version) { value = app.playlists.rows(library) }
-                        ArtistsScreen(browse, actions, scanning = state.scanning, scanText = scanHeaderText(state), version = BuildConfig.VERSION_NAME, playlists = rows)
+                        ArtistsScreen(browse, actions, scanning = state.scanning, scanText = scanHeaderText(state), version = BuildConfig.VERSION_NAME, playlists = rows, playlistsTab = playlistsTab)
                     }
                     is Route.Playlist -> {
                         // Null while its songs are found; kept as it was while a new version is read.

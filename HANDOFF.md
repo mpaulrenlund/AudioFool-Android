@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-10 (0.31.0, UI/UX finding 4: Light contrast on the window, published; 0.28.0 to 0.31.0 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-12 (back from Now Playing changed, not released; 0.28.0 to 0.31.0 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -28,7 +28,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   built-in equalizer**). Older, and what is left of each: `design/progress-archive.md`, *Moved out
   of HANDOFF.md on 2026-12-10*.
 - **Next build:** 0.31.1 for fixes, 0.32.0 for new features (confirm the number with the user);
-  **versionCode 86**. The emulator has 0.31.0, the EQ off, no YouTube key. ThemeLab's menu pictures
+  **versionCode 86**. **In it so far:** back from Now Playing always goes to the song's album, its
+  artist's albums, then Artists (decision of 2026-12-12; spec §5; items lead both test lists). The emulator has 0.31.0, the EQ off, no YouTube key. ThemeLab's menu pictures
   use a fixed "0.7.0", so a bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)

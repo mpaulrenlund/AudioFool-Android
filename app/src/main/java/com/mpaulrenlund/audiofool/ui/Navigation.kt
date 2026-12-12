@@ -78,6 +78,25 @@ class Navigator(routes: List<Route>) {
         stack[stack.lastIndex] = route
     }
 
+    /**
+     * Puts [below] under the top screen in place of whatever was there: Now Playing's
+     * way back (spec 5, 2026-12-12). A screen already at its place stays as it is, so it
+     * keeps its state (its scroll position), and so does an album opened the usual way, with
+     * no song chosen, whichever song [below] chooses. An album with a song chosen (the way
+     * back's own, a Listening History row's) is replaced, so the song chosen is the one playing.
+     */
+    fun setBelowTop(below: List<Route>) {
+        val old = stack.subList(0, stack.lastIndex).toList()
+        val new = below.mapIndexed { i, route -> old.getOrNull(i)?.takeIf { sameScreen(it, route) } ?: route }
+        if (new == old) return
+        // The top is never taken off, so the stack is never empty.
+        stack.removeRange(0, stack.lastIndex)
+        stack.addAll(0, new)
+    }
+
+    private fun sameScreen(old: Route, new: Route): Boolean =
+        old == new || (old is Route.Album && new is Route.Album && old.song == null && old.artist == new.artist && old.title == new.title)
+
     /** Goes up one level. */
     fun back() {
         if (canGoBack) stack.removeAt(stack.lastIndex)
