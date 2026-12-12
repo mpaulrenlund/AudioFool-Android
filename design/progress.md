@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.32.0** (versionCode 86): back from Now Playing always goes to the song's album, then that artist's albums, then Artists on its ARTISTS tab, wherever Now Playing was opened from (the user's request) — 2026-12-12, released as pre-release [`v0.32.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.32.0) (APK SHA-256 `2d135ad3…fead85e2`, the uploaded copy checked). Core 741 and app 266 tests, 488 pictures unchanged; checked on the emulator (installed over 0.31.0, the library kept).
 - [x] **0.31.0** (versionCode 85): UI/UX review finding 4, Light contrast on the window: mobile `color.onWindow.*` for text and the seekbar straight on the window grey, darker in Light (WCAG AA 4.5:1), Dark unchanged (the user's pick, "Yes, build it") — 2026-12-10, released as pre-release [`v0.31.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.31.0) (APK SHA-256 `e8268a79…5297b5a38dd4`, the uploaded copy checked; commit `8e9b10e`, bump `ac8eb9c`). Core 741 and app 258 tests, 98 of 488 screenshots re-recorded (every other Dark picture unchanged), lint clean. On the emulator (subagent): installed over 0.30.2 with the library kept; in Light the artist and seekbar #0E5048 with Play/Pause #15786C (with a blue cover, a darker and a lighter shade of it), times and readout #4A4744; Dark as before; playback, Next, Lyrics, Analyze, no crash; the emulator shut down after.
 - [x] **0.30.2** (versionCode 84): the code review's quick cleanup: R8 on for release (32.7 → 10.8 MB), lint in `tools/build.sh`, dead code, unread tokens and two libraries out, 0 compiler warnings, three jobs off the main thread, Repeat out of `resume.json`, Last.fm's leftovers deleted at start, `dist/` pruned (the user's "move forward with cleaning these up") — 2026-12-10, released as pre-release [`v0.30.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.2) (APK SHA-256 `39f7c901…f4467e927eb`, the uploaded copy checked). Core 741 and app 254 tests, 488 screenshots unchanged, lint against the new baseline. On the emulator (subagents): a full pass on the first R8 build, then 0.30.2 itself over 0.30.1: Version 0.30.2, tags, FLAC and Gapless (2 joins, 0 underruns, 11.94/12.00 s), Now Playing, media keys, Statistics and Debug, the queue reopened paused; no crash; the emulator shut down after.
 - [x] **0.30.1** (versionCode 83): the code review's bug fixes: the index strip's crash when a scan lands mid-touch, the seekbar frozen by a new song mid-scrub, the waveform holding an ejected SD card's file, the player's start order, the update pop-up's Cancel, guards for the Keystore and the C++ tag reader (the user asked for an app review, then "Fix the bugs first") — 2026-12-10, released as pre-release [`v0.30.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.1) (APK SHA-256 `d87e98df…b12ee41da`, the uploaded copy and GitHub's digest checked). Core 740 and app 252 tests, 488 screenshots (one full run failed Search's six cursor pictures, the known trap; the rerun passed); two new touch tests fail on the old code. On the emulator (subagent): installs over 0.30.0 keeping the library, cold start 1.5 s, Version reads 0.30.1, plays, an SD card ejected with a card song shown (also 180 ms after a new one) leaves the app running; the emulator shut down after.
@@ -101,7 +102,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-12, after 0.31.0 (not released yet): **back from Now Playing always goes to the song's
+2026-12-12, 0.32.0 (versionCode 86; released the same day as pre-release [`v0.32.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.32.0), the user took the number and the notes as shown): **back from Now Playing always goes to the song's
 album, then that artist's albums, then Artists** (the user's request: "From the now playing screen,
 when swiping back, can we make it so it always goes back to the album, then that Artist's albums,
 then all artists?"; "Go ahead" to the plan). Spec §1 and §5; §4.1's and §4.2's shuffle buttons now
@@ -2080,7 +2081,7 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
-### Back from Now Playing (from the next build, after 0.31.0)
+### Back from Now Playing (from 0.32.0)
 
 - [ ] **Start a song from Search**, then swipe back from Now Playing: the song's album (scrolled to
   the song, which is marked), then that artist's albums, then Artists. Search isn't on the way.
@@ -2646,7 +2647,7 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 
 Sorted on 2026-10-30, as the S24's list above.
 
-### Back from Now Playing (from the next build, after 0.31.0)
+### Back from Now Playing (from 0.32.0)
 
 - [ ] Back from Now Playing, started from Search or a playlist: the song's album, that artist's
   albums, then Artists (the ARTISTS tab), as on the S24.
