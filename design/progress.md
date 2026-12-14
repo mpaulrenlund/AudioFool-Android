@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.33.1** (versionCode 88): the first sync's stutter, the log's save serializing outside its lock and Listening History adding up once a sync settles (the user's "look into the first-sync stutter", then "Fix both") — 2026-12-14, released as pre-release [`v0.33.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.1) (APK SHA-256 `cb886cee…6202156f`, the uploaded copy checked). Core 744 and app 280 tests, 500 pictures unchanged; timed on the real record; checked on the emulator (installed over 0.33.0, the library kept).
 - [x] **0.33.0** (versionCode 87): Listening History's Year menu, the years holding a play after All, Last Year's own year lighting its slot (the user's request, after the Spotify history was imported on the desktop) — 2026-12-14, released as pre-release [`v0.33.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.0) (APK SHA-256 `6beb9cec…8abd256`, the uploaded copy checked). Core 743 and app 279 tests, 500 pictures (12 new); checked on the emulator (installed over 0.32.0, the library kept).
 - [x] **0.32.0** (versionCode 86): back from Now Playing always goes to the song's album, then that artist's albums, then Artists on its ARTISTS tab, wherever Now Playing was opened from (the user's request) — 2026-12-12, released as pre-release [`v0.32.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.32.0) (APK SHA-256 `2d135ad3…fead85e2`, the uploaded copy checked). Core 741 and app 266 tests, 488 pictures unchanged; checked on the emulator (installed over 0.31.0, the library kept).
 - [x] **0.31.0** (versionCode 85): UI/UX review finding 4, Light contrast on the window: mobile `color.onWindow.*` for text and the seekbar straight on the window grey, darker in Light (WCAG AA 4.5:1), Dark unchanged (the user's pick, "Yes, build it") — 2026-12-10, released as pre-release [`v0.31.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.31.0) (APK SHA-256 `e8268a79…5297b5a38dd4`, the uploaded copy checked; commit `8e9b10e`, bump `ac8eb9c`). Core 741 and app 258 tests, 98 of 488 screenshots re-recorded (every other Dark picture unchanged), lint clean. On the emulator (subagent): installed over 0.30.2 with the library kept; in Light the artist and seekbar #0E5048 with Play/Pause #15786C (with a blue cover, a darker and a lighter shade of it), times and readout #4A4744; Dark as before; playback, Next, Lyrics, Analyze, no crash; the emulator shut down after.
@@ -103,7 +104,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-14, not released yet (next build, 0.33.1 if alone): **the first sync's stutter** (the
+2026-12-14, 0.33.1 (versionCode 88; released the same day as pre-release [`v0.33.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.1), the user named the number and took the notes as shown): **the first sync's stutter** (the
 user's "look into the first-sync stutter", then "Fix both" to the two causes found). Nothing seen
 changes. `docs/` and the spec say nothing about either, so neither changes.
 - **The save no longer makes the files' bytes under the log's lock** (`ListenLog.save`): it copies
@@ -126,7 +127,10 @@ changes. `docs/` and the spec say nothing about either, so neither changes.
   2.0 ms (median longest 0.06 ms) during the save, `all()` at most 8.7 ms, no more than it takes with
   no save running (copying 78,655 listens, up to 19 ms); the old way made the bytes under the lock for
   55 ms (59 max). `save()` itself takes about 0.5 s, nearly all writing the files and their `.bak`,
-  now outside the lock. Not checked: a first sync on a phone (they may have done theirs already).
+  now outside the lock. On the emulator (0.33.1, a subagent; emulator shut down after): installed
+  over 0.33.0 with the library kept; periods and a year switched at once; with the page open, three
+  12 s songs played to their end took Plays from 761 to 764 one by one, "Just now" in Recently
+  Played; no crash. Not checked: a first sync on a phone (they may have done theirs already).
 
 2026-12-14, 0.33.0 (versionCode 87; released the same day as pre-release [`v0.33.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.0), the user named the number and took the notes as shown): **Listening History's Year menu** (the user's request,
 relayed from the desktop session that imported their Spotify history, 2019 to 2026: "We'll probably
@@ -2151,6 +2155,13 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### The first sync's stutter (from 0.33.1)
+
+- [ ] Listening History works as in 0.33.0 (periods, the Year menu). A song that ends while the page
+  is open shows in Recently Played about half a second after it's recorded.
+- [ ] If the phone hasn't synced the Spotify history yet (or after a reinstall): Listening History
+  open during that first sync, and playback, don't stall.
+
 ### Listening History's Year menu (from 0.33.0)
 
 - [ ] **After the first sync with the Spotify history** (92 new month files): open Listening History.
@@ -2729,6 +2740,10 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### The first sync's stutter (from 0.33.1)
+
+- [ ] Listening History works as in 0.33.0, as on the S24.
 
 ### Listening History's Year menu (from 0.33.0)
 
