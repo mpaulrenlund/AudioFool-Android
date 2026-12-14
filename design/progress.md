@@ -102,6 +102,46 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-14, not released yet (next build): **Listening History's Year menu** (the user's request,
+relayed from the desktop session that imported their Spotify history, 2019 to 2026: "We'll probably
+need a year dropdown", as the desktop got in its commit `401e6dc`; the plan approved as offered).
+Spec §4.7.
+- **The slot**: a seventh slot after All, "Year" and `AppIcons.CHEVRON_DOWN` in the word's colour
+  (`listeningHistory.yearChevronSize` 12, `yearChevronGap` 4, the desktop's numbers, new in
+  `mobile-tokens.json`). A year picked: the slot reads it in the chosen look, no period word is
+  chosen; a period word tapped leaves it. Empty words "Nothing played in 2021.". No tooltip.
+- **The menu**: the logo menu's look (`MenuSurface`, `MenuCheckRow`), `yearMenuWidth` 128 wide,
+  hanging from the slot's right edge (in line with the panels), scrolling past ten rows
+  (`yearMenuMaxHeight` 492, no scrollbar); the year shown checked in `control.iconNeutral`, as the
+  EQ's preset menu checks a choice.
+- **Last Year's own year picked chooses the Last Year slot** (the user's call, over the desktop's
+  way of showing it in the Year word: the phone's Last Year slot already reads "2025", so the row
+  would show it twice); the menu checks 2025 while that slot is chosen. YTD checks nothing (my call:
+  a period, not a year; open to change).
+- **Code**: core `HistoryPeriods.yearRange`, `years` and `lastYear` (ported from the desktop's
+  `YearRange` and `Years`), `HistoryWords.yearLabel` and `yearEmptyText`; the app's
+  `HistoryState` (`year`, `years`, `tickedYear`, `yearLabel`, `switchedTo`, `pick`),
+  `ListeningHistory.chooseYear` (the desktop's `SelectYear`), `ListeningHistoryScreen`'s
+  `YearSlot` and `YearMenu`. ThemeLab's made-up listens gained plays in 2025, 2023, 2021 and 2019.
+- **Checked**: `:core:test` and `:app:testDebugUnitTest` (1,022 tests together, 0 failures; new:
+  2 in `HistoryTest`, one the desktop's year test ported, and 5 in `HistoryYearTest`), lint (nothing
+  new), `:app:verifyRoborazziDebug`. Pictures (a subagent, both themes, both phones): only the switch
+  row moved in `listening-history`, `-empty` and `font130-listening-history` (0 pixels changed
+  outside it); new `listening-history-year`, `-year-menu` and `-year-menu-last-year` (the last two
+  in `ThemeLabListeningHistoryTest`, a popup needing a screen capture). Every label is whole and none
+  is cut short with "…"; the M21's tightest is "2021⌄" at 92% of its 51 dp slot. **At font size 1.3
+  the word and chevron fill the slot** (96% on the M21) and the M21's chevron draws at about 80%
+  of its size; nothing is cut. The menu's right edge lines up with the panels (0 px), its surface
+  is the EQ menu's pixel for pixel, and the right year is checked. Not checked: the emulator or a
+  phone (a tap, the menu closing).
+- **Responsive with the Spotify history** (a subagent timed the real synced record on this PC:
+  107 files, 78,650 listens, 51,417 plays): the record loads in the background at start (about 0.1 to
+  0.2 s here); a tap's only main-thread work is `log.all()`, about 1 ms here; the adding up runs in
+  the background: YTD about 22 ms, All Time about 66 ms, a single year about 7 ms, `years` about 9 ms. On
+  a phone 2 to 4 times slower, All Time on the M21 reaches about 0.3 s. Seen, not changed (told the
+  user): the first sync that brings the 92 Spotify files adds the page up again once per file if
+  it is open, and saving them holds the log's lock for roughly 0.1 to 0.4 s on a phone.
+
 2026-12-12, 0.32.0 (versionCode 86; released the same day as pre-release [`v0.32.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.32.0), the user took the number and the notes as shown): **back from Now Playing always goes to the song's
 album, then that artist's albums, then Artists** (the user's request: "From the now playing screen,
 when swiping back, can we make it so it always goes back to the album, then that Artist's albums,
@@ -2081,6 +2121,19 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### Listening History's Year menu (from the next build; not released yet)
+
+- [ ] **After the first sync with the Spotify history** (92 new month files): open Listening History.
+  It shows at once and switches periods without a stall. The sync line may read "Syncing with
+  GitHub…" for longer than usual the first time.
+- [ ] Tap **Year⌄** after All: a menu of the years with a play, newest first (2026 back to 2019).
+  Pick 2021: the slot reads "2021" in the chosen look, no other slot looks chosen, and TOTALS and
+  the top lists show 2021. RECENTLY PLAYED doesn't change.
+- [ ] Open the menu again: 2021 is checked. Tap **YTD**: the slot reads "Year" again.
+- [ ] Pick **2025** from the menu: the **2025** slot lights up (not the Year slot), and the menu
+  checks 2025 next time.
+- [ ] Both themes: the menu looks like the logo menu; tapping outside it or system back closes it.
+
 ### Back from Now Playing (from 0.32.0)
 
 - [ ] **Start a song from Search**, then swipe back from Now Playing: the song's album (scrolled to
@@ -2646,6 +2699,13 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### Listening History's Year menu (from the next build; not released yet)
+
+- [ ] Listening History with the Spotify history: it opens and switches without a stall, **All**
+  too (the slowest sum, timed at about 0.3 s for this phone).
+- [ ] The seven slots fit the M21's width: "Year⌄" and a chosen "2021⌄" aren't cut off. The Year
+  menu works as on the S24.
 
 ### Back from Now Playing (from 0.32.0)
 

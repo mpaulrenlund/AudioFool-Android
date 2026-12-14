@@ -113,6 +113,7 @@ fun AppRoot(app: AudioFoolApp, dark: Boolean, openNowPlaying: Int = 0, pickFolde
     val historyActions = remember(nav) {
         HistoryActions(
             choose = app.history::choose,
+            chooseYear = app.history::chooseYear,
             go = { row ->
                 historyTarget(row, app.library.state.value.library)?.let { d ->
                     nav.open(if (d.album == null) Route.Albums(d.artist) else Route.Album(d.artist, d.album, d.song))

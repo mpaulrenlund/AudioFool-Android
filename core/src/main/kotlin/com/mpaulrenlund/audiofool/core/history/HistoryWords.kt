@@ -23,9 +23,18 @@ object HistoryWords {
         HistoryPeriod.LastMonth -> "1M"
         HistoryPeriod.LastThreeMonths -> "3M"
         HistoryPeriod.YearToDate -> "YTD"
-        HistoryPeriod.LastYear -> (Instant.ofEpochMilli(nowMs).atZone(zone).year - 1).toString()
+        HistoryPeriod.LastYear -> HistoryPeriods.lastYear(nowMs, zone).toString()
         HistoryPeriod.AllTime -> "All"
     }
+
+    /**
+     * The Year menu's slot after All (2026-12-14, as the desktop's Year word): "Year",
+     * or the year chosen from the menu ("2021").
+     */
+    fun yearLabel(year: Int?): String = year?.toString() ?: "Year"
+
+    /** What the three top lists say for a year chosen from the Year menu, as the desktop's. */
+    fun yearEmptyText(year: Int): String = "Nothing played in $year."
 
     /** What the three top lists say with nothing in them. */
     fun emptyText(period: HistoryPeriod): String = when (period) {

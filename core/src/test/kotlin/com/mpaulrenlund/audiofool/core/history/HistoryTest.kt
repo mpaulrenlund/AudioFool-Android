@@ -335,6 +335,48 @@ class HistoryTest {
         assertEquals(utc(2025, 1, 1, 5), last.toMs)
     }
 
+    // Ported from the desktop's HistoryTests.A_year_is_a_calendar_year_in_the_local_zone_and_the_menu_lists_years_with_a_play.
+    @Test fun a_year_is_a_calendar_year_in_the_local_zone_and_the_menu_lists_years_with_a_play() {
+        val zone = ZoneOffset.ofHours(-5)
+
+        val y = HistoryPeriods.yearRange(2023, zone)
+        assertEquals(utc(2023, 1, 1, 5), y.fromMs)
+        assertEquals(utc(2024, 1, 1, 5), y.toMs)
+
+        val years = HistoryPeriods.years(
+            listOf(
+                l(utc(2024, 1, 1, 3), 200_000), // still 2023 there
+                l(utc(2019, 6, 1), 200_000),
+                l(utc(2025, 6, 1), 200_000),
+                l(utc(2021, 6, 1), 5_000), // a skip only: no play that year
+            ),
+            zone,
+        )
+
+        assertEquals(listOf(2025, 2023, 2019), years)
+    }
+
+    @Test fun a_year_is_measured_as_last_year_is_and_counts_only_its_own_listens() {
+        val zone = ZoneOffset.ofHours(-5)
+        val now = utc(2026, 12, 2, 20)
+        assertEquals(2025, HistoryPeriods.lastYear(now, zone))
+        assertEquals(HistoryPeriods.range(HistoryPeriod.LastYear, now, zone), HistoryPeriods.yearRange(2025, zone))
+        assertEquals(2025, HistoryPeriods.lastYear(utc(2026, 1, 1, 3), ZoneOffset.UTC))
+        assertEquals(2024, HistoryPeriods.lastYear(utc(2026, 1, 1, 3), zone)) // still 2025 there
+
+        val listens = listOf(
+            l(utc(2023, 1, 1, 4), 200_000), // 23:00 on 31 Dec 2022 there
+            l(utc(2023, 1, 1, 5), 200_000), // midnight there: in
+            l(utc(2023, 7, 1), 100_000),
+            l(utc(2024, 1, 1, 4, 59), 200_000), // a minute before midnight there: in
+            l(utc(2024, 1, 1, 5), 200_000), // the next year
+        )
+        val range = HistoryPeriods.yearRange(2023, zone)
+        val totals = ListenStats.summarize(listens, range.fromMs, range.toMs, top = 10).totals
+        assertEquals(3, totals.plays)
+        assertEquals(500_000, totals.heardMs)
+    }
+
     @Test fun the_rolling_periods_count_back_from_now() {
         val utc = ZoneOffset.UTC
         assertEquals(t0 - 7 * day, HistoryPeriods.range(HistoryPeriod.LastWeek, t0, utc).fromMs)
@@ -427,6 +469,9 @@ class HistoryTest {
         assertEquals("312 plays · 1,040 min", HistoryWords.figure(HistoryEntry("Opeth", null, 312, 1_040 * minute + 59_000)))
         assertEquals("1 play · 4 min", HistoryWords.figure(HistoryEntry("Opeth", null, 1, 4 * minute)))
         assertEquals("Nothing played this year yet.", HistoryWords.emptyText(HistoryPeriod.YearToDate))
+        assertEquals("Nothing played in 2025.", HistoryWords.yearEmptyText(2025))
+        assertEquals("Year", HistoryWords.yearLabel(null))
+        assertEquals("2021", HistoryWords.yearLabel(2021))
 
         assertEquals("Synced with GitHub 12 min ago.", HistoryWords.syncLine(true, false, null, t0 - 12 * minute, t0, zone))
         assertEquals("Synced with GitHub yesterday.", HistoryWords.syncLine(true, false, null, t0 - day, t0, zone))

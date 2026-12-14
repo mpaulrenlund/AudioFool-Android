@@ -247,7 +247,21 @@ object ThemeLabFixtures {
             Triple("Track 1", "Vibration Function", "Pulse"), Triple("Track 2", "Vibration Function", "Pulse"),
         )
         val minutesAgo = listOf(0L, 4, 9, 14, 52, 125, 130, 136, 141, 410, 430, 455, 900, 920, 1300, 1310, 1320, 1330, 1340, 1350)
-        year + recent.mapIndexed { i, (title, artist, album) ->
+        // Earlier years, as the Spotify and Last.fm imports bring them (the Year menu,
+        // 2026-12-14): 2025, 2023, 2021 and 2019 hold plays, 2024 and 2022 none.
+        val earlier = listOf(2025 to 48, 2023 to 36, 2021 to 30, 2019 to 12).flatMap { (y, plays) ->
+            val from = java.time.LocalDate.of(y, 1, 1).atStartOfDay(historyZone).toInstant().toEpochMilli()
+            (0 until plays).map { k ->
+                val s = songs[(k * 5 + y) % songs.size]
+                com.mpaulrenlund.audiofool.core.history.Listen(
+                    at = from + k * (360L * 86_400_000L / plays) + 12 * 3_600_000L,
+                    device = if (k % 2 == 0) "spotify" else "lastfm",
+                    title = s[0] as String, artist = s[1] as String, album = s[2] as String, albumArtist = s[1] as String,
+                    lengthMs = 210_000L, heardMs = 210_000L,
+                )
+            }
+        }
+        earlier + year + recent.mapIndexed { i, (title, artist, album) ->
             com.mpaulrenlund.audiofool.core.history.Listen(
                 at = historyNowMs - minutesAgo[i] * 60_000L - 200_000L,
                 device = if (i % 3 == 1) "desktop" else "phone",
@@ -261,9 +275,13 @@ object ThemeLabFixtures {
     fun history(
         period: com.mpaulrenlund.audiofool.core.history.HistoryPeriod = com.mpaulrenlund.audiofool.history.ListeningHistory.FIRST_PERIOD,
         listens: List<com.mpaulrenlund.audiofool.core.history.Listen> = historyListens,
+        year: Int? = null,
     ) = com.mpaulrenlund.audiofool.history.HistoryState.of(
-        listens, period, com.mpaulrenlund.audiofool.core.history.ListeningMatch(tracks), historyNowMs, historyZone,
+        listens, period, com.mpaulrenlund.audiofool.core.history.ListeningMatch(tracks), historyNowMs, historyZone, year,
     )
+
+    /** The made-up listens themselves, for the history's own tests. */
+    val listensForTests: List<com.mpaulrenlund.audiofool.core.history.Listen> get() = historyListens
 
     /** History Sync set up, last synced 12 minutes before [historyNow]. */
     val synced = com.mpaulrenlund.audiofool.history.Listens.SyncStatus(

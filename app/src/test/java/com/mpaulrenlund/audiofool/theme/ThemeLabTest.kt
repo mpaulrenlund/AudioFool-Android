@@ -407,6 +407,11 @@ class ThemeLabTest {
                 zone,
             )
         }
+        // A year picked from the Year menu (2026-12-14): the slot reads it, no period word chosen;
+        // and a year with no top lists' plays can't be picked, so the empty words show for none.
+        shoot(device, "listening-history-year") {
+            ListeningHistoryScreen(ThemeLabFixtures.history(year = 2021), ThemeLabFixtures.synced, HistoryActions(), nowMs = now, zone = zone)
+        }
         // A first run: nothing recorded yet, History Sync not set up.
         shoot(device, "listening-history-empty") {
             ListeningHistoryScreen(ThemeLabFixtures.history(listens = emptyList()), Listens.SyncStatus(), HistoryActions(), nowMs = now, zone = zone)

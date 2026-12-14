@@ -44,11 +44,21 @@ class HistoryRow(
     val fill: Double? = fill?.let { if (it.isFinite()) it.coerceIn(0.0, 1.0) else 0.0 }
 }
 
-/** What the Listening History screen draws (spec 4.7), for one period. */
+/** What the Listening History screen draws (spec 4.7), for one period or one year. */
 class HistoryState(
     val period: HistoryPeriod = ListeningHistory.FIRST_PERIOD,
     /** The period switch's six words, in [HistoryPeriods.all]'s order. */
     val periodLabels: List<String> = emptyList(),
+    /**
+     * A calendar year chosen from the Year menu (2026-12-14), or null. While one is, no
+     * period is chosen and [period] is only what a sync adds up again if the year goes.
+     * Never Last Year's: picking that year chooses Last Year's slot (the user's call).
+     */
+    val year: Int? = null,
+    /** The Year menu's years: those holding a play, newest first. */
+    val years: List<Int> = emptyList(),
+    /** The year the Year menu ticks: [year], or Last Year's while that slot is chosen. */
+    val tickedYear: Int? = null,
     /** False until the record has been added up once: the panels wait rather than say "nothing". */
     val ready: Boolean = false,
     /** The period's figures: value and label, as Statistics' tiles. */
@@ -60,18 +70,37 @@ class HistoryState(
     val topEmptyText: String = "",
     val recent: List<HistoryRow> = emptyList(),
 ) {
+    /** The slot after All: "Year", or the year chosen. */
+    val yearLabel: String get() = HistoryWords.yearLabel(year)
+
+    /** The same figures with the switch moved to [period] and [year], until they are added up again. */
+    fun switchedTo(period: HistoryPeriod, year: Int?, nowMs: Long, zone: ZoneId) = HistoryState(
+        period, periodLabels, year, years, tickedYear(period, year, nowMs, zone),
+        ready, tiles, topArtists, topAlbums, topTracks, topEmptyText, recent,
+    )
+
     companion object {
         /**
-         * The screen for [period], built as the desktop's view model builds it. Also how
-         * ThemeLab draws it, from made-up listens.
+         * The screen for [period], or for [year] when one is chosen, built as the desktop's
+         * view model builds it. Also how ThemeLab draws it, from made-up listens.
          */
-        fun of(listens: List<Listen>, period: HistoryPeriod, match: ListeningMatch, nowMs: Long, zone: ZoneId): HistoryState {
-            val range = HistoryPeriods.range(period, nowMs, zone)
+        fun of(
+            listens: List<Listen>,
+            period: HistoryPeriod,
+            match: ListeningMatch,
+            nowMs: Long,
+            zone: ZoneId,
+            year: Int? = null,
+        ): HistoryState {
+            val range = if (year != null) HistoryPeriods.yearRange(year, zone) else HistoryPeriods.range(period, nowMs, zone)
             val summary = ListenStats.summarize(listens, range.fromMs, range.toMs, ListeningHistory.TOP_COUNT)
             val t = summary.totals
             return HistoryState(
                 period = period,
                 periodLabels = HistoryPeriods.all.map { HistoryWords.shortLabel(it, nowMs, zone) },
+                year = year,
+                years = HistoryPeriods.years(listens, zone),
+                tickedYear = tickedYear(period, year, nowMs, zone),
                 ready = true,
                 tiles = listOf(
                     HistoryWords.count(t.plays) to "Plays",
@@ -83,10 +112,22 @@ class HistoryState(
                 topArtists = HistoryRows.top(summary.artists) { HistoryKind.Artist to match.artist(it.name) },
                 topAlbums = HistoryRows.top(summary.albums) { HistoryKind.Album to match.album(it.artist ?: "", it.name) },
                 topTracks = HistoryRows.top(summary.songs) { HistoryKind.Song to match.song(it.artist ?: "", it.name) },
-                topEmptyText = HistoryWords.emptyText(period),
+                topEmptyText = if (year != null) HistoryWords.yearEmptyText(year) else HistoryWords.emptyText(period),
                 recent = ListenStats.recent(listens, ListeningHistory.RECENT_COUNT).map { HistoryRows.recent(it, match, nowMs, zone) },
             )
         }
+
+        /**
+         * What a year picked from the Year menu shows: Last Year's slot when it is that
+         * year, as the phone's Last Year slot already reads it ("2025"; the user's call,
+         * 2026-12-14, so the row never shows one year twice), otherwise the year itself,
+         * with the period kept for when the year goes.
+         */
+        fun pick(year: Int, period: HistoryPeriod, nowMs: Long, zone: ZoneId): Pair<HistoryPeriod, Int?> =
+            if (year == HistoryPeriods.lastYear(nowMs, zone)) HistoryPeriod.LastYear to null else period to year
+
+        private fun tickedYear(period: HistoryPeriod, year: Int?, nowMs: Long, zone: ZoneId): Int? =
+            year ?: HistoryPeriods.lastYear(nowMs, zone).takeIf { period == HistoryPeriod.LastYear }
     }
 }
 
@@ -141,7 +182,7 @@ class ListeningHistory(
     /** Opened from a menu: added up afresh, on the first period, and a sync started. */
     fun open() {
         state = HistoryState(periodLabels = HistoryPeriods.all.map { HistoryWords.shortLabel(it, clock(), zone()) })
-        show(FIRST_PERIOD)
+        show(FIRST_PERIOD, null)
         listens.syncNow()
         watch()
     }
@@ -153,7 +194,7 @@ class ListeningHistory(
     fun showing() {
         when {
             job == null -> open()
-            listens.changes != shownChanges -> show(state.period)
+            listens.changes != shownChanges -> show(state.period, state.year)
         }
         watch()
     }
@@ -163,27 +204,33 @@ class ListeningHistory(
         watching?.cancel()
     }
 
-    /** A period chosen on the switch. */
+    /** A period chosen on the switch; it leaves a year chosen from the Year menu. */
     fun choose(period: HistoryPeriod) {
-        if (period != state.period) show(period)
+        if (period != state.period || state.year != null) show(period, null)
     }
 
-    /** Each change to the record (a sync's listens, a listen saved) is added up again, for the period shown. */
+    /** A year picked from the Year menu (2026-12-14): that calendar year, or Last Year's slot when it is that year. */
+    fun chooseYear(year: Int) {
+        val (period, chosen) = HistoryState.pick(year, state.period, clock(), zone())
+        if (period != state.period || chosen != state.year) show(period, chosen)
+    }
+
+    /** Each change to the record (a sync's listens, a listen saved) is added up again, for the period or year shown. */
     private fun watch() {
         if (watching?.isActive == true) return
         watching = scope.launch {
-            snapshotFlow { listens.changes }.drop(1).collect { show(state.period) }
+            snapshotFlow { listens.changes }.drop(1).collect { show(state.period, state.year) }
         }
     }
 
-    private fun show(period: HistoryPeriod) {
+    private fun show(period: HistoryPeriod, year: Int?) {
         job?.cancel()
         // The switch moves at once; the figures follow when added up.
-        if (state.ready) state = HistoryState(period, state.periodLabels, true, state.tiles, state.topArtists, state.topAlbums, state.topTracks, state.topEmptyText, state.recent)
+        if (state.ready) state = state.switchedTo(period, year, clock(), zone())
         shownChanges = listens.changes
         job = scope.launch {
             val all = listens.log.all()
-            val next = withContext(Dispatchers.Default) { HistoryState.of(all, period, matchFor(library()), clock(), zone()) }
+            val next = withContext(Dispatchers.Default) { HistoryState.of(all, period, matchFor(library()), clock(), zone(), year) }
             state = next
         }
     }

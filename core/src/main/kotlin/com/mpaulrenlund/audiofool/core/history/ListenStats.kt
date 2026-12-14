@@ -45,6 +45,26 @@ object HistoryPeriods {
         }
     }
 
+    /**
+     * One calendar year in [zone], as the Year menu offers (the user's request,
+     * 2026-12-14, with the Spotify history going back to 2019): from midnight on
+     * 1 January to midnight on the next, measured as Last Year is. The desktop's
+     * `HistoryPeriods.YearRange`.
+     */
+    fun yearRange(year: Int, zone: ZoneId): HistoryRange = HistoryRange(newYear(year, zone), newYear(year + 1, zone))
+
+    /** The calendar years in [zone] that hold a play, newest first: the Year menu's list. The desktop's `HistoryPeriods.Years`. */
+    fun years(listens: Iterable<Listen>, zone: ZoneId): List<Int> =
+        listens.asSequence()
+            .filter { it.isPlay }
+            .map { Instant.ofEpochMilli(it.at).atZone(zone).year }
+            .distinct()
+            .sortedDescending()
+            .toList()
+
+    /** The calendar year Last Year covers at [nowMs]: the one before now's, in [zone]. */
+    fun lastYear(nowMs: Long, zone: ZoneId): Int = Instant.ofEpochMilli(nowMs).atZone(zone).year - 1
+
     private fun days(n: Long) = Duration.ofDays(n).toMillis()
 
     private fun newYear(year: Int, zone: ZoneId): Long = LocalDate.of(year, 1, 1).atStartOfDay(zone).toInstant().toEpochMilli()
