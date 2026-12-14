@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.33.0** (versionCode 87): Listening History's Year menu, the years holding a play after All, Last Year's own year lighting its slot (the user's request, after the Spotify history was imported on the desktop) — 2026-12-14, released as pre-release [`v0.33.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.0) (APK SHA-256 `6beb9cec…8abd256`, the uploaded copy checked). Core 743 and app 279 tests, 500 pictures (12 new); checked on the emulator (installed over 0.32.0, the library kept).
 - [x] **0.32.0** (versionCode 86): back from Now Playing always goes to the song's album, then that artist's albums, then Artists on its ARTISTS tab, wherever Now Playing was opened from (the user's request) — 2026-12-12, released as pre-release [`v0.32.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.32.0) (APK SHA-256 `2d135ad3…fead85e2`, the uploaded copy checked). Core 741 and app 266 tests, 488 pictures unchanged; checked on the emulator (installed over 0.31.0, the library kept).
 - [x] **0.31.0** (versionCode 85): UI/UX review finding 4, Light contrast on the window: mobile `color.onWindow.*` for text and the seekbar straight on the window grey, darker in Light (WCAG AA 4.5:1), Dark unchanged (the user's pick, "Yes, build it") — 2026-12-10, released as pre-release [`v0.31.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.31.0) (APK SHA-256 `e8268a79…5297b5a38dd4`, the uploaded copy checked; commit `8e9b10e`, bump `ac8eb9c`). Core 741 and app 258 tests, 98 of 488 screenshots re-recorded (every other Dark picture unchanged), lint clean. On the emulator (subagent): installed over 0.30.2 with the library kept; in Light the artist and seekbar #0E5048 with Play/Pause #15786C (with a blue cover, a darker and a lighter shade of it), times and readout #4A4744; Dark as before; playback, Next, Lyrics, Analyze, no crash; the emulator shut down after.
 - [x] **0.30.2** (versionCode 84): the code review's quick cleanup: R8 on for release (32.7 → 10.8 MB), lint in `tools/build.sh`, dead code, unread tokens and two libraries out, 0 compiler warnings, three jobs off the main thread, Repeat out of `resume.json`, Last.fm's leftovers deleted at start, `dist/` pruned (the user's "move forward with cleaning these up") — 2026-12-10, released as pre-release [`v0.30.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.30.2) (APK SHA-256 `39f7c901…f4467e927eb`, the uploaded copy checked). Core 741 and app 254 tests, 488 screenshots unchanged, lint against the new baseline. On the emulator (subagents): a full pass on the first R8 build, then 0.30.2 itself over 0.30.1: Version 0.30.2, tags, FLAC and Gapless (2 joins, 0 underruns, 11.94/12.00 s), Now Playing, media keys, Statistics and Debug, the queue reopened paused; no crash; the emulator shut down after.
@@ -102,7 +103,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-14, not released yet (next build): **Listening History's Year menu** (the user's request,
+2026-12-14, 0.33.0 (versionCode 87; released the same day as pre-release [`v0.33.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.0), the user named the number and took the notes as shown): **Listening History's Year menu** (the user's request,
 relayed from the desktop session that imported their Spotify history, 2019 to 2026: "We'll probably
 need a year dropdown", as the desktop got in its commit `401e6dc`; the plan approved as offered).
 Spec §4.7.
@@ -132,8 +133,11 @@ Spec §4.7.
   is cut short with "…"; the M21's tightest is "2021⌄" at 92% of its 51 dp slot. **At font size 1.3
   the word and chevron fill the slot** (96% on the M21) and the M21's chevron draws at about 80%
   of its size; nothing is cut. The menu's right edge lines up with the panels (0 px), its surface
-  is the EQ menu's pixel for pixel, and the right year is checked. Not checked: the emulator or a
-  phone (a tap, the menu closing).
+  is the EQ menu's pixel for pixel, and the right year is checked. On the emulator (0.33.0, release build, a subagent; emulator shut
+  down after): installed over 0.32.0 with the library kept; the menu listed 2026 (the emulator's only
+  year), checked it once picked; from 1W, picking 2026 took Plays from 41 to 761 and changed the top
+  artist; Recently Played stayed; YTD, All and the 2025 slot brought "Year" back; back and a tap
+  outside closed the menu; no crash. Not seen there: picking Last Year's own year (no 2025 plays).
 - **Responsive with the Spotify history** (a subagent timed the real synced record on this PC:
   107 files, 78,650 listens, 51,417 plays): the record loads in the background at start (about 0.1 to
   0.2 s here); a tap's only main-thread work is `log.all()`, about 1 ms here; the adding up runs in
@@ -2121,7 +2125,7 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
-### Listening History's Year menu (from the next build; not released yet)
+### Listening History's Year menu (from 0.33.0)
 
 - [ ] **After the first sync with the Spotify history** (92 new month files): open Listening History.
   It shows at once and switches periods without a stall. The sync line may read "Syncing with
@@ -2700,7 +2704,7 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 
 Sorted on 2026-10-30, as the S24's list above.
 
-### Listening History's Year menu (from the next build; not released yet)
+### Listening History's Year menu (from 0.33.0)
 
 - [ ] Listening History with the Spotify history: it opens and switches without a stall, **All**
   too (the slowest sum, timed at about 0.3 s for this phone).

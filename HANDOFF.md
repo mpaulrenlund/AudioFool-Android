@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-12 (0.32.0, back from Now Playing, published; 0.28.0 to 0.32.0 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-14 (0.33.0, Listening History's Year menu, published; 0.28.0 to 0.33.0 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -14,25 +14,23 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
   `gh api repos/mpaulrenlund/audiofool-listens/contents/listens/<file> -H "Accept:
   application/vnd.github.raw+json"` shows what the phones and the desktop uploaded. Never write there.
-- **Latest build: 0.32.0** (versionCode 86), published 2026-12-12 as the pre-release
-  [`v0.32.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.32.0) (APK and
-  `mapping-0.32.0.txt` in `dist/`, SHA-256 `2d135ad3…fead85e2`, notes in `dist/notes-0.32.0.md`):
-  **back from Now Playing always goes to the song's album, its artist's albums, then Artists**
-  (ARTISTS tab), wherever Now Playing was opened from (decision of 2026-12-12 in
-  `design/progress.md`; spec §5). Commit `55ef007`, bump `6cfc7c8`. **Not yet seen by the user**;
-  its items lead both lists.
-- **Before it, all untried on the phones:** 0.31.0 (85, **Light contrast on the window**, UI/UX
+- **Latest build: 0.33.0** (versionCode 87), published 2026-12-14 as the pre-release
+  [`v0.33.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.0) (APK and
+  `mapping-0.33.0.txt` in `dist/`, SHA-256 `6beb9cec…8abd256`, notes in `dist/notes-0.33.0.md`):
+  **Listening History's Year menu**, a seventh slot after All listing the years holding a play
+  (decision of 2026-12-14 in `design/progress.md`; spec §4.7). Commit `e5a6e75`, bump `e750f31`.
+  **Not yet seen by the user**; its items lead both lists. The synced record now holds the
+  user's Spotify history (92 `spotify-*` month files, 2019 to 2026, imported on the desktop).
+- **Before it, all untried on the phones:** 0.32.0 (86, **back from Now Playing** to the album,
+  the artist's albums, Artists), 0.31.0 (85, **Light contrast on the window**, UI/UX
   finding 4), 0.30.2 (84, the code review's quick cleanup, **R8 on**:
   R8 can break what only the phones reach; a crash: read it with that build's mapping in `dist/`),
   0.30.1 (83, the code review's bug fixes), 0.30.0 (82, **YouTube comments** on the Genius screen
   with the user's own key; never seen for real), 0.29.1 (81), 0.29.0 (80), 0.28.0 (79, **the
   built-in equalizer**). Older, and what is left of each: `design/progress-archive.md`, *Moved out
   of HANDOFF.md on 2026-12-10*.
-- **Built, not released or committed yet (2026-12-14): Listening History's Year menu** (decision of
-  2026-12-14 in `design/progress.md`; spec §4.7), a new feature, so 0.33.0. Its items lead both
-  to-test lists.
-- **Next build:** 0.32.1 for fixes, 0.33.0 for new features (confirm the number with the user);
-  **versionCode 87**. The emulator has 0.32.0, the EQ off, no YouTube key. ThemeLab's menu pictures
+- **Next build:** 0.33.1 for fixes, 0.34.0 for new features (confirm the number with the user);
+  **versionCode 88**. The emulator has 0.33.0, the EQ off, no YouTube key. ThemeLab's menu pictures
   use a fixed "0.7.0", so a bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
