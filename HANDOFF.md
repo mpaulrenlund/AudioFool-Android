@@ -29,6 +29,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   with the user's own key; never seen for real), 0.29.1 (81), 0.29.0 (80), 0.28.0 (79, **the
   built-in equalizer**). Older, and what is left of each: `design/progress-archive.md`, *Moved out
   of HANDOFF.md on 2026-12-10*.
+- **Built, not released: the first sync's stutter fixed** (2026-12-14 in `design/progress.md`):
+  save serializes outside the log's lock; Listening History adds up once changes settle. 0.33.1.
 - **Next build:** 0.33.1 for fixes, 0.34.0 for new features (confirm the number with the user);
   **versionCode 88**. The emulator has 0.33.0, the EQ off, no YouTube key. ThemeLab's menu pictures
   use a fixed "0.7.0", so a bump changes no picture.

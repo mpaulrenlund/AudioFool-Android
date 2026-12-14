@@ -18,6 +18,9 @@ import com.mpaulrenlund.audiofool.core.history.ListeningMatch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -91,9 +94,12 @@ class HistoryState(
             nowMs: Long,
             zone: ZoneId,
             year: Int? = null,
+            /** Throws to stop a sum overtaken by a newer one ([ListenStats.summarize]'s). */
+            checkpoint: () -> Unit = {},
         ): HistoryState {
             val range = if (year != null) HistoryPeriods.yearRange(year, zone) else HistoryPeriods.range(period, nowMs, zone)
-            val summary = ListenStats.summarize(listens, range.fromMs, range.toMs, ListeningHistory.TOP_COUNT)
+            val summary = ListenStats.summarize(listens, range.fromMs, range.toMs, ListeningHistory.TOP_COUNT, checkpoint = checkpoint)
+            checkpoint()
             val t = summary.totals
             return HistoryState(
                 period = period,
@@ -215,11 +221,20 @@ class ListeningHistory(
         if (period != state.period || chosen != state.year) show(period, chosen)
     }
 
-    /** Each change to the record (a sync's listens, a listen saved) is added up again, for the period or year shown. */
+    /**
+     * Each change to the record (a sync's listens, a listen saved) is added up again, for
+     * the period or year shown, once the changes have stopped for [SETTLE_MS]: a sync
+     * bringing many months (the Spotify import's 92) changes the record once per file,
+     * and adding up after each kept dozens of sums going at once (2026-12-14). A period
+     * or year chosen is added up at once, as before.
+     */
     private fun watch() {
         if (watching?.isActive == true) return
         watching = scope.launch {
-            snapshotFlow { listens.changes }.drop(1).collect { show(state.period, state.year) }
+            snapshotFlow { listens.changes }.drop(1).collectLatest {
+                delay(SETTLE_MS)
+                show(state.period, state.year)
+            }
         }
     }
 
@@ -230,7 +245,8 @@ class ListeningHistory(
         shownChanges = listens.changes
         job = scope.launch {
             val all = listens.log.all()
-            val next = withContext(Dispatchers.Default) { HistoryState.of(all, period, matchFor(library()), clock(), zone(), year) }
+            // Cancelled when a newer sum starts: the checkpoint stops this one partway.
+            val next = withContext(Dispatchers.Default) { HistoryState.of(all, period, matchFor(library()), clock(), zone(), year) { ensureActive() } }
             state = next
         }
     }
@@ -245,6 +261,9 @@ class ListeningHistory(
     companion object {
         const val TOP_COUNT = 10
         const val RECENT_COUNT = 20
+
+        /** How long the record must stay unchanged before the page is added up again. */
+        const val SETTLE_MS = 500L
 
         /** The desktop opens on Year to Date. */
         val FIRST_PERIOD = HistoryPeriod.YearToDate

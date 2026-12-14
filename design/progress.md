@@ -103,6 +103,31 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-14, not released yet (next build, 0.33.1 if alone): **the first sync's stutter** (the
+user's "look into the first-sync stutter", then "Fix both" to the two causes found). Nothing seen
+changes. `docs/` and the spec say nothing about either, so neither changes.
+- **The save no longer makes the files' bytes under the log's lock** (`ListenLog.save`): it copies
+  the unsaved files' listens under the lock and serializes and writes them outside it. With a first
+  sync's 92 months of the Spotify import, making the bytes under the lock took 45 to 98 ms on the
+  PC (up to ~0.4 s on a phone), during which playback's `add` and Listening History's `all()`, both
+  on the main thread, waited.
+- **Listening History adds up again once the record has stopped changing for `SETTLE_MS` (0.5 s)**
+  (`ListeningHistory.watch`, `collectLatest` and a delay): a sync changes the record once per file
+  it merges, and each change started a new sum, dozens running at once. A period or year chosen, and
+  the screen coming back, still add up at once. A listen saved while the screen shows appears half
+  a second later.
+- **A sum overtaken by a newer one stops**: `ListenStats.summarize` calls a `checkpoint` every
+  `CHECK_EVERY` (4,096) listens and around the sort; `HistoryState.of` passes it on, and the page
+  gives it `ensureActive()`. Cancelling the old sum already happened; it just ran to the end.
+- **Checked**: `HistoryTest.a_sum_calls_its_checkpoint_as_it_goes_and_stops_when_it_throws`,
+  `HistoryYearTest.a_sum_overtaken_by_a_newer_one_stops`. On the real synced record (a subagent's
+  probe, removed after: 107 files merged as a first sync does, 78,655 listens, `onChanged` 107 times,
+  then `save()` while another thread called `add` and `all()`, 5 rounds): `add` waited at most
+  2.0 ms (median longest 0.06 ms) during the save, `all()` at most 8.7 ms, no more than it takes with
+  no save running (copying 78,655 listens, up to 19 ms); the old way made the bytes under the lock for
+  55 ms (59 max). `save()` itself takes about 0.5 s, nearly all writing the files and their `.bak`,
+  now outside the lock. Not checked: a first sync on a phone (they may have done theirs already).
+
 2026-12-14, 0.33.0 (versionCode 87; released the same day as pre-release [`v0.33.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.0), the user named the number and took the notes as shown): **Listening History's Year menu** (the user's request,
 relayed from the desktop session that imported their Spotify history, 2019 to 2026: "We'll probably
 need a year dropdown", as the desktop got in its commit `401e6dc`; the plan approved as offered).
@@ -142,9 +167,10 @@ Spec §4.7.
   107 files, 78,650 listens, 51,417 plays): the record loads in the background at start (about 0.1 to
   0.2 s here); a tap's only main-thread work is `log.all()`, about 1 ms here; the adding up runs in
   the background: YTD about 22 ms, All Time about 66 ms, a single year about 7 ms, `years` about 9 ms. On
-  a phone 2 to 4 times slower, All Time on the M21 reaches about 0.3 s. Seen, not changed (told the
-  user): the first sync that brings the 92 Spotify files adds the page up again once per file if
-  it is open, and saving them holds the log's lock for roughly 0.1 to 0.4 s on a phone.
+  a phone 2 to 4 times slower, All Time on the M21 reaches about 0.3 s. Seen, then fixed after the
+  release (the decision above, "The first sync's stutter"): the first sync that brings the 92
+  Spotify files added the page up again once per file if it was open, and saving them held the
+  log's lock for roughly 0.1 to 0.4 s on a phone.
 
 2026-12-12, 0.32.0 (versionCode 86; released the same day as pre-release [`v0.32.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.32.0), the user took the number and the notes as shown): **back from Now Playing always goes to the song's
 album, then that artist's albums, then Artists** (the user's request: "From the now playing screen,

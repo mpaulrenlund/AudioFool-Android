@@ -81,13 +81,17 @@ class ListenLog private constructor(val folder: String) {
      * that failed stays unsaved for the next call.
      */
     fun save() {
-        // The bytes are made under the log's lock and written outside it, so playback
-        // adding a listen never waits on the disk.
+        // Only a copy of the listens is taken under the log's lock; the bytes are made and
+        // written outside it, so playback adding a listen (and Listening History reading
+        // them) never waits on JSON or the disk. A first sync bringing 92 months of an
+        // import made the bytes for ~65,000 listens under the lock: 45 to 98 ms on the PC,
+        // up to ~0.4 s on a phone (2026-12-14).
         synchronized(saveGate) {
             if (!isLoaded) return
-            val pending = synchronized(gate) {
-                unsaved.map { it to serialize(files.getValue(it).values) }.also { unsaved.clear() }
+            val copies = synchronized(gate) {
+                unsaved.map { it to files.getValue(it).values.toList() }.also { unsaved.clear() }
             }
+            val pending = copies.map { (name, listens) -> name to serialize(listens) }
             for ((i, item) in pending.withIndex()) {
                 try {
                     SafeFile.write(File(folder, item.first).path) { it.write(item.second) }

@@ -62,6 +62,17 @@ class HistoryYearTest {
         assertNull(of(HistoryPeriod.YearToDate).tickedYear)
     }
 
+    @Test fun a_sum_overtaken_by_a_newer_one_stops() {
+        // The page passes `ensureActive()`; a cancelled sum throws from it (2026-12-14).
+        var calls = 0
+        org.junit.Assert.assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+            HistoryState.of(listens, HistoryPeriod.AllTime, ListeningMatch.Empty, now, zone) {
+                if (++calls == 2) throw kotlinx.coroutines.CancellationException("a newer sum started")
+            }
+        }
+        assertEquals(2, calls)
+    }
+
     @Test fun the_switch_moves_at_once_and_a_period_leaves_the_year() {
         val ytd = of(HistoryPeriod.YearToDate)
         val moved = ytd.switchedTo(HistoryPeriod.YearToDate, 2021, now, zone)

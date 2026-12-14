@@ -377,6 +377,23 @@ class HistoryTest {
         assertEquals(500_000, totals.heardMs)
     }
 
+    @Test fun a_sum_calls_its_checkpoint_as_it_goes_and_stops_when_it_throws() {
+        val listens = (1..10_000).map { l(t0 - it * minute, 200_000, title = "Song $it") }
+
+        var calls = 0
+        val full = ListenStats.summarize(listens, null, t0, top = 10, checkpoint = { calls++ })
+        assertEquals(10_000, full.totals.plays)
+        assertTrue(calls >= 3 + 10_000 / ListenStats.CHECK_EVERY, "checkpoint called $calls times")
+
+        // A newer sum started: the phone's checkpoint throws, and this one goes no further.
+        class Overtaken : RuntimeException()
+        var seen = 0
+        assertFailsWith<Overtaken> {
+            ListenStats.summarize(listens, null, t0, top = 10, checkpoint = { if (++seen == 4) throw Overtaken() })
+        }
+        assertEquals(4, seen)
+    }
+
     @Test fun the_rolling_periods_count_back_from_now() {
         val utc = ZoneOffset.UTC
         assertEquals(t0 - 7 * day, HistoryPeriods.range(HistoryPeriod.LastWeek, t0, utc).fromMs)

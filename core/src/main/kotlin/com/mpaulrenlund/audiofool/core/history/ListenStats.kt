@@ -102,17 +102,33 @@ object ListenStats {
         toMs: Long,
         top: Int,
         order: HistoryOrder = HistoryOrder.Plays,
+        /**
+         * Called every [CHECK_EVERY] listens, and before and after the sort: the phone
+         * throws from it to stop a sum nobody will see (a newer one started; 2026-12-14).
+         */
+        checkpoint: () -> Unit = {},
     ): HistorySummary {
         val from = fromMs ?: Long.MIN_VALUE
-        val inRange = listens.filter { it.at in from until toMs }.sortedBy { it.at }
+        checkpoint()
+        val inRange = listens.filter { it.at in from until toMs }
+        checkpoint()
+        val sorted = inRange.sortedBy { it.at }
+        checkpoint()
+        return add(sorted, top, order, checkpoint)
+    }
 
+    /** How often [summarize] calls its checkpoint: a few ms of work on a phone. */
+    const val CHECK_EVERY = 4_096
+
+    private fun add(inRange: List<Listen>, top: Int, order: HistoryOrder, checkpoint: () -> Unit): HistorySummary {
         val artists = Tally()
         val albums = Tally()
         val songs = Tally()
         var plays = 0L
         var heard = 0L
 
-        for (l in inRange) {
+        for ((i, l) in inRange.withIndex()) {
+            if (i % CHECK_EVERY == CHECK_EVERY - 1) checkpoint()
             val played = l.isPlay
             if (played) plays++
             heard += l.heardMs
