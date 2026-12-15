@@ -104,6 +104,21 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-15, after 0.33.1 (not in a build yet): **Listening History's 2025 slot is gone** (the user's
+request: "It's already in the Year dropdown, so I don't think we need it twice"; "Yes, remove it" to
+the plan). Spec §4.7.
+- **The row** is 1W · 1M · 3M · YTD · All · Year⌄, six equal slots instead of seven (59.8 dp each on
+  the M21, 51 before). Last year picked from the menu now lights the Year slot ("2025"), as any year;
+  this replaces 0.33.0's rule that it lit the Last Year slot. Same figures either way.
+- **Code**: core `HistoryWords.slots` (the desktop's periods without Last Year) and `shortLabel`
+  without a date; `HistoryPeriods.lastYear`, `HistoryState.pick` and `tickedYear` removed.
+  `HistoryPeriod.LastYear` stays in the core, as the desktop's.
+- **Checked**: core 744 and app 276 tests, 0 failures; lint, nothing new; `verifyRoborazziDebug`.
+  Pictures (a subagent, both themes, both phones): 20 re-recorded, nothing changed outside the
+  switch row, no label cut off; the 4 `-year-menu-last-year` pictures deleted with their tests. The
+  M21's tightest label is "2021⌄" at 47.0 of 59.8 dp, and at font size 1.3 "Year⌄" at 51.5. Not
+  checked: a chosen year at font size 1.3 (no picture; estimated to fit), and the emulator.
+
 2026-12-14, 0.33.1 (versionCode 88; released the same day as pre-release [`v0.33.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.1), the user named the number and took the notes as shown): **the first sync's stutter** (the
 user's "look into the first-sync stutter", then "Fix both" to the two causes found). Nothing seen
 changes. `docs/` and the spec say nothing about either, so neither changes.
@@ -2171,8 +2186,8 @@ its own section at the top, as before. (From …) says which build first asked.
   Pick 2021: the slot reads "2021" in the chosen look, no other slot looks chosen, and TOTALS and
   the top lists show 2021. RECENTLY PLAYED doesn't change.
 - [ ] Open the menu again: 2021 is checked. Tap **YTD**: the slot reads "Year" again.
-- [ ] Pick **2025** from the menu: the **2025** slot lights up (not the Year slot), and the menu
-  checks 2025 next time.
+- [ ] From the build after 0.33.1: the row has no 2025 slot (1W · 1M · 3M · YTD · All · Year⌄). Pick
+  **2025** from the menu: the Year slot reads "2025" in the chosen look, and the menu checks it.
 - [ ] Both themes: the menu looks like the logo menu; tapping outside it or system back closes it.
 
 ### Back from Now Playing (from 0.32.0)
@@ -2749,7 +2764,7 @@ Sorted on 2026-10-30, as the S24's list above.
 
 - [ ] Listening History with the Spotify history: it opens and switches without a stall, **All**
   too (the slowest sum, timed at about 0.3 s for this phone).
-- [ ] The seven slots fit the M21's width: "Year⌄" and a chosen "2021⌄" aren't cut off. The Year
+- [ ] The slots (seven in 0.33.0 and 0.33.1, six after) fit the M21's width: "Year⌄" and a chosen "2021⌄" aren't cut off. The Year
   menu works as on the S24.
 
 ### Back from Now Playing (from 0.32.0)

@@ -62,9 +62,6 @@ object HistoryPeriods {
             .sortedDescending()
             .toList()
 
-    /** The calendar year Last Year covers at [nowMs]: the one before now's, in [zone]. */
-    fun lastYear(nowMs: Long, zone: ZoneId): Int = Instant.ofEpochMilli(nowMs).atZone(zone).year - 1
-
     private fun days(n: Long) = Duration.ofDays(n).toMillis()
 
     private fun newYear(year: Int, zone: ZoneId): Long = LocalDate.of(year, 1, 1).atStartOfDay(zone).toInstant().toEpochMilli()

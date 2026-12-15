@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-14 (0.33.1, the first sync's stutter, published; 0.28.0 to 0.33.1 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-15 (0.33.1 published; one change since, unbuilt; 0.28.0 to 0.33.1 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -20,6 +20,7 @@ listed under *Other docs* at the end: read each only when the work touches it.
   **the first sync's stutter**: the log's save serializes outside its lock, and Listening History
   adds up once a sync's changes settle (decision of 2026-12-14 in `design/progress.md`). Commit
   `cf7d94c`, bump `b3e12cd`. **Not yet seen by the user**; its items lead both lists.
+- **On `main`, not in a build yet:** Listening History without its 2025 slot (2026-12-15).
 - **0.33.0** (87): **Listening History's Year menu** (spec §4.7; commit `e5a6e75`). The synced
   record now holds the user's Spotify history (92 `spotify-*` months, 2019 to 2026, from the desktop).
 - **Before it, all untried on the phones:** 0.32.0 (86, **back from Now Playing** to the album,

@@ -9,7 +9,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
-import com.mpaulrenlund.audiofool.core.history.HistoryPeriod
 import com.mpaulrenlund.audiofool.history.HistoryState
 import com.mpaulrenlund.audiofool.ui.HistoryActions
 import com.mpaulrenlund.audiofool.ui.ListeningHistoryScreen
@@ -21,9 +20,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * ThemeLab's pictures of Listening History's Year menu open (spec 4.7, 2026-12-14): over
- * a year chosen (2021 checked), and over Last Year's slot (its year checked). The menu is
- * a popup, a window of its own, so the whole screen is captured, once per test.
+ * ThemeLab's pictures of Listening History's Year menu open (spec 4.7, 2026-12-14), over
+ * a year chosen (2021 checked). The menu is a popup, a window of its own, so the whole screen is captured, once per test.
  */
 @OptIn(ExperimentalRoborazziApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -50,14 +48,9 @@ class ThemeLabListeningHistoryTest {
     }
 
     private fun year(device: String, dark: Boolean) = shoot(device, dark, "listening-history-year-menu", ThemeLabFixtures.history(year = 2021))
-    private fun lastYear(device: String, dark: Boolean) = shoot(device, dark, "listening-history-year-menu-last-year", ThemeLabFixtures.history(HistoryPeriod.LastYear))
 
     @Test @Config(qualifiers = ThemeLabTest.S24) fun year_s24_dark() = year("s24", true)
     @Test @Config(qualifiers = ThemeLabTest.S24) fun year_s24_light() = year("s24", false)
     @Test @Config(qualifiers = ThemeLabTest.M21) fun year_m21_dark() = year("m21", true)
     @Test @Config(qualifiers = ThemeLabTest.M21) fun year_m21_light() = year("m21", false)
-    @Test @Config(qualifiers = ThemeLabTest.S24) fun last_year_s24_dark() = lastYear("s24", true)
-    @Test @Config(qualifiers = ThemeLabTest.S24) fun last_year_s24_light() = lastYear("s24", false)
-    @Test @Config(qualifiers = ThemeLabTest.M21) fun last_year_m21_dark() = lastYear("m21", true)
-    @Test @Config(qualifiers = ThemeLabTest.M21) fun last_year_m21_light() = lastYear("m21", false)
 }

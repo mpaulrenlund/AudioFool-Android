@@ -359,10 +359,7 @@ class HistoryTest {
     @Test fun a_year_is_measured_as_last_year_is_and_counts_only_its_own_listens() {
         val zone = ZoneOffset.ofHours(-5)
         val now = utc(2026, 12, 2, 20)
-        assertEquals(2025, HistoryPeriods.lastYear(now, zone))
         assertEquals(HistoryPeriods.range(HistoryPeriod.LastYear, now, zone), HistoryPeriods.yearRange(2025, zone))
-        assertEquals(2025, HistoryPeriods.lastYear(utc(2026, 1, 1, 3), ZoneOffset.UTC))
-        assertEquals(2024, HistoryPeriods.lastYear(utc(2026, 1, 1, 3), zone)) // still 2025 there
 
         val listens = listOf(
             l(utc(2023, 1, 1, 4), 200_000), // 23:00 on 31 Dec 2022 there
@@ -473,12 +470,8 @@ class HistoryTest {
         assertEquals("Dec 7, 2025", HistoryTime.ago(utc(2025, 12, 7, 12), t0, zone))
     }
 
-    @Test fun the_period_switch_has_six_short_words_last_year_as_the_year() {
-        val zone = ZoneId.of("UTC")
-        assertEquals(
-            listOf("1W", "1M", "3M", "YTD", "2025", "All"),
-            HistoryPeriods.all.map { HistoryWords.shortLabel(it, t0, zone) },
-        )
+    @Test fun the_period_switch_has_five_short_words_and_no_last_year() {
+        assertEquals(listOf("1W", "1M", "3M", "YTD", "All"), HistoryWords.slots.map(HistoryWords::shortLabel))
     }
 
     @Test fun rows_and_lines_are_worded_as_the_desktop_words_them() {

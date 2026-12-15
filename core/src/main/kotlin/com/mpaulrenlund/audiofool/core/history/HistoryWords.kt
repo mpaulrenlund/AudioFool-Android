@@ -15,15 +15,21 @@ object HistoryWords {
     private val date = DateTimeFormatter.ofPattern("MMM d", Locale.US)
 
     /**
-     * The period switch's six slots (the user's call, 2026-12-02: full words don't fit
-     * one row on a phone): 1W · 1M · 3M · YTD · 2025 · All, Last Year as the year itself.
+     * The period switch's five slots, before the Year menu's. Not Last Year, which the
+     * desktop offers: the Year menu holds that year (the user's call, 2026-12-15).
      */
-    fun shortLabel(period: HistoryPeriod, nowMs: Long, zone: ZoneId): String = when (period) {
+    val slots: List<HistoryPeriod> = HistoryPeriods.all - HistoryPeriod.LastYear
+
+    /**
+     * A slot's word (the user's call, 2026-12-02: full words don't fit one row on a
+     * phone): 1W · 1M · 3M · YTD · All. Last Year has no slot, so it keeps its full name.
+     */
+    fun shortLabel(period: HistoryPeriod): String = when (period) {
         HistoryPeriod.LastWeek -> "1W"
         HistoryPeriod.LastMonth -> "1M"
         HistoryPeriod.LastThreeMonths -> "3M"
         HistoryPeriod.YearToDate -> "YTD"
-        HistoryPeriod.LastYear -> HistoryPeriods.lastYear(nowMs, zone).toString()
+        HistoryPeriod.LastYear -> HistoryPeriods.label(period)
         HistoryPeriod.AllTime -> "All"
     }
 

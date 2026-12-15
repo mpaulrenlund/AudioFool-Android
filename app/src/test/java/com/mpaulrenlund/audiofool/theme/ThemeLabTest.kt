@@ -552,7 +552,7 @@ class ThemeLabTest {
             StatisticsScreen(LibraryState(library = ThemeLabFixtures.library), DebugNumbers(StartTimes()), actions = DebugActions(),
                 stats = ThemeLabFixtures.fullLibraryStats, listening = ListeningTime(totalMs = 51_720_000, sinceUtc = 1_792_800_000_000))
         }
-        // The period switch's six words, to see them fit.
+        // The period switch's six slots, to see them fit.
         shoot(device, "font130-listening-history") {
             ListeningHistoryScreen(ThemeLabFixtures.history(), ThemeLabFixtures.synced, HistoryActions(), nowMs = ThemeLabFixtures.historyNowMs, zone = ThemeLabFixtures.historyZone)
         }

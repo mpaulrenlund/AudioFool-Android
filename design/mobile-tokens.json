@@ -253,7 +253,7 @@
     "listPaddingY": 6
   },
   "listeningHistory": {
-    "$note": "Listening History (spec 4.7). No mockup: the desktop's Listening History window (session 74) built from Statistics' parts (statistics.*), in one column. The period switch is six short words (1W … All) in equal slots, a touch target high; the chosen one in text.heading at the desktop's dialog.emphasisWeight. A seventh slot, the Year menu (2026-12-14, as the desktop's Year word): \"Year\" or the year chosen, a chevron yearChevronSize after it, yearChevronGap apart (the desktop's listeningHistory.yearChevronSize and yearChevronGap); its menu (menu.*) yearMenuWidth wide, hanging from the slot's right edge, scrolling past yearMenuMaxHeight (ten rows). Under a row's bar, the artist (or artist · album) detailGap below.",
+    "$note": "Listening History (spec 4.7). No mockup: the desktop's Listening History window (session 74) built from Statistics' parts (statistics.*), in one column. The period switch is five short words (1W … All) and the Year menu in six equal slots, a touch target high; the chosen one in text.heading at the desktop's dialog.emphasisWeight. The last slot, the Year menu (2026-12-14, as the desktop's Year word): \"Year\" or the year chosen, a chevron yearChevronSize after it, yearChevronGap apart (the desktop's listeningHistory.yearChevronSize and yearChevronGap); its menu (menu.*) yearMenuWidth wide, hanging from the slot's right edge, scrolling past yearMenuMaxHeight (ten rows). Under a row's bar, the artist (or artist · album) detailGap below.",
     "periodHeight": 48,
     "periodTextSize": 15,
     "yearChevronSize": 12,

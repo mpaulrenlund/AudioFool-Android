@@ -11,8 +11,8 @@ import java.time.ZoneOffset
 
 /**
  * Listening History's Year menu (2026-12-14, the desktop's `SelectYear`): a year chosen
- * shows that calendar year, the period words go unchosen, Recently Played stays, and
- * Last Year's own year chooses Last Year's slot (the user's call: it already reads it).
+ * shows that calendar year, the period words go unchosen, and Recently Played stays. Last
+ * year is a year like the others (2026-12-15: its own slot went).
  */
 class HistoryYearTest {
     private val zone = ZoneOffset.UTC
@@ -37,7 +37,6 @@ class HistoryYearTest {
         val s = of(HistoryPeriod.YearToDate, 2021)
         assertEquals(2021, s.year)
         assertEquals("2021", s.yearLabel)
-        assertEquals(2021, s.tickedYear)
         assertEquals("3" to "Plays", s.tiles[0])
         assertEquals(listOf("Closure", "Hope Leaves", "Death Whispered a Lullaby").sorted(), s.topTracks.map { it.label }.sorted())
         assertEquals("Nothing played in 2019.", of(HistoryPeriod.YearToDate, 2019).topEmptyText)
@@ -51,15 +50,13 @@ class HistoryYearTest {
         assertEquals(of(HistoryPeriod.YearToDate).recent.map { it.label }, of(HistoryPeriod.YearToDate, 2021).recent.map { it.label })
     }
 
-    @Test fun last_years_own_year_chooses_its_slot_and_is_ticked_there() {
-        assertEquals(HistoryPeriod.LastYear to null, HistoryState.pick(2025, HistoryPeriod.YearToDate, now, zone))
-        assertEquals(HistoryPeriod.AllTime to 2021, HistoryState.pick(2021, HistoryPeriod.AllTime, now, zone))
-        assertEquals(HistoryPeriod.YearToDate to 2026, HistoryState.pick(2026, HistoryPeriod.YearToDate, now, zone))
-
-        val last = of(HistoryPeriod.LastYear)
-        assertEquals("Year", last.yearLabel)
-        assertEquals(2025, last.tickedYear)
-        assertNull(of(HistoryPeriod.YearToDate).tickedYear)
+    @Test fun last_year_has_no_slot_and_shows_as_any_year_with_the_figures_its_slot_had() {
+        val s = of(HistoryPeriod.YearToDate, 2025)
+        assertEquals(listOf("1W", "1M", "3M", "YTD", "All"), s.periodLabels)
+        assertEquals(2025, s.year)
+        assertEquals("2025", s.yearLabel)
+        assertEquals(listOf("In My Time of Need"), s.topTracks.map { it.label })
+        assertEquals(of(HistoryPeriod.LastYear).tiles, s.tiles)
     }
 
     @Test fun a_sum_overtaken_by_a_newer_one_stops() {
@@ -75,14 +72,13 @@ class HistoryYearTest {
 
     @Test fun the_switch_moves_at_once_and_a_period_leaves_the_year() {
         val ytd = of(HistoryPeriod.YearToDate)
-        val moved = ytd.switchedTo(HistoryPeriod.YearToDate, 2021, now, zone)
+        val moved = ytd.switchedTo(HistoryPeriod.YearToDate, 2021)
         assertEquals(2021, moved.year)
-        assertEquals(2021, moved.tickedYear)
         assertEquals(ytd.tiles, moved.tiles) // the figures follow once added up
 
-        val back = moved.switchedTo(HistoryPeriod.LastYear, null, now, zone)
+        val back = moved.switchedTo(HistoryPeriod.AllTime, null)
         assertNull(back.year)
         assertEquals("Year", back.yearLabel)
-        assertEquals(2025, back.tickedYear)
+        assertEquals(HistoryPeriod.AllTime, back.period)
     }
 }

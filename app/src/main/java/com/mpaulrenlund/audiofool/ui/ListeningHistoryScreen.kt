@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.mpaulrenlund.audiofool.core.history.HistoryPeriod
-import com.mpaulrenlund.audiofool.core.history.HistoryPeriods
 import com.mpaulrenlund.audiofool.core.history.HistoryWords
 import com.mpaulrenlund.audiofool.history.HistoryRow
 import com.mpaulrenlund.audiofool.history.HistoryState
@@ -88,8 +87,9 @@ fun ListeningHistoryScreen(
 }
 
 /**
- * The period the page covers: the phone's six short words (the user's call, 2026-12-02:
- * 1W · 1M · 3M · YTD · 2025 · All), then the Year menu (2026-12-14, as the desktop's Year
+ * The period the page covers: the phone's five short words (the user's call, 2026-12-02:
+ * 1W · 1M · 3M · YTD · All; Last Year's slot went on 2026-12-15, the menu holding that
+ * year already), then the Year menu (2026-12-14, as the desktop's Year
  * word), in equal slots, so the row doesn't shift when the choice moves. As the desktop's
  * switch: the chosen one in `text.heading` at the dialogs' emphasis weight, the rest
  * `onWindow.muted` (`text.muted` until 2026-12-10). While a year from the menu is shown,
@@ -100,7 +100,7 @@ private fun PeriodSwitch(state: HistoryState, actions: HistoryActions, yearMenuF
     val t = LocalAppTheme.current
     val shape = RoundedCornerShape(t.radius("radius.row"))
     Row(Modifier.fillMaxWidth().padding(horizontal = t.dp("panel.marginX"))) {
-        for ((i, period) in HistoryPeriods.all.withIndex()) {
+        for ((i, period) in HistoryWords.slots.withIndex()) {
             val on = state.year == null && period == state.period
             Box(
                 Modifier
@@ -170,7 +170,7 @@ private fun YearMenu(state: HistoryState, onClose: () -> Unit, choose: (Int) -> 
         MenuSurface(t.dp("listeningHistory.yearMenuWidth")) {
             Column(Modifier.heightIn(max = t.dp("listeningHistory.yearMenuMaxHeight")).verticalScroll(rememberScrollState())) {
                 for (year in state.years) {
-                    MenuCheckRow(year.toString(), checked = year == state.tickedYear, checkColorPath = "color.control.iconNeutral", onClick = { choose(year) })
+                    MenuCheckRow(year.toString(), checked = year == state.year, checkColorPath = "color.control.iconNeutral", onClick = { choose(year) })
                 }
             }
         }
