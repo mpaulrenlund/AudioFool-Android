@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.33.2** (versionCode 89): Listening History without its 2025 slot, the Year menu holding last year as any other (the user's request) — 2026-12-15, released as pre-release [`v0.33.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.2) (APK SHA-256 `8c74d40d…43648ca1`, the uploaded copy checked). Core 744 and app 276 tests, 496 pictures (20 re-recorded, 4 gone); checked on the emulator (installed over 0.33.1, the library kept).
 - [x] **0.33.1** (versionCode 88): the first sync's stutter, the log's save serializing outside its lock and Listening History adding up once a sync settles (the user's "look into the first-sync stutter", then "Fix both") — 2026-12-14, released as pre-release [`v0.33.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.1) (APK SHA-256 `cb886cee…6202156f`, the uploaded copy checked). Core 744 and app 280 tests, 500 pictures unchanged; timed on the real record; checked on the emulator (installed over 0.33.0, the library kept).
 - [x] **0.33.0** (versionCode 87): Listening History's Year menu, the years holding a play after All, Last Year's own year lighting its slot (the user's request, after the Spotify history was imported on the desktop) — 2026-12-14, released as pre-release [`v0.33.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.0) (APK SHA-256 `6beb9cec…8abd256`, the uploaded copy checked). Core 743 and app 279 tests, 500 pictures (12 new); checked on the emulator (installed over 0.32.0, the library kept).
 - [x] **0.32.0** (versionCode 86): back from Now Playing always goes to the song's album, then that artist's albums, then Artists on its ARTISTS tab, wherever Now Playing was opened from (the user's request) — 2026-12-12, released as pre-release [`v0.32.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.32.0) (APK SHA-256 `2d135ad3…fead85e2`, the uploaded copy checked). Core 741 and app 266 tests, 488 pictures unchanged; checked on the emulator (installed over 0.31.0, the library kept).
@@ -104,7 +105,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-15, after 0.33.1 (not in a build yet): **Listening History's 2025 slot is gone** (the user's
+2026-12-15, 0.33.2 (versionCode 89; released the same day as pre-release [`v0.33.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.2)): **Listening History's 2025 slot is gone** (the user's
 request: "It's already in the Year dropdown, so I don't think we need it twice"; "Yes, remove it" to
 the plan). Spec §4.7.
 - **The row** is 1W · 1M · 3M · YTD · All · Year⌄, six equal slots instead of seven (59.8 dp each on
@@ -116,8 +117,11 @@ the plan). Spec §4.7.
 - **Checked**: core 744 and app 276 tests, 0 failures; lint, nothing new; `verifyRoborazziDebug`.
   Pictures (a subagent, both themes, both phones): 20 re-recorded, nothing changed outside the
   switch row, no label cut off; the 4 `-year-menu-last-year` pictures deleted with their tests. The
-  M21's tightest label is "2021⌄" at 47.0 of 59.8 dp, and at font size 1.3 "Year⌄" at 51.5. Not
-  checked: a chosen year at font size 1.3 (no picture; estimated to fit), and the emulator.
+  M21's tightest label is "2021⌄" at 47.0 of 59.8 dp, and at font size 1.3 "Year⌄" at 51.5. On the
+  emulator (0.33.2, a subagent; emulator shut down after): installed over 0.33.1 with the library
+  kept (901 tracks); every period and the Year menu worked, no crash; with the clock set to January
+  2027, so 2026 was last year, the row had no slot for it and picking it lit the Year slot with its
+  764 plays. Not checked: a chosen year at font size 1.3 (no picture; estimated to fit).
 
 2026-12-14, 0.33.1 (versionCode 88; released the same day as pre-release [`v0.33.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.1), the user named the number and took the notes as shown): **the first sync's stutter** (the
 user's "look into the first-sync stutter", then "Fix both" to the two causes found). Nothing seen
@@ -2170,6 +2174,11 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### No 2025 slot in Listening History (from 0.33.2)
+
+- [ ] The row is 1W · 1M · 3M · YTD · All · Year⌄. Pick **2025** from the menu: the Year slot reads
+  "2025" in the chosen look, and the menu checks it. Tap **YTD**: the slot reads "Year" again.
+
 ### The first sync's stutter (from 0.33.1)
 
 - [ ] Listening History works as in 0.33.0 (periods, the Year menu). A song that ends while the page
@@ -2186,8 +2195,6 @@ its own section at the top, as before. (From …) says which build first asked.
   Pick 2021: the slot reads "2021" in the chosen look, no other slot looks chosen, and TOTALS and
   the top lists show 2021. RECENTLY PLAYED doesn't change.
 - [ ] Open the menu again: 2021 is checked. Tap **YTD**: the slot reads "Year" again.
-- [ ] From the build after 0.33.1: the row has no 2025 slot (1W · 1M · 3M · YTD · All · Year⌄). Pick
-  **2025** from the menu: the Year slot reads "2025" in the chosen look, and the menu checks it.
 - [ ] Both themes: the menu looks like the logo menu; tapping outside it or system back closes it.
 
 ### Back from Now Playing (from 0.32.0)
@@ -2756,6 +2763,10 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 
 Sorted on 2026-10-30, as the S24's list above.
 
+### No 2025 slot in Listening History (from 0.33.2)
+
+- [ ] As on the S24; nothing in the row is cut off at the font size used, with a year chosen too.
+
 ### The first sync's stutter (from 0.33.1)
 
 - [ ] Listening History works as in 0.33.0, as on the S24.
@@ -2764,8 +2775,7 @@ Sorted on 2026-10-30, as the S24's list above.
 
 - [ ] Listening History with the Spotify history: it opens and switches without a stall, **All**
   too (the slowest sum, timed at about 0.3 s for this phone).
-- [ ] The slots (seven in 0.33.0 and 0.33.1, six after) fit the M21's width: "Year⌄" and a chosen "2021⌄" aren't cut off. The Year
-  menu works as on the S24.
+- [ ] The Year menu works as on the S24.
 
 ### Back from Now Playing (from 0.32.0)
 

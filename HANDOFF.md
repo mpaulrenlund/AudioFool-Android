@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-15 (0.33.1 published; one change since, unbuilt; 0.28.0 to 0.33.1 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-15 (0.33.2, no 2025 slot, published; 0.28.0 to 0.33.2 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -14,13 +14,11 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
   `gh api repos/mpaulrenlund/audiofool-listens/contents/listens/<file> -H "Accept:
   application/vnd.github.raw+json"` shows what the phones and the desktop uploaded. Never write there.
-- **Latest build: 0.33.1** (versionCode 88), published 2026-12-14 as the pre-release
-  [`v0.33.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.1) (APK and
-  `mapping-0.33.1.txt` in `dist/`, SHA-256 `cb886cee…6202156f`, notes in `dist/notes-0.33.1.md`):
-  **the first sync's stutter**: the log's save serializes outside its lock, and Listening History
-  adds up once a sync's changes settle (decision of 2026-12-14 in `design/progress.md`). Commit
-  `cf7d94c`, bump `b3e12cd`. **Not yet seen by the user**; its items lead both lists.
-- **On `main`, not in a build yet:** Listening History without its 2025 slot (2026-12-15).
+- **Latest build: 0.33.2** (versionCode 89), published 2026-12-15 as the pre-release
+  [`v0.33.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.2) (APK and
+  `mapping-0.33.2.txt` in `dist/`, SHA-256 `8c74d40d…43648ca1`): **Listening History without its
+  2025 slot** (the Year menu has it). Commit `3bd454b`, bump `632cce7`. **Not yet seen by the user.**
+- **0.33.1** (88): the first sync's stutter (commit `cf7d94c`). Untried on the phones.
 - **0.33.0** (87): **Listening History's Year menu** (spec §4.7; commit `e5a6e75`). The synced
   record now holds the user's Spotify history (92 `spotify-*` months, 2019 to 2026, from the desktop).
 - **Before it, all untried on the phones:** 0.32.0 (86, **back from Now Playing** to the album,
@@ -31,8 +29,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   with the user's own key; never seen for real), 0.29.1 (81), 0.29.0 (80), 0.28.0 (79, **the
   built-in equalizer**). Older, and what is left of each: `design/progress-archive.md`, *Moved out
   of HANDOFF.md on 2026-12-10*.
-- **Next build:** 0.33.2 for fixes, 0.34.0 for new features (confirm the number with the user);
-  **versionCode 89**. The emulator has 0.33.1, the EQ off, no YouTube key. ThemeLab's menu pictures
+- **Next build:** 0.33.3 for fixes, 0.34.0 for new features (confirm the number with the user);
+  **versionCode 90**. The emulator has 0.33.2, the EQ off, no YouTube key. ThemeLab's menu pictures
   use a fixed "0.7.0", so a bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
