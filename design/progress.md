@@ -109,6 +109,13 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 2026-12-17, 0.33.4 (versionCode 93, 92 went to a first build never published; released the same day as pre-release [`v0.33.4`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.4), the user's "publish it once the emulator check passes"): **the two older call bugs found with 0.33.3**
 (the user: "fix the two call bugs for 0.33.4"). Spec §6.1.
+- **The session's calls (2026-12-17, 0.33.3 and 0.33.4)**: asked whether the code changed to cause the DAC
+  pauses: no (above, 0.33.3). Offered plugging the S24 in after a pause or a pause log; **chose the log**
+  (0.33.3). Offered fixing the two call bugs before publishing 0.33.3; **chose to publish first**, then asked
+  for them in 0.33.4, and "publish it once the emulator check passes" (published with the unplug unchecked
+  there: the emulator has none to make, the same as CLAUDE.md's phone-only list). The DAC-gone check as the
+  call ends was my addition, to the user's "unplug the DAC" bug. Offered at the end, not answered: a DAC or
+  headphones plugged *in* during a call.
 - **A song picked while Android refuses the sound (a call ringing) changes nothing.** `Player.play` asks
   for the sound before it replaces the queue, not after. Artists' and Albums' shuffle buttons had the same
   bug, and turned Shuffle on though nothing started: they go the same way now (`shuffleAll` is `play` with

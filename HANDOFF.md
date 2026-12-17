@@ -16,19 +16,13 @@ listed under *Other docs* at the end: read each only when the work touches it.
   application/vnd.github.raw+json"` shows what the phones and the desktop uploaded. Never write there.
 - **Latest build: 0.33.4** (versionCode 93), published 2026-12-17 as [`v0.33.4`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.4)
   (SHA-256 `4dac53e1…efc5f195`): a song or Shuffle tapped during a ring changes nothing; an unplug during a call
-  keeps the music paused (the DAC's absence checked as the call ends too). **Waiting on the user's Pauses lines.**
-- **0.33.3** (91): Debug's **Pauses** and **App ended**; two interruptions in a row carry on.
-- **0.33.2** (89):
-  Listening History without its 2025 slot. 0.33.1 (88): the first sync's stutter. 0.33.0 (87): its
-  **Year menu**; the synced record now holds the user's Spotify history (92 `spotify-*` months, 2019 to 2026).
-- **Before it, all untried on the phones:** 0.32.0 (86, **back from Now Playing** to the album,
-  the artist's albums, Artists), 0.31.0 (85, **Light contrast on the window**, UI/UX
-  finding 4), 0.30.2 (84, the code review's quick cleanup, **R8 on**:
-  R8 can break what only the phones reach; a crash: read it with that build's mapping in `dist/`),
-  0.30.1 (83, the code review's bug fixes), 0.30.0 (82, **YouTube comments** on the Genius screen
-  with the user's own key; never seen for real), 0.29.1 (81), 0.29.0 (80), 0.28.0 (79, **the
-  built-in equalizer**). Older, and what is left of each: `design/progress-archive.md`, *Moved out
-  of HANDOFF.md on 2026-12-10*.
+  keeps the music paused (the DAC's absence checked as the call ends too). Built, published, committed `17e7877`
+  (bump `077a373`); **not yet seen by the user**. Unplugs untested anywhere (the emulator has no wired output).
+- **0.33.3** (91): Debug's **Pauses** and **App ended**; two interruptions in a row carry on. Published,
+  committed `4696329`; not yet seen by the user.
+- **Older builds, 0.28.0 to 0.33.2, all untried on the phones** (the equalizer, Genius on the title,
+  YouTube comments, **R8 since 0.30.2**: a crash, read it with that build's mapping in `dist/`):
+  `design/progress-archive.md`, *Moved out of HANDOFF.md on 2026-12-17*.
 - **Next build:** 0.33.5 for fixes, 0.34.0 for new features (confirm the number with the user);
   **versionCode 94**. The emulator has 0.33.4 (93), the EQ off, no YouTube key. ThemeLab's menu pictures
   use a fixed "0.7.0", so a bump changes no picture.
@@ -49,9 +43,10 @@ listed under *Other docs* at the end: read each only when the work touches it.
   next chat*.
 - **Open bug, first: the music pauses or stops often through a USB DAC on the S24** (the user,
   2026-12-17). Cause unknown: nothing that pauses changed lately, R8 with the driver not ruled out. Ask
-  for Debug's **Pauses** and **App ended** (Driver row if it still shows playing) from 0.33.3; or, S24 on
-  USB after a pause: `dumpsys audio`, `dumpsys usb`, `dumpsys activity exit-info`.
-- **Seen, not changed:** a DAC or headphones plugged *in* during a call: the music carries on through them.
+  for Debug's **Pauses** and **App ended** (Driver row if it still shows playing), the reason 0.33.3 was
+  built; the user chose that over plugging the S24 in. Fallback, S24 on USB after a pause: `dumpsys audio`, `dumpsys usb`, `dumpsys activity exit-info`.
+- **Offered, no answer yet:** a DAC or headphones plugged *in* during a call: the music carries on through
+  them after it (plugging in while playing pauses, 0.4.4). Don't build it unasked.
 - **Also open:** Play On paused or skipped to the next song after a few minutes (the user, on 0.26.0,
   2026-12-05). **Fixed in 0.26.1, waiting on the user's soundbar test** (decision in `design/progress.md`,
   2026-12-05): a dropped Cast connection is ridden out for a minute instead of ending Play On,

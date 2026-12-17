@@ -11,6 +11,20 @@ both test lists as they stood at 0.5.1, with every result the user reported.
 
 ## From HANDOFF.md
 
+### Moved out of HANDOFF.md on 2026-12-17 (0.33.3 and 0.33.4)
+
+- **0.33.2** (89):
+  Listening History without its 2025 slot. 0.33.1 (88): the first sync's stutter. 0.33.0 (87): its
+  **Year menu**; the synced record now holds the user's Spotify history (92 `spotify-*` months, 2019 to 2026).
+- **Before it, all untried on the phones:** 0.32.0 (86, **back from Now Playing** to the album,
+  the artist's albums, Artists), 0.31.0 (85, **Light contrast on the window**, UI/UX
+  finding 4), 0.30.2 (84, the code review's quick cleanup, **R8 on**:
+  R8 can break what only the phones reach; a crash: read it with that build's mapping in `dist/`),
+  0.30.1 (83, the code review's bug fixes), 0.30.0 (82, **YouTube comments** on the Genius screen
+  with the user's own key; never seen for real), 0.29.1 (81), 0.29.0 (80), 0.28.0 (79, **the
+  built-in equalizer**). Older, and what is left of each: `design/progress-archive.md`, *Moved out
+  of HANDOFF.md on 2026-12-10*.
+
 ### Moved out of HANDOFF.md on 2026-12-10 (the quick cleanup)
 
 The bullets for 0.30.0 back to 0.21.0 from *Starting the next session*, as they stood:
