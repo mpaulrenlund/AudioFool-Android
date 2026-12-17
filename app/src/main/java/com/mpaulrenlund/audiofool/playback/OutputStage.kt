@@ -78,8 +78,8 @@ class OutputStage(
         /** The output was opened for [track]: what its decoder asked for, what the output took, and how. */
         fun onOpened(track: Track, asked: PcmFormat, opened: PcmFormat, path: OutputPath)
 
-        /** The last song has been heard out (or nothing in a play would open). */
-        fun onFinished()
+        /** The last song has been heard out, or it couldn't go on: [why], for Debug's Pauses. */
+        fun onFinished(why: String)
 
         /** The USB DAC the driver played to went away (unplugged): the output stage has paused. */
         fun onOutputLost()
@@ -288,7 +288,7 @@ class OutputStage(
                 // A bad file or a lost output must not take the thread down with it.
                 android.util.Log.w("AudioFoolOutput", "output stage", e)
                 closeAll()
-                listener.onFinished()
+                listener.onFinished("the output stopped on an error: $e")
             }
         }
     }
@@ -355,7 +355,7 @@ class OutputStage(
 
         val decoder = opened ?: run {
             closeAll()
-            listener.onFinished()
+            listener.onFinished("no song would open (${Decoder.lastError})")
             return
         }
         current = decoder
@@ -650,7 +650,7 @@ class OutputStage(
         closeAll()
         heard = HeardPoint(null, 0)
         updateHeardTrack(null)
-        listener.onFinished()
+        listener.onFinished(if (afterDrain == TrackEndAction.Reopen) "the next song couldn't be opened (${Decoder.lastError})" else QUEUE_ENDED)
     }
 
     /** Opens the first upcoming track that will open, for the join. */
@@ -694,7 +694,7 @@ class OutputStage(
         val playing = openFor(decoder, reuse = false)
         if (playing == null) {
             closeAll()
-            listener.onFinished()
+            listener.onFinished("the output was lost and wouldn't open again")
             return
         }
         current = playing
@@ -724,7 +724,7 @@ class OutputStage(
         if (playing == null) {
             closeAll()
             listener.onSkipped(listOf(decoder.track))
-            listener.onFinished()
+            listener.onFinished("the song wouldn't open again at Play (${Decoder.lastError})")
             return
         }
         playing.fadeInNext()
@@ -756,7 +756,7 @@ class OutputStage(
         if (playing == null) {
             closeAll()
             listener.onSkipped(listOf(decoder.track))
-            listener.onFinished()
+            listener.onFinished("the output changed (a device came or went) and wouldn't open again (${Decoder.lastError})")
             return
         }
         current = playing
@@ -851,5 +851,10 @@ class OutputStage(
 
         private fun raw(out: PcmOutput?): Long =
             out?.let { runCatching { it.headFrames() }.getOrNull() } ?: last
+    }
+
+    companion object {
+        /** [Listener.onFinished]'s reason when nothing went wrong. */
+        const val QUEUE_ENDED = "the end of the queue"
     }
 }

@@ -10,8 +10,10 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.media.VolumeProvider
 import android.os.SystemClock
+import android.view.KeyEvent
 import com.mpaulrenlund.audiofool.MainActivity
 import com.mpaulrenlund.audiofool.core.model.Track
+import com.mpaulrenlund.audiofool.core.playback.PauseLog
 import com.mpaulrenlund.audiofool.library.CoverArt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,14 +34,37 @@ class SystemControls(private val context: Context, private val player: Player, p
         setCallback(object : MediaSession.Callback() {
             // Keys, the lock screen and the notification: never started by a plug (0.2.3).
             override fun onPlay() = player.resumeFromSystem()
-            override fun onPause() = player.pause()
+            override fun onPause() = player.pause(askedBy())
             override fun onSkipToNext() = player.next()
             override fun onSkipToPrevious() = player.previous()
             override fun onSeekTo(pos: Long) = player.seek(pos)
-            override fun onStop() = player.pause()
+            override fun onStop() = player.pause(askedBy())
+
+            // Seen on its way past, for Debug's Pauses (0.33.3): a DAC or headset can "press" Pause by itself.
+            override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
+                mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)?.let { key ->
+                    if (key.action == KeyEvent.ACTION_DOWN) {
+                        lastKey = KeyEvent.keyCodeToString(key.keyCode).removePrefix("KEYCODE_")
+                        lastKeyOn = key.device?.name
+                        lastKeyAt = SystemClock.elapsedRealtime()
+                    }
+                }
+                return super.onMediaButtonEvent(mediaButtonIntent)
+            }
         })
         setSessionActivity(openAppIntent(context))
         isActive = true
+    }
+
+    // The last media key, its device's name if it has one, and when.
+    private var lastKey: String? = null
+    private var lastKeyOn: String? = null
+    private var lastKeyAt = 0L
+
+    /** Who asked for the pause now being carried out: only inside one of the session's callbacks. */
+    private fun askedBy(): String {
+        val by = runCatching { session.currentControllerInfo.packageName }.getOrNull()
+        return PauseLog.outside(by, lastKey, lastKeyOn, SystemClock.elapsedRealtime() - lastKeyAt)
     }
 
     /** The volume keys while they move something other than Android's media volume, else null. */

@@ -105,6 +105,46 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-17, 0.33.3 (versionCode 91, 90 went to a first build replaced before anyone had it; built, not yet published): **Debug says why the music stopped, and two
+interruptions in a row no longer leave it paused** (the user: "Using a usb-c dac and the s24u, the audio
+is getting paused or stopped quite often. Did something change in the code to make this happen?"; "let's
+go the 0.33.3 route" to a pause log and the fix). Spec §4.6, §6.1.
+- **What the code says about the pauses themselves**: nothing that pauses changed. The USB driver's
+  streaming is as of 0.5.1 to 0.7.3, the pause rules of October; Play On (0.26.0) only added "not while
+  casting" to them. Not ruled out: R8 (0.30.2) with the driver, never tried on the S24. **The cause is
+  still open**: this build is to name it.
+- **Pauses** (Debug's Playback panel, under Output; my call: near the top, it is what's asked for now):
+  day, time, reason, song and place, the last 30. Saved in a new file, `no_backup/pauses.txt` (+ `.bak`),
+  since Android ending the app is one of the suspects. `Player.setPaused(why)` is the only way to stop,
+  so a new way can't be added without a reason. Also listed: music carrying on after an interruption,
+  Android refusing the sound at Play, and Android refusing to keep the service in the foreground.
+- **App ended**: Android's own record (`getHistoricalProcessExitReasons`, the last 10), with
+  `setProcessStateSummary` telling it whether music was playing; nothing of it is stored by the app.
+- **A pause through the media session names its source**: the media key and its device if one came within
+  1.5 s, else the app that asked (the shade, Bluetooth, another app). A DAC's or cable's button can press
+  Pause by itself.
+- **The interruption fix**: at each interruption the player asked "is it playing?" to decide whether to
+  carry on; at a second one, already paused for the first, the answer was no. Core `Interruptions` keeps the
+  first answer. **The user's own Pause or Play meanwhile now ends the wait** (my call): before, a
+  Pause pressed during a call was undone when the call ended. A Play that Android refuses (a call
+  ringing) doesn't end it: the first build got that wrong, found on the emulator. Music that was waiting and
+  now won't carry on says so in Pauses.
+- **Seen, not changed (to ask)**: headphones or a DAC pulled out *during* an interruption aren't noticed
+  (the unplug receiver is off while paused), so the music carries on through the speaker after the call
+  (from the code, not tried). And **another song picked while a call rings**: Android refuses it, but
+  `Player.play` has already swapped the queue, so after the call the old song carries on against the new
+  queue: it can loop its album with Next dead, until a song is tapped (seen on the emulator; 0.33.2's
+  code has the same order).
+- **Checked**: core 756 and app 276 tests, 0 failures; lint, nothing new; 500 pictures, 4 of them new
+  (`debug-playback`), the rest unchanged. On the emulator
+  (release builds, a subagent; emulator shut down after): installed over 0.33.2 with the library kept; the app's
+  Pause, a media key, the shade, a ringing call (paused, then carried on), another app taking the sound, the queue's
+  end and an ejected card each gave their own line; Pause during another app's sound stayed paused; the lines
+  survived a force-stop, and App ended told "while playing" from "while paused" and named a forced crash; Gapless
+  Live 2 joins, 0 underruns; no crash of its own. **Not checked**: two interruptions in a row on a device
+  (Android there turns a notification down by itself; `InterruptionsTest` covers the rule), an answered call,
+  a real unplug, Bluetooth, anything through a DAC.
+
 2026-12-15, 0.33.2 (versionCode 89; released the same day as pre-release [`v0.33.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.2)): **Listening History's 2025 slot is gone** (the user's
 request: "It's already in the Year dropdown, so I don't think we need it twice"; "Yes, remove it" to
 the plan). Spec §4.7.
@@ -2174,6 +2214,13 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### Why it pauses through the USB DAC (from 0.33.3)
+
+- [ ] Play through the USB DAC as usual. When the music stops by itself: Debug's **Pauses** (top lines)
+  and **App ended**. If the sound goes while the app still shows it playing: the USB DAC panel's
+  **Driver** row, before anything is pressed. With Bit-Perfect on or off, in the pocket or in use?
+- [ ] A call while music plays: it pauses and carries on after. Paused by hand during the call: it stays paused.
+
 ### No 2025 slot in Listening History (from 0.33.2)
 
 - [ ] The row is 1W · 1M · 3M · YTD · All · Year⌄. Pick **2025** from the menu: the Year slot reads
@@ -2762,6 +2809,10 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### Why it pauses (from 0.33.3)
+
+- [ ] Headphones pulled out while music plays: it pauses, and Debug's **Pauses** says "unplugged".
 
 ### No 2025 slot in Listening History (from 0.33.2)
 

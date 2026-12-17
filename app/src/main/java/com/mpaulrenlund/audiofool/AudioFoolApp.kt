@@ -35,6 +35,7 @@ import com.mpaulrenlund.audiofool.art.CoverColors
 import com.mpaulrenlund.audiofool.art.Thumbnails
 import com.mpaulrenlund.audiofool.cast.Casting
 import com.mpaulrenlund.audiofool.core.playback.ResumePoint
+import com.mpaulrenlund.audiofool.playback.AppExits
 import com.mpaulrenlund.audiofool.playback.Listening
 import com.mpaulrenlund.audiofool.playback.NowPlaying
 import com.mpaulrenlund.audiofool.playback.OutputRoutes
@@ -83,6 +84,7 @@ class AudioFoolApp : Application() {
             state = nowPlaying,
             scope = scope,
             resumePath = File(noBackupFilesDir, "resume.json").path,
+            pausesPath = File(noBackupFilesDir, "pauses.txt").path,
             waveforms = WaveformReader(File(noBackupFilesDir, WAVEFORMS)),
             routes = OutputRoutes(this, usbDriver),
             settings = settings,
@@ -210,6 +212,11 @@ class AudioFoolApp : Application() {
         scope.launch(Dispatchers.IO) { tokens }
         // The YouTube key is read (and opened with the Keystore) off the main thread.
         scope.launch(Dispatchers.IO) { youtube }
+        // How Android says the app ended lately, for Debug (0.33.3).
+        scope.launch(Dispatchers.IO) {
+            val exits = AppExits.read(this@AudioFoolApp)
+            withContext(Dispatchers.Main) { nowPlaying.exitLog = exits }
+        }
         // What older builds left that nothing reads: 0.2.4's waveforms, Last.fm's settings and queue.
         scope.launch(Dispatchers.IO) { Leftovers.clear(this@AudioFoolApp) }
         startLibrary()

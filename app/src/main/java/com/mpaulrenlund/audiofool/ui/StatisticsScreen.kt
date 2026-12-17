@@ -270,6 +270,9 @@ private fun PlaybackPanel(numbers: PlaybackNumbers) {
         SettingRow("Formats", numbers.formats().ifEmpty { "–" })
         numbers.missing().takeIf { it.isNotEmpty() }?.let { SettingRow("Missing add-ons", it) }
         SettingRow("Output", np.readout.ifEmpty { "–" })
+        // 0.33.3: why the music stopped, and how the app last ended, for a pause nobody asked for.
+        SettingRow("Pauses", if (np.pauseLog.isEmpty()) "none yet" else np.pauseLog.joinToString("\n"))
+        if (np.exitLog.isNotEmpty()) SettingRow("App ended", np.exitLog.joinToString("\n"))
         for ((label, value) in numbers.output()) SettingRow(label, value)
         SettingRow("Joins", numbers.joins())
         SettingRow("Opened", if (np.openedLog.isEmpty()) "nothing played yet" else np.openedLog.joinToString("\n"))

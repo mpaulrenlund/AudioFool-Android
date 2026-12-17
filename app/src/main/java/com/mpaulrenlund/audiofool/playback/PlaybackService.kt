@@ -31,6 +31,7 @@ class PlaybackService : Service() {
     private val app get() = application as AudioFoolApp
     private val player get() = app.player
     private var foreground = false
+    private var refusedNoted = false
 
     /** Swiped away from recents while paused with the DAC held: ends once the DAC is given back. */
     private var stopWhenDacFree = false
@@ -49,7 +50,7 @@ class PlaybackService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_PLAY_PAUSE -> player.playPause()
+            ACTION_PLAY_PAUSE -> player.playPause("Pause in the notification")
             ACTION_NEXT -> player.next()
             ACTION_PREVIOUS -> player.previous()
             ACTION_DISMISSED -> if (!player.state.isPlaying) {
@@ -86,8 +87,12 @@ class PlaybackService : Service() {
             try {
                 startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
                 foreground = true
+                refusedNoted = false
             } catch (e: IllegalStateException) {
                 // Not allowed from the background (Android 12+): it plays on, as an ordinary notification.
+                // Android may stop an app like that at any moment: Debug's Pauses says so, once (0.33.3).
+                if (!refusedNoted && playing) player.note("Android wouldn't keep AudioFool running in the background (${e.javaClass.simpleName}); it may stop it")
+                refusedNoted = true
                 manager.notify(NOTIFICATION_ID, notification)
             }
         }

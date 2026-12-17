@@ -106,6 +106,14 @@ class NowPlaying {
     var skippedLog: List<String> by mutableStateOf(emptyList())
         internal set
 
+    /** For the debug panel (0.33.3): why the music stopped each time, with the day and time, newest first; kept across starts. */
+    var pauseLog: List<String> by mutableStateOf(emptyList())
+        internal set
+
+    /** For the debug panel (0.33.3): how Android says the app ended lately ([AppExits]), newest first. */
+    var exitLog: List<String> by mutableStateOf(emptyList())
+        internal set
+
     /** For ThemeLab: a song shown as playing, as in the mockups. */
     fun showForPictures(
         track: Track,

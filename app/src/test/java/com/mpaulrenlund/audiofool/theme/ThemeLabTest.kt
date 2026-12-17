@@ -39,6 +39,7 @@ import com.mpaulrenlund.audiofool.ui.PlaylistScreen
 import com.mpaulrenlund.audiofool.ui.Browse
 import com.mpaulrenlund.audiofool.ui.DebugActions
 import com.mpaulrenlund.audiofool.ui.DebugScreen
+import com.mpaulrenlund.audiofool.ui.PlaybackNumbers
 import com.mpaulrenlund.audiofool.ui.DebugNumbers
 import com.mpaulrenlund.audiofool.ui.FolderLine
 import com.mpaulrenlund.audiofool.ui.IndexPreview
@@ -208,6 +209,19 @@ class ThemeLabTest {
         // 0.2.2: the Debug screen, reached from Statistics' last row (no playback numbers in ThemeLab).
         shoot(device, "debug") {
             DebugScreen(LibraryState(library = ThemeLabFixtures.library), DebugNumbers(StartTimes()), DebugActions())
+        }
+        // 0.33.3: the Playback panel with Pauses and App ended, its longest lines wrapping.
+        shoot(device, "debug-playback") {
+            val np = nowPlaying().apply {
+                pauseLog = listOf(
+                    "17 Dec 14:03:22 · unplugged: Android said the DAC, the headphones or Bluetooth went away · “Black” at 2:31",
+                    "17 Dec 13:58:07 · carried on: the other app's sound is over",
+                    "17 Dec 13:58:02 · another app took the sound for a while (a call, an assistant, a voice message) · “Alive” at 0:48",
+                )
+                exitLog = listOf("16 Dec 22:10:41 · Android closed it to free memory · while playing")
+            }
+            val playback = PlaybackNumbers(np, bass = { "BASS 2.4.17.0" }, formats = { "MP3, FLAC" }, missing = { "" })
+            DebugScreen(LibraryState(library = ThemeLabFixtures.library), DebugNumbers(StartTimes(), playback = playback), DebugActions())
         }
         shoot(device, "statistics-empty") {
             StatisticsScreen(LibraryState(library = MusicLibrary.Empty), DebugNumbers(StartTimes()), actions = DebugActions(), listening = ListeningTime(sinceUtc = 1_792_800_000_000))
