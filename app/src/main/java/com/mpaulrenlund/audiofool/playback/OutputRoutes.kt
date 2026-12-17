@@ -116,6 +116,10 @@ class OutputRoutes(context: Context, val driver: UsbDriver? = null) {
     /** The USB and wired devices there now, by id: registering the callback reports them all again, which is no plug. */
     private val pluggedIds = HashSet<Int>()
 
+    /** A USB DAC or wired headphones are plugged in, by Android's list this moment. Not Bluetooth, nor the M21's jacks. */
+    val pluggedIn: Boolean
+        get() = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in PLUGGED_TYPES }
+
     private fun pluggedNow(into: MutableSet<Int>) {
         audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS or AudioManager.GET_DEVICES_INPUTS)
             .filter { it.type in PLUGGED_TYPES }.mapTo(into) { it.id }

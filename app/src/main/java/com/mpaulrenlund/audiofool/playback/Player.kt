@@ -134,20 +134,27 @@ class Player(
      * turned off, the songs play on in their own order.
      * True when the random song is the one now playing (audio focus may say no).
      */
-    fun shuffleAll(tracks: List<Track>): Boolean {
-        val start = LibraryShuffle.start(tracks.size)
-        if (start < 0) return false
-        state.shuffle = true
-        play(tracks, start)
-        return state.track === tracks[start]
-    }
+    fun shuffleAll(tracks: List<Track>): Boolean = play(tracks, LibraryShuffle.start(tracks.size), shuffle = true)
 
     fun play(tracks: List<Track>, index: Int) {
-        if (index !in tracks.indices) return
+        play(tracks, index, state.shuffle)
+    }
+
+    /**
+     * False, with nothing changed, when Android won't give the app the sound (a call ringing). The
+     * sound is asked for first (0.33.4): the queue was replaced before a refusal, and the old song,
+     * carrying on after the call, then played against a queue it wasn't in: its album went round
+     * and round and Next did nothing.
+     */
+    private fun play(tracks: List<Track>, index: Int, shuffle: Boolean): Boolean {
+        if (index !in tracks.indices) return false
         plugGuard.settled()
+        if (remote == null && !requestFocus()) return false
         queue = tracks
-        order.reset(tracks.size, index, state.shuffle)
+        state.shuffle = shuffle
+        order.reset(tracks.size, index, shuffle)
         startAt(index, 0)
+        return true
     }
 
     fun playPause() = playPause("Pause in the app")
@@ -198,6 +205,7 @@ class Player(
             // After a restore or the end of the queue: open it now, from where it was held.
             val index = heardIndex.takeIf { it in queue.indices } ?: return
             if (queue[index] !== track) return
+            if (remote == null && !requestFocus()) return
             startAt(index, state.heldPositionMs)
             return
         }
@@ -222,6 +230,7 @@ class Player(
     /** Paused for another app's sound and waiting to carry on, the music now won't: Debug's Pauses says why. */
     private fun wontCarryOn(why: String) {
         if (interruptions.settled()) note("won't carry on after the other app's sound: $why")
+        followUnplugs()
     }
 
     /** The pause itself; an interruption's own ([onFocusChange]) comes here, so it can carry on after. */
@@ -585,6 +594,7 @@ class Player(
 
     // ---- inside ----
 
+    /** Plays the queue from [index]: the caller has the sound already ([requestFocus]), unless casting. */
     private fun startAt(index: Int, positionMs: Long) {
         remote?.let { r ->
             // Casting: no audio focus (the phone makes no sound); the device fetches the song.
@@ -599,7 +609,6 @@ class Player(
             save()
             return
         }
-        if (!requestFocus()) return
         interruptions.settled()
         val wrap = state.repeat == RepeatMode.All
         val candidates = order.candidates(index, forward = true, wrap = wrap).map { queue[it] }
@@ -897,20 +906,17 @@ class Player(
         main.removeCallbacks(letGoOfDac)
         if (playing) {
             // Casting, the phone makes no sound: no effects session, and an unplug doesn't pause the device.
-            if (remote == null) {
-                effects.open()
-                registerNoisy()
-            }
+            if (remote == null) effects.open()
             main.removeCallbacks(periodicSave)
             main.postDelayed(periodicSave, SAVE_EVERY_MS)
             main.removeCallbacks(tick)
             main.post(tick)
         } else {
-            unregisterNoisy()
             main.removeCallbacks(periodicSave)
             main.removeCallbacks(tick)
             main.postDelayed(letGoOfDac, LET_GO_OF_DAC_MS)
         }
+        followUnplugs()
         onChange()
     }
 
@@ -1030,6 +1036,21 @@ class Player(
             if (!it) note("didn't start: Android wouldn't give AudioFool the sound (a call, or another app holding it)")
         }
 
+    /**
+     * A USB DAC or headphones were plugged in as the interruption began. Gone when it ends, they were
+     * pulled out meanwhile, whether or not [noisy] heard (0.33.4): as a call covers the app, the
+     * Bit-Perfect driver hands the DAC back, and an unplug signal in the next 12 s counts as its own.
+     */
+    private var pluggedWhenInterrupted = false
+
+    /** Paused for another app's sound, to carry on after it. Already paused for one, the first one's terms stand. */
+    private fun interrupted(why: String) {
+        interruptions.began(state.isPlaying)
+        if (!state.isPlaying) return
+        pluggedWhenInterrupted = routes.pluggedIn
+        pauseFor(why)
+    }
+
     private fun onFocusChange(change: Int) {
         // Casting, the phone's own sounds don't touch the device (focus was given up at castTo).
         if (remote != null) return
@@ -1041,21 +1062,21 @@ class Player(
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                 // A call or a voice assistant: carry on when it is over.
-                interruptions.began(state.isPlaying)
-                if (state.isPlaying) pauseFor("another app took the sound for a while (a call, an assistant, a voice message)")
+                interrupted("another app took the sound for a while (a call, an assistant, a voice message)")
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> if (engineMade && engine.fixedVolume) {
                 // A bit-perfect path is never turned down: pause for the prompt instead.
-                interruptions.began(state.isPlaying)
-                if (state.isPlaying) pauseFor("another app's short sound (a notification or a spoken prompt), which Bit-Perfect can't play under")
+                interrupted("another app's short sound (a notification or a spoken prompt), which Bit-Perfect can't play under")
             } else {
                 setVolume(DUCKED)
             }
             AudioManager.AUDIOFOCUS_GAIN -> {
                 setVolume(1f)
+                if (pluggedWhenInterrupted && !routes.pluggedIn) wontCarryOn("the DAC or headphones it was playing to are gone")
                 if (interruptions.over()) {
                     note("carried on: the other app's sound is over")
                     resume()
+                    followUnplugs()
                 }
             }
         }
@@ -1063,12 +1084,22 @@ class Player(
 
     private var noisyRegistered = false
 
-    /** Headphones unplugged (or a Bluetooth headset gone): pause, as every player does. */
+    /**
+     * Headphones unplugged (or a Bluetooth headset gone): pause, as every player does. Paused for a
+     * call and waiting to carry on, the music stays paused after it (0.33.4): it came back on the speaker.
+     */
     private val noisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != AudioManager.ACTION_AUDIO_BECOMING_NOISY || remote != null) return
             // Not when the driver's own give-back drops the DAC for a moment (0.4.0).
-            if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && state.isPlaying && remote == null && routes.driver?.handingBack() != true) pause("unplugged: Android said the DAC, the headphones or Bluetooth went away")
+            if (routes.driver?.handingBack() == true) return
+            if (state.isPlaying) pause(UNPLUGGED) else wontCarryOn(UNPLUGGED)
         }
+    }
+
+    /** Unplugs matter while the phone plays, or is about to again once another app's sound is over. */
+    private fun followUnplugs() {
+        if (remote == null && (state.isPlaying || interruptions.waiting)) registerNoisy() else unregisterNoisy()
     }
 
     /**
@@ -1171,6 +1202,7 @@ class Player(
         /** `adb logcat -s AudioFoolPlay` on the emulator. */
         const val TAG = "AudioFoolPlay"
         const val LOG_SIZE = 30
+        const val UNPLUGGED = "unplugged: Android said the DAC, the headphones or Bluetooth went away"
         const val EJECTED = "the SD card or drive with the song was ejected"
 
         const val FIIO_HEADSET_TYPE_CHANGED = "fiio.intent.action.HEADSET_TYPE_CHANGED"

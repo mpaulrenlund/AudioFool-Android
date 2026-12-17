@@ -59,7 +59,8 @@ object BassRuntime {
                 initError = "BASS could not initialise (error ${BASS.BASS_ErrorGetCode()})."
                 return false
             }
-        } catch (e: UnsatisfiedLinkError) {
+        } catch (e: LinkageError) {
+            // Not found, or (asked a second time) its class already failed to load.
             initError = "The BASS library is missing from this build."
             return false
         }

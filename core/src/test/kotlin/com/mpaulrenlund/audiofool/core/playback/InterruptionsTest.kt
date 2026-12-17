@@ -10,7 +10,9 @@ class InterruptionsTest {
     @Test fun playing_music_carries_on_after_an_interruption() {
         val i = Interruptions()
         i.began(playing = true)
+        assertTrue(i.waiting)
         assertTrue(i.over())
+        assertFalse(i.waiting)
         assertFalse(i.over(), "once only")
     }
 

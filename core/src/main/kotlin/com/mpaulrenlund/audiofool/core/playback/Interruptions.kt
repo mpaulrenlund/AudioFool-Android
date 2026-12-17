@@ -13,6 +13,9 @@ package com.mpaulrenlund.audiofool.core.playback
 class Interruptions {
     private var carryOn = false
 
+    /** Paused for another app's sound, and to carry on after it. */
+    val waiting: Boolean get() = carryOn
+
     /** Another app took the sound for a while. One that comes while already paused for another changes nothing. */
     fun began(playing: Boolean) {
         if (playing) carryOn = true
