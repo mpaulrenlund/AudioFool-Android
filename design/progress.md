@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.33.3** (versionCode 91): Debug's Pauses and App ended, to find why the music pauses through a USB DAC on the S24 (cause still open), and music carrying on after two interruptions in a row — 2026-12-17, released as pre-release [`v0.33.3`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.3) (APK SHA-256 `68bc6df6…91b1181d`, the uploaded copy checked). Core 756 and app 276 tests, 500 pictures (4 new); checked on the emulator (installed over 0.33.2, the library kept).
 - [x] **0.33.2** (versionCode 89): Listening History without its 2025 slot, the Year menu holding last year as any other (the user's request) — 2026-12-15, released as pre-release [`v0.33.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.2) (APK SHA-256 `8c74d40d…43648ca1`, the uploaded copy checked). Core 744 and app 276 tests, 496 pictures (20 re-recorded, 4 gone); checked on the emulator (installed over 0.33.1, the library kept).
 - [x] **0.33.1** (versionCode 88): the first sync's stutter, the log's save serializing outside its lock and Listening History adding up once a sync settles (the user's "look into the first-sync stutter", then "Fix both") — 2026-12-14, released as pre-release [`v0.33.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.1) (APK SHA-256 `cb886cee…6202156f`, the uploaded copy checked). Core 744 and app 280 tests, 500 pictures unchanged; timed on the real record; checked on the emulator (installed over 0.33.0, the library kept).
 - [x] **0.33.0** (versionCode 87): Listening History's Year menu, the years holding a play after All, Last Year's own year lighting its slot (the user's request, after the Spotify history was imported on the desktop) — 2026-12-14, released as pre-release [`v0.33.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.0) (APK SHA-256 `6beb9cec…8abd256`, the uploaded copy checked). Core 743 and app 279 tests, 500 pictures (12 new); checked on the emulator (installed over 0.32.0, the library kept).
@@ -105,7 +106,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-17, 0.33.3 (versionCode 91, 90 went to a first build replaced before anyone had it; built, not yet published): **Debug says why the music stopped, and two
+2026-12-17, 0.33.3 (versionCode 91, 90 went to a first build replaced before anyone had it; released the same day as pre-release [`v0.33.3`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.3), the notes taken as shown): **Debug says why the music stopped, and two
 interruptions in a row no longer leave it paused** (the user: "Using a usb-c dac and the s24u, the audio
 is getting paused or stopped quite often. Did something change in the code to make this happen?"; "let's
 go the 0.33.3 route" to a pause log and the fix). Spec §4.6, §6.1.

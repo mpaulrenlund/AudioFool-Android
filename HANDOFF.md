@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-17 (0.33.3, why the music stops, built, **not yet published**; 0.28.0 to 0.33.3 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-17 (0.33.3, why the music stops, published; 0.28.0 to 0.33.3 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -14,10 +14,10 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
   `gh api repos/mpaulrenlund/audiofool-listens/contents/listens/<file> -H "Accept:
   application/vnd.github.raw+json"` shows what the phones and the desktop uploaded. Never write there.
-- **Latest build: 0.33.3** (versionCode 91), **not published yet: the user has the notes to approve**
-  (`dist/notes-0.33.3.md`; APK SHA-256 `68bc6df6…91b1181d`). Debug's **Pauses** and **App ended** rows, and
+- **Latest build: 0.33.3** (versionCode 91), published 2026-12-17 as [`v0.33.3`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.3)
+  (SHA-256 `68bc6df6…91b1181d`; commit `4696329`, bump `09aaad0`). **Waiting on the user's Pauses lines.** Debug's **Pauses** and **App ended** rows, and
   the fix for two interruptions in a row.
-- **The last published: 0.33.2** (89, [`v0.33.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.2)):
+- **0.33.2** (89):
   Listening History without its 2025 slot. 0.33.1 (88): the first sync's stutter. 0.33.0 (87): its
   **Year menu**; the synced record now holds the user's Spotify history (92 `spotify-*` months, 2019 to 2026).
 - **Before it, all untried on the phones:** 0.32.0 (86, **back from Now Playing** to the album,
