@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.33.4** (versionCode 93): the two call bugs, a song or Shuffle tapped during a ring and an unplug during a call — 2026-12-17, released as pre-release [`v0.33.4`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.4) (APK SHA-256 `4dac53e1…efc5f195`, the uploaded copy checked). Core 756 and app 284 tests, 500 pictures unchanged; checked on the emulator, unplugs aside.
 - [x] **0.33.3** (versionCode 91): Debug's Pauses and App ended, to find why the music pauses through a USB DAC on the S24 (cause still open), and music carrying on after two interruptions in a row — 2026-12-17, released as pre-release [`v0.33.3`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.3) (APK SHA-256 `68bc6df6…91b1181d`, the uploaded copy checked). Core 756 and app 276 tests, 500 pictures (4 new); checked on the emulator (installed over 0.33.2, the library kept).
 - [x] **0.33.2** (versionCode 89): Listening History without its 2025 slot, the Year menu holding last year as any other (the user's request) — 2026-12-15, released as pre-release [`v0.33.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.2) (APK SHA-256 `8c74d40d…43648ca1`, the uploaded copy checked). Core 744 and app 276 tests, 496 pictures (20 re-recorded, 4 gone); checked on the emulator (installed over 0.33.1, the library kept).
 - [x] **0.33.1** (versionCode 88): the first sync's stutter, the log's save serializing outside its lock and Listening History adding up once a sync settles (the user's "look into the first-sync stutter", then "Fix both") — 2026-12-14, released as pre-release [`v0.33.1`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.1) (APK SHA-256 `cb886cee…6202156f`, the uploaded copy checked). Core 744 and app 280 tests, 500 pictures unchanged; timed on the real record; checked on the emulator (installed over 0.33.0, the library kept).
@@ -105,6 +106,37 @@ The user made these while the mockups were designed (October 2026). The spec alr
 - **Theme** defaults to Dark and switches by hand.
 
 ## Decisions made for the build
+
+2026-12-17, 0.33.4 (versionCode 93, 92 went to a first build never published; released the same day as pre-release [`v0.33.4`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.4), the user's "publish it once the emulator check passes"): **the two older call bugs found with 0.33.3**
+(the user: "fix the two call bugs for 0.33.4"). Spec §6.1.
+- **A song picked while Android refuses the sound (a call ringing) changes nothing.** `Player.play` asks
+  for the sound before it replaces the queue, not after. Artists' and Albums' shuffle buttons had the same
+  bug, and turned Shuffle on though nothing started: they go the same way now (`shuffleAll` is `play` with
+  shuffle on), and say they started only if they did, so Now Playing doesn't open.
+- **An unplug while the music waits for a call to end keeps it paused.** The unplug receiver stays
+  registered while the player waits to carry on (`followUnplugs`, `Interruptions.waiting`), not only while
+  it plays; Pauses says "won't carry on after the other app's sound: unplugged…". Not always registered, on
+  purpose: Android can hold a broadcast back from a sleeping app and deliver it at the next Play. To watch:
+  a Bluetooth headset that Android reports as gone when a call starts would now leave the music paused.
+- **And when the sound comes back, a look at what is plugged in** (`pluggedWhenInterrupted`,
+  `OutputRoutes.pluggedIn`): a DAC or headphones there as the call began and gone at its end means an unplug,
+  signal or not. With Bit-Perfect on the driver hands the DAC back as a call covers the app, and for 12 s an
+  unplug signal counts as that hand-back's own: pulled out then, the DAC's music came back on the speaker.
+  The price: an interruption that ends in the second or so while the DAC is being handed back leaves the music
+  paused (Pauses says so).
+- **Seen, not changed**: headphones or a DAC plugged *in* during a call. The music carries on through them
+  after it, though plugging in while it plays pauses it (0.4.4).
+- `BassRuntime.initialise` takes any failure to load BASS as "missing from this build"; a second try used to
+  throw. The new player tests need it, on a PC without BASS.
+- **Checked**: `PlayerInterruptionTest` (8 tests, the first of the player itself; 4 of them failed
+  before their fix: the queue, Shuffle, the unplug, the DAC gone with no signal). Core 756 and app 284 tests, 0 failures; lint, nothing new; 500 pictures unchanged. On the
+  emulator (release builds 92 and 93, a subagent; emulator shut down after): a song tapped during a ring with an
+  album playing, Shuffle on and off: the album carries on, Next follows it, it ends; Artists' and Albums' shuffle
+  during a ring start nothing and leave Shuffle as it was, and work without a call; Play tapped during a ring
+  carries on after; a plain call carries on; the unplug receiver is registered while playing and while waiting,
+  not when paused by hand; Gapless Live 2 joins, 0 underruns; no crash. **Not checked there: any unplug** (the
+  emulator has no wired or USB output; its test devices never reach the app's list), so the new rule rests on
+  `PlayerInterruptionTest` and the S24.
 
 2026-12-17, 0.33.3 (versionCode 91, 90 went to a first build replaced before anyone had it; released the same day as pre-release [`v0.33.3`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.3), the notes taken as shown): **Debug says why the music stopped, and two
 interruptions in a row no longer leave it paused** (the user: "Using a usb-c dac and the s24u, the audio
@@ -2214,6 +2246,14 @@ Decisions for 0.2.6 and older (0.2.x, 0.1.x and sessions 2–5) are in
 Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-version lists with
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
+
+### Calls (from 0.33.4)
+
+- [ ] Music playing, a call rings, another song tapped meanwhile: after the call the first song carries on and
+  Next goes to its album's next song.
+- [ ] Headphones or the DAC unplugged during a call: the music stays paused after it, with Bit-Perfect on and
+  off. Left plugged in: it carries on.
+- [ ] A Bluetooth headset kept on through a call: the music carries on after it.
 
 ### Why it pauses through the USB DAC (from 0.33.3)
 

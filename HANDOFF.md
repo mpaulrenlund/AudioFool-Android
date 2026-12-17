@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-17 (0.33.3, why the music stops, published; 0.28.0 to 0.33.3 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-17 (0.33.4, two call fixes, published; 0.28.0 to 0.33.3 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -14,9 +14,10 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
   `gh api repos/mpaulrenlund/audiofool-listens/contents/listens/<file> -H "Accept:
   application/vnd.github.raw+json"` shows what the phones and the desktop uploaded. Never write there.
-- **Latest build: 0.33.3** (versionCode 91), published 2026-12-17 as [`v0.33.3`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.3)
-  (SHA-256 `68bc6df6…91b1181d`; commit `4696329`, bump `09aaad0`). **Waiting on the user's Pauses lines.** Debug's **Pauses** and **App ended** rows, and
-  the fix for two interruptions in a row.
+- **Latest build: 0.33.4** (versionCode 93), published 2026-12-17 as [`v0.33.4`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.4)
+  (SHA-256 `4dac53e1…efc5f195`): a song or Shuffle tapped during a ring changes nothing; an unplug during a call
+  keeps the music paused (the DAC's absence checked as the call ends too). **Waiting on the user's Pauses lines.**
+- **0.33.3** (91): Debug's **Pauses** and **App ended**; two interruptions in a row carry on.
 - **0.33.2** (89):
   Listening History without its 2025 slot. 0.33.1 (88): the first sync's stutter. 0.33.0 (87): its
   **Year menu**; the synced record now holds the user's Spotify history (92 `spotify-*` months, 2019 to 2026).
@@ -28,8 +29,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   with the user's own key; never seen for real), 0.29.1 (81), 0.29.0 (80), 0.28.0 (79, **the
   built-in equalizer**). Older, and what is left of each: `design/progress-archive.md`, *Moved out
   of HANDOFF.md on 2026-12-10*.
-- **Next build:** 0.33.4 for fixes, 0.34.0 for new features (confirm the number with the user);
-  **versionCode 92**. The emulator has 0.33.3, the EQ off, no YouTube key. ThemeLab's menu pictures
+- **Next build:** 0.33.5 for fixes, 0.34.0 for new features (confirm the number with the user);
+  **versionCode 94**. The emulator has 0.33.4 (93), the EQ off, no YouTube key. ThemeLab's menu pictures
   use a fixed "0.7.0", so a bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
@@ -50,8 +51,7 @@ listed under *Other docs* at the end: read each only when the work touches it.
   2026-12-17). Cause unknown: nothing that pauses changed lately, R8 with the driver not ruled out. Ask
   for Debug's **Pauses** and **App ended** (Driver row if it still shows playing) from 0.33.3; or, S24 on
   USB after a pause: `dumpsys audio`, `dumpsys usb`, `dumpsys activity exit-info`.
-- **Two older bugs around calls**, for the user to pick (`design/progress.md`, 2026-12-17): a song picked while a
-  call rings garbles the queue; an unplug during a call isn't noticed.
+- **Seen, not changed:** a DAC or headphones plugged *in* during a call: the music carries on through them.
 - **Also open:** Play On paused or skipped to the next song after a few minutes (the user, on 0.26.0,
   2026-12-05). **Fixed in 0.26.1, waiting on the user's soundbar test** (decision in `design/progress.md`,
   2026-12-05): a dropped Cast connection is ridden out for a minute instead of ending Play On,
