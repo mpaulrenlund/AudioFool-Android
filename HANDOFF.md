@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-17 (0.33.4, two call fixes, published; 0.28.0 to 0.33.3 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-20 (0.33.5, centred figure cards, published; 0.28.0 to 0.33.4 untried on the phones). This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -14,19 +14,19 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
   `gh api repos/mpaulrenlund/audiofool-listens/contents/listens/<file> -H "Accept:
   application/vnd.github.raw+json"` shows what the phones and the desktop uploaded. Never write there.
-- **Latest build: 0.33.4** (versionCode 93), published 2026-12-17 as [`v0.33.4`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.4)
-  (SHA-256 `4dac53e1…efc5f195`): a song or Shuffle tapped during a ring changes nothing; an unplug during a call
-  keeps the music paused (the DAC's absence checked as the call ends too). Built, published, committed `17e7877`
-  (bump `077a373`); **not yet seen by the user**. Unplugs untested anywhere (the emulator has no wired output).
+- **Latest build: 0.33.5** (versionCode 94), published 2026-12-20 as [`v0.33.5`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.5)
+  (SHA-256 `d0c80413…4620fbfd`): Listening History's TOTALS and Library Statistics' LIBRARY and LISTENING
+  cards centre their figures. Committed `17b88e0` (bump `1091245`); **not yet seen by the user**.
+- **0.33.4** (93): a song or Shuffle tapped during a ring changes nothing; an unplug during a call keeps the
+  music paused. Committed `17e7877`; not yet seen. Unplugs untested anywhere (the emulator has no wired output).
 - **0.33.3** (91): Debug's **Pauses** and **App ended**; two interruptions in a row carry on. Published,
   committed `4696329`; not yet seen by the user.
 - **Older builds, 0.28.0 to 0.33.2, all untried on the phones** (the equalizer, Genius on the title,
   YouTube comments, **R8 since 0.30.2**: a crash, read it with that build's mapping in `dist/`):
   `design/progress-archive.md`, *Moved out of HANDOFF.md on 2026-12-17*.
-- **Next build:** 0.33.5 for fixes, 0.34.0 for new features (confirm the number with the user);
-  **versionCode 94**. The emulator has 0.33.4 (93), the EQ off, no YouTube key. ThemeLab's menu pictures
-  use a fixed "0.7.0", so a bump changes no picture. **Waiting for it:** TOTALS' and Statistics'
-  LIBRARY and LISTENING figures centred (2026-12-20, `design/progress.md`).
+- **Next build:** 0.33.6 for fixes, 0.34.0 for new features (confirm the number with the user);
+  **versionCode 95**. The emulator has 0.33.5 (94), the EQ off, no YouTube key. ThemeLab's menu pictures
+  use a fixed "0.7.0", so a bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
   went out in 0.23.3, 4 in 0.31.0; next on its roadmap: 3 (and 9, 10, 11). **5 (screen-reader

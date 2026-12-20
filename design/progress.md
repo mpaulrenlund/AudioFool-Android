@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.33.5** (versionCode 94): Listening History's TOTALS and Library Statistics' LIBRARY and LISTENING cards centre their figures (the user's report and pick) — 2026-12-20, released as pre-release [`v0.33.5`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.5) (APK SHA-256 `d0c80413…4620fbfd`, the uploaded copy and GitHub's digest checked). Core 756 and app 284 tests, 500 pictures (32 re-recorded); checked on the emulator (installs over 0.33.4, the cards centred, plays, no crash).
 - [x] **0.33.4** (versionCode 93): the two call bugs, a song or Shuffle tapped during a ring and an unplug during a call — 2026-12-17, released as pre-release [`v0.33.4`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.4) (APK SHA-256 `4dac53e1…efc5f195`, the uploaded copy checked). Core 756 and app 284 tests, 500 pictures unchanged; checked on the emulator, unplugs aside.
 - [x] **0.33.3** (versionCode 91): Debug's Pauses and App ended, to find why the music pauses through a USB DAC on the S24 (cause still open), and music carrying on after two interruptions in a row — 2026-12-17, released as pre-release [`v0.33.3`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.3) (APK SHA-256 `68bc6df6…91b1181d`, the uploaded copy checked). Core 756 and app 276 tests, 500 pictures (4 new); checked on the emulator (installed over 0.33.2, the library kept).
 - [x] **0.33.2** (versionCode 89): Listening History without its 2025 slot, the Year menu holding last year as any other (the user's request) — 2026-12-15, released as pre-release [`v0.33.2`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.2) (APK SHA-256 `8c74d40d…43648ca1`, the uploaded copy checked). Core 744 and app 276 tests, 496 pictures (20 re-recorded, 4 gone); checked on the emulator (installed over 0.33.1, the library kept).
@@ -107,7 +108,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-20, for the next build (not built yet): **Listening History's TOTALS and Library Statistics'
+2026-12-20, 0.33.5 (versionCode 94; released the same day as pre-release [`v0.33.5`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.5), the user's "build 0.33.5", then "Publish it"): **Listening History's TOTALS and Library Statistics'
 LIBRARY card centre their figures** (the user: "This listening history screen is oddly formatted,
 specifically the tops cards", then confirmed they meant TOTALS). Spec §4.7 item 3 and §4.6.
 - **The cause:** both cards hold two rows with different counts (TOTALS two over three, LIBRARY three
@@ -2266,6 +2267,11 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### Centred figure cards (from 0.33.5)
+
+- [ ] Listening History on **All**, and a year from the Year menu: the TOTALS numbers centred, none cut off with "…".
+- [ ] Library Statistics: the LIBRARY and LISTENING numbers centred and fitting.
+
 ### Calls (from 0.33.4)
 
 - [ ] Music playing, a call rings, another song tapped meanwhile: after the call the first song carries on and
@@ -2869,6 +2875,12 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### Centred figure cards (from 0.33.5)
+
+- [ ] Library Statistics on the smaller screen: the 26,000-plus track count and the play time fit their
+  columns, centred.
+- [ ] Listening History on **All**: the TOTALS numbers centred and fitting.
 
 ### Why it pauses (from 0.33.3)
 
