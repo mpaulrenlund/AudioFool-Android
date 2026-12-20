@@ -71,8 +71,9 @@ fun ListeningHistoryScreen(
         // Added up off the main thread: until then (a moment) the panels wait rather than say "nothing".
         if (state.ready) {
             Panel("Totals") {
-                // Statistics' two rows: plays and minutes, then the three counts.
-                Figures(state.tiles.take(2), state.tiles.drop(2))
+                // Statistics' two rows: plays and minutes, then the three counts; centred,
+                // as two over three can't line up on the left (2026-12-20, the user's call).
+                Figures(state.tiles.take(2), state.tiles.drop(2), centred = true)
             }
             HistoryPanel("Top Artists", state.topArtists, state.topEmptyText, actions.go)
             HistoryPanel("Top Albums", state.topAlbums, state.topEmptyText, actions.go)

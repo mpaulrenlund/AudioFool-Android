@@ -25,7 +25,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `design/progress-archive.md`, *Moved out of HANDOFF.md on 2026-12-17*.
 - **Next build:** 0.33.5 for fixes, 0.34.0 for new features (confirm the number with the user);
   **versionCode 94**. The emulator has 0.33.4 (93), the EQ off, no YouTube key. ThemeLab's menu pictures
-  use a fixed "0.7.0", so a bump changes no picture.
+  use a fixed "0.7.0", so a bump changes no picture. **Waiting for it:** TOTALS' and Statistics'
+  LIBRARY and LISTENING figures centred (2026-12-20, `design/progress.md`).
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
   went out in 0.23.3, 4 in 0.31.0; next on its roadmap: 3 (and 9, 10, 11). **5 (screen-reader

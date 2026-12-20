@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mpaulrenlund.audiofool.core.library.LibraryStatistics
@@ -112,6 +113,7 @@ fun StatisticsScreen(
                         Display.longDuration(stats.totalDurationMs) to "Play time",
                         Display.size(stats.totalBytes) to "On disk",
                     ),
+                    centred = true, // three over two (2026-12-20, the user's call)
                 )
             }
             SettingRow(label = "Scan", value = libraryLine(state, numbers))
@@ -127,7 +129,8 @@ fun StatisticsScreen(
         }
         if (listening != null) {
             Panel("Listening") {
-                Figures(listOf(Display.longDuration(listening.totalMs) to "Listened since ${date(listening.sinceUtc)}"))
+                // Centred as LIBRARY above it (2026-12-20, the user's call).
+                Figures(listOf(Display.longDuration(listening.totalMs) to "Listened since ${date(listening.sinceUtc)}"), centred = true)
             }
         }
         Panel("Debug") {
@@ -194,13 +197,17 @@ private fun date(utcMs: Long): String = SimpleDateFormat("d MMM yyyy", Locale.EN
 /**
  * Rows of figures, the desktop's tiles: each a `type.statValue` number with its
  * label under it, sharing the row's width. Listening History's totals too.
+ * [centred] (2026-12-20, the user's call) centres each figure and its label in its
+ * slot, for cards whose rows hold different counts (two over three), whose left
+ * edges can't line up: centred, they read as one balanced block.
  */
 @Composable
-internal fun Figures(vararg rows: List<Pair<String, String>>) {
+internal fun Figures(vararg rows: List<Pair<String, String>>, centred: Boolean = false) {
     val t = LocalAppTheme.current
+    val align = if (centred) TextAlign.Center else TextAlign.Start
     val value = t.text("statistics.tileLabelSize", "color.text.heading", weight = t.desktopNumber("type.statValue.weight").toInt())
-        .copy(fontSize = t.desktopNumber("type.statValue.size").sp)
-    val label = t.text("statistics.tileLabelSize", "color.text.muted")
+        .copy(fontSize = t.desktopNumber("type.statValue.size").sp, textAlign = align)
+    val label = t.text("statistics.tileLabelSize", "color.text.muted").copy(textAlign = align)
     Column(
         Modifier.padding(horizontal = t.dp("statistics.tilePaddingX"), vertical = t.dp("statistics.tilePaddingY")),
         verticalArrangement = Arrangement.spacedBy(t.dp("statistics.tilePaddingY")),
@@ -208,7 +215,11 @@ internal fun Figures(vararg rows: List<Pair<String, String>>) {
         for (row in rows) {
             Row(horizontalArrangement = Arrangement.spacedBy(t.dp("statistics.tileGap"))) {
                 for ((figure, name) in row) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(t.dp("statistics.tileLineGap"))) {
+                    Column(
+                        Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(t.dp("statistics.tileLineGap")),
+                        horizontalAlignment = if (centred) Alignment.CenterHorizontally else Alignment.Start,
+                    ) {
                         Line(figure, value)
                         Line(name, label, maxLines = 2)
                     }

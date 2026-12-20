@@ -107,6 +107,18 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-20, for the next build (not built yet): **Listening History's TOTALS and Library Statistics'
+LIBRARY card centre their figures** (the user: "This listening history screen is oddly formatted,
+specifically the tops cards", then confirmed they meant TOTALS). Spec §4.7 item 3 and §4.6.
+- **The cause:** both cards hold two rows with different counts (TOTALS two over three, LIBRARY three
+  over two), each row sharing the width equally, so with left-aligned figures the halves' and the
+  thirds' left edges staggered. Offered centred (each figure and its label centred in its slot), two tiers
+  (the three counts as one smaller line under Plays and Minutes) or one three-column grid (the top-right
+  slot empty); **chose centred**, and **for both screens** (asked, since `Figures` draws both).
+- `Figures(…, centred = true)`; the default stays left-aligned. Library Statistics' LISTENING card (one
+  figure, "Listened since …") was left as it was at first (not two rows); once the screenshots showed it
+  left-aligned under a centred LIBRARY, the user asked for it centred too, so all three cards are.
+
 2026-12-17, 0.33.4 (versionCode 93, 92 went to a first build never published; released the same day as pre-release [`v0.33.4`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.4), the user's "publish it once the emulator check passes"): **the two older call bugs found with 0.33.3**
 (the user: "fix the two call bugs for 0.33.4"). Spec §6.1.
 - **The session's calls (2026-12-17, 0.33.3 and 0.33.4)**: asked whether the code changed to cause the DAC
