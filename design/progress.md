@@ -119,6 +119,12 @@ specifically the tops cards", then confirmed they meant TOTALS). Spec §4.7 item
 - `Figures(…, centred = true)`; the default stays left-aligned. Library Statistics' LISTENING card (one
   figure, "Listened since …") was left as it was at first (not two rows); once the screenshots showed it
   left-aligned under a centred LIBRARY, the user asked for it centred too, so all three cards are.
+- **Not chosen:** asked which cards were meant, the user picked TOTALS over the TOP ARTISTS / ALBUMS / TRACKS
+  lists (offered: the artist line sits under the bar, away from its album or song); don't offer new layouts
+  for those lists unasked. Two tiers and one grid (above) not chosen. **Offered, no answer:** centring
+  LIBRARY's Scan / "Up to date" row too (a plain row, left-aligned under the centred figures).
+- Verified: 284 app tests, 32 pictures re-recorded and compared pixel by pixel with the old ones (only the
+  three cards moved); on the emulator, the cards centred with its own listens and library.
 
 2026-12-17, 0.33.4 (versionCode 93, 92 went to a first build never published; released the same day as pre-release [`v0.33.4`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.4), the user's "publish it once the emulator check passes"): **the two older call bugs found with 0.33.3**
 (the user: "fix the two call bugs for 0.33.4"). Spec §6.1.

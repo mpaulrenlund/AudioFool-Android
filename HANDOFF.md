@@ -37,7 +37,7 @@ listed under *Other docs* at the end: read each only when the work touches it.
   recommended). Mark each item done there.
 - **Waiting on the user's phone tests:** the unticked items in *To test on the S24* and *To test
   on the M21* in `design/progress.md`, newest build first. Nothing from 0.9.0 to 0.24.1 has been
-  reported yet (0.25.0's sync has: see above) (the last report, on 0.8.1: "looks its working on both devices"). When the user
+  reported yet (0.25.0's sync has: see above). When the user
   says how a build feels, tick the matching items in both lists and push, leaving open what the
   sentence doesn't cover. What to listen for and ask for each build is in the archived handoff:
   `design/progress-archive.md`, *HANDOFF.md as of 2026-11-11*, the bullet *First thing in the
@@ -47,7 +47,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
   for Debug's **Pauses** and **App ended** (Driver row if it still shows playing), the reason 0.33.3 was
   built; the user chose that over plugging the S24 in. Fallback, S24 on USB after a pause: `dumpsys audio`, `dumpsys usb`, `dumpsys activity exit-info`.
 - **Offered, no answer yet:** a DAC or headphones plugged *in* during a call: the music carries on through
-  them after it (plugging in while playing pauses, 0.4.4). Don't build it unasked.
+  them after it (plugging in while playing pauses, 0.4.4). Don't build it unasked. Also centring
+  Statistics' Scan row under the centred figures (2026-12-20).
 - **Also open:** Play On paused or skipped to the next song after a few minutes (the user, on 0.26.0,
   2026-12-05). **Fixed in 0.26.1, waiting on the user's soundbar test** (decision in `design/progress.md`,
   2026-12-05): a dropped Cast connection is ridden out for a minute instead of ending Play On,
