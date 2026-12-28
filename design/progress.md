@@ -14,6 +14,7 @@ Update this at the end of every session: tick off what's finished, note anything
 - [x] **0.1.3**: the M21 recognised by its speaker's name; unplug from the jack — 2026-10-25
 - [x] **0.1.4**: no click at a restart or a tap (the desktop's seek fade) — 2026-10-25
 - [x] **0.1.5**: unplug pauses on the M21; its readout goes by FiiO's reported rate (both checked on the M21 over adb) — 2026-10-25
+- [x] **0.34.0** (versionCode 95): "· Q2" on the Shanling Q2 player's plays in Listening History's Recently Played (the user's request) — 2026-12-27, released as pre-release [`v0.34.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.34.0) (APK SHA-256 `24804c74…0ab45b`, the uploaded copy and GitHub's digest checked). Core 756 and app 287 tests, 500 pictures (8 re-recorded); checked on the emulator (installs over 0.33.5 with library and history kept, "· Phone" still right, plays, no crash). A Q2 play itself was only seen in the pictures: the emulator can't reach the sync repository.
 - [x] **0.33.5** (versionCode 94): Listening History's TOTALS and Library Statistics' LIBRARY and LISTENING cards centre their figures (the user's report and pick) — 2026-12-20, released as pre-release [`v0.33.5`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.5) (APK SHA-256 `d0c80413…4620fbfd`, the uploaded copy and GitHub's digest checked). Core 756 and app 284 tests, 500 pictures (32 re-recorded); checked on the emulator (installs over 0.33.4, the cards centred, plays, no crash).
 - [x] **0.33.4** (versionCode 93): the two call bugs, a song or Shuffle tapped during a ring and an unplug during a call — 2026-12-17, released as pre-release [`v0.33.4`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.4) (APK SHA-256 `4dac53e1…efc5f195`, the uploaded copy checked). Core 756 and app 284 tests, 500 pictures unchanged; checked on the emulator, unplugs aside.
 - [x] **0.33.3** (versionCode 91): Debug's Pauses and App ended, to find why the music pauses through a USB DAC on the S24 (cause still open), and music carrying on after two interruptions in a row — 2026-12-17, released as pre-release [`v0.33.3`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.3) (APK SHA-256 `68bc6df6…91b1181d`, the uploaded copy checked). Core 756 and app 276 tests, 500 pictures (4 new); checked on the emulator (installed over 0.33.2, the library kept).
@@ -108,7 +109,7 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
-2026-12-27, not in a build yet: **Recently Played says "· Q2" on the Shanling Q2 player's plays** (the user's
+2026-12-27, 0.34.0 (versionCode 95; released the same day as pre-release [`v0.34.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.34.0), the user's "prepare 0.34.0", then "Publish it"): **Recently Played says "· Q2" on the Shanling Q2 player's plays** (the user's
 "Build it", after a written plan), as "· Phone" on the phones'. Spec §4.7 item 5 and §7's record.
 - The user's new Q2 (Q2 Pod firmware) has an AudioFool app of its own, `C:\AudioFool-Q2`, that uploads its
   plays to the same repository as device `q2` (`q2-<yyyy-MM>.json`; 171 plays on the first day). This app
@@ -2285,6 +2286,11 @@ Sorted on 2026-10-30, after 0.5.1. Only what is still open is here; the per-vers
 every result up to 0.5.1 are in [`progress-archive.md`](progress-archive.md). A new build adds
 its own section at the top, as before. (From …) says which build first asked.
 
+### The Shanling Q2's plays (from 0.34.0)
+
+- [ ] A song played on the Q2 with its Wi-Fi on: about five minutes after it ends, Listening History opened on
+  the phone has it in Recently Played, ending "· Q2". The phone's own songs still end "· Phone".
+
 ### Centred figure cards (from 0.33.5)
 
 - [ ] Listening History on **All**, and a year from the Year menu: the TOTALS numbers centred, none cut off with "…".
@@ -2893,6 +2899,10 @@ Only the phones have the Last.fm key, so this is its first run against the real 
 ## To test on the M21
 
 Sorted on 2026-10-30, as the S24's list above.
+
+### The Shanling Q2's plays (from 0.34.0)
+
+- [ ] Listening History: the Q2's songs end "· Q2" on the smaller screen too.
 
 ### Centred figure cards (from 0.33.5)
 

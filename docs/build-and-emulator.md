@@ -97,6 +97,8 @@ Playback, as the emulator shows it (release builds too):
   shows each change.
 - The shade's media player: `adb shell cmd statusbar expand-notifications`. The AVD has no
   lock screen set, so waking it shows the app; the lock screen is checked on the S24.
+- **Mute it before a playback check:** `adb -s emulator-5554 shell cmd audio set-volume 3 0`.
+  `cmd media_session volume --stream 3 --set 0` does nothing on this AVD (0.34.0's check).
 - **Bit-Perfect on the emulator:** its only output is the speaker, so BP is greyed. Statistics >
   Debug > Playback > **Pretend route (emulator test)** cycles off → Headphones (the M21's way) → USB
   (a made-up bit-perfect mixer, never sent to Android) → off; not saved. With USB and BP on,

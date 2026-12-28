@@ -14,11 +14,10 @@ listed under *Other docs* at the end: read each only when the work touches it.
   `mpaulrenlund/audiofool-listens` since 2026-12-02 (invited with write; use it read-only), so
   `gh api repos/mpaulrenlund/audiofool-listens/contents/listens/<file> -H "Accept:
   application/vnd.github.raw+json"` shows what the phones and the desktop uploaded. Never write there.
-- **Latest build: 0.33.5** (versionCode 94), published 2026-12-20 as [`v0.33.5`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.5)
-  (SHA-256 `d0c80413…4620fbfd`): Listening History's TOTALS and Library Statistics' LIBRARY and LISTENING
-  cards centre their figures. Committed `17b88e0` (bump `1091245`); **not yet seen by the user**.
-- **Not in a build yet:** "· Q2" on the Shanling Q2's plays in Recently Played
-  (its own app is `C:\AudioFool-Q2`; `design/progress.md`, 2026-12-27).
+- **Latest build: 0.34.0** (versionCode 95), published 2026-12-27 as [`v0.34.0`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.34.0)
+  (SHA-256 `24804c74…0ab45b`): "· Q2" on the Shanling Q2's plays in Recently Played. Committed `c6fa171`
+  (bump `22409b5`); **not yet seen by the user**. The Q2's own app is `C:\AudioFool-Q2`.
+- **0.33.5** (94): the TOTALS, LIBRARY and LISTENING cards centre their figures. Committed `17b88e0`; not yet seen.
 - **0.33.4** (93): a song or Shuffle tapped during a ring changes nothing; an unplug during a call keeps the
   music paused. Committed `17e7877`; not yet seen. Unplugs untested anywhere (the emulator has no wired output).
 - **0.33.3** (91): Debug's **Pauses** and **App ended**; two interruptions in a row carry on. Published,
@@ -26,8 +25,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
 - **Older builds, 0.28.0 to 0.33.2, all untried on the phones** (the equalizer, Genius on the title,
   YouTube comments, **R8 since 0.30.2**: a crash, read it with that build's mapping in `dist/`):
   `design/progress-archive.md`, *Moved out of HANDOFF.md on 2026-12-17*.
-- **Next build:** 0.33.6 for fixes, 0.34.0 for new features (confirm the number with the user);
-  **versionCode 95**. The emulator has 0.33.5 (94), the EQ off, no YouTube key. ThemeLab's menu pictures
+- **Next build:** 0.34.1 for fixes, 0.35.0 for new features (confirm the number with the user);
+  **versionCode 96**. The emulator has 0.34.0 (95), the EQ off, no YouTube key. ThemeLab's menu pictures
   use a fixed "0.7.0", so a bump changes no picture.
 - **UI/UX review (2026-11-22): `design/ux-review-2026-11-22.md`**, 16 findings with a roadmap and
   screenshots beside it. The user picks which findings to build: the quick wins (1, 2, 6, 7, 8)
