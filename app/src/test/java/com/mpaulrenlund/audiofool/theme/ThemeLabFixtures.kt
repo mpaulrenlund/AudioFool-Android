@@ -264,7 +264,7 @@ object ThemeLabFixtures {
         earlier + year + recent.mapIndexed { i, (title, artist, album) ->
             com.mpaulrenlund.audiofool.core.history.Listen(
                 at = historyNowMs - minutesAgo[i] * 60_000L - 200_000L,
-                device = if (i % 3 == 1) "desktop" else "phone",
+                device = if (i == 17) "q2" else if (i % 3 == 1) "desktop" else "phone", // 17: in view in the pictures scrolled to the end
                 title = title, artist = artist, album = album, albumArtist = artist,
                 lengthMs = 200_000L, heardMs = 200_000L,
             )

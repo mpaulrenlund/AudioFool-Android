@@ -132,10 +132,16 @@ object HistoryRows {
         }
     }
 
-    /** A recent play: when, and "Artist · Album", with "· Phone" on the phone's own (as the desktop marks them). */
+    /**
+     * The devices Recently Played names, as the desktop does: the phones' own plays and the
+     * Shanling Q2 player's (2026-12-27). The desktop's and the imported ones go unnamed.
+     */
+    private val deviceNames = mapOf(Listens.DEVICE to "Phone", "q2" to "Q2")
+
+    /** A recent play: when, and "Artist · Album", with "· Phone" or "· Q2" on those devices' plays. */
     fun recent(play: Listen, match: ListeningMatch, nowMs: Long, zone: ZoneId): HistoryRow {
         var detail = if (play.album.isEmpty()) play.artist else "${play.artist} · ${play.album}"
-        if (play.device == Listens.DEVICE) detail = if (detail.isEmpty()) "Phone" else "$detail · Phone"
+        deviceNames[play.device]?.let { detail = if (detail.isEmpty()) it else "$detail · $it" }
         return HistoryRow(play.title, HistoryTime.ago(play.at, nowMs, zone), detail, null, HistoryKind.Song, match.song(play.artist, play.title))
     }
 }

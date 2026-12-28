@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
 data class Listen(
     /** When the song started, in Unix milliseconds (UTC). With [device], what makes a listen unique. */
     val at: Long = 0,
-    /** "desktop", "phone", or "lastfm" (the imported history). */
+    /** "desktop", "phone", "q2" (the Shanling Q2 player), or "lastfm" and "spotify" (the imported history). */
     val device: String = "",
     val title: String = "",
     /** The track artist, or the album artist when the track has none. */

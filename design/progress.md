@@ -108,6 +108,18 @@ The user made these while the mockups were designed (October 2026). The spec alr
 
 ## Decisions made for the build
 
+2026-12-27, not in a build yet: **Recently Played says "· Q2" on the Shanling Q2 player's plays** (the user's
+"Build it", after a written plan), as "· Phone" on the phones'. Spec §4.7 item 5 and §7's record.
+- The user's new Q2 (Q2 Pod firmware) has an AudioFool app of its own, `C:\AudioFool-Q2`, that uploads its
+  plays to the same repository as device `q2` (`q2-<yyyy-MM>.json`; 171 plays on the first day). This app
+  read and merged such files already, so only the name was missing and they looked like the desktop's.
+- `HistoryRows.deviceNames` holds the two names; every other device goes unnamed, a new one too. Same
+  text, no colour or icon. Totals, top lists and Statistics count the Q2's plays without any change.
+- The desktop gets the same label, in a session of its own in `C:\MusicPlayer`.
+- Known, as with "Phone": the line is cut at its end, so a very long artist and album take the name with them.
+- `HistoryRecentTest`; ThemeLab's 18th recent play ("Track 2", Memory Card Club) is now the Q2's,
+  in view in the pictures scrolled to the end.
+
 2026-12-20, 0.33.5 (versionCode 94; released the same day as pre-release [`v0.33.5`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.5), the user's "build 0.33.5", then "Publish it"): **Listening History's TOTALS and Library Statistics'
 LIBRARY card centre their figures** (the user: "This listening history screen is oddly formatted,
 specifically the tops cards", then confirmed they meant TOTALS). Spec §4.7 item 3 and §4.6.

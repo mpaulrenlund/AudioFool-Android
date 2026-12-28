@@ -1,6 +1,6 @@
 # AudioFool for Android — session handoff
 
-Updated 2026-12-20 (0.33.5, centred figure cards, published; 0.28.0 to 0.33.4 untried on the phones). This file holds only what a new session needs to start: the latest build,
+Updated 2026-12-27. This file holds only what a new session needs to start: the latest build,
 what is open, what waits on the user, the next steps and where things live. How the app works
 is in `README.md`; every decision, newest first, and the lists of what to test on each device
 are in `design/progress.md`; the spec is `design/android-spec.md`. The rest is in the files
@@ -17,6 +17,8 @@ listed under *Other docs* at the end: read each only when the work touches it.
 - **Latest build: 0.33.5** (versionCode 94), published 2026-12-20 as [`v0.33.5`](https://github.com/mpaulrenlund/AudioFool-Android/releases/tag/v0.33.5)
   (SHA-256 `d0c80413…4620fbfd`): Listening History's TOTALS and Library Statistics' LIBRARY and LISTENING
   cards centre their figures. Committed `17b88e0` (bump `1091245`); **not yet seen by the user**.
+- **Not in a build yet:** "· Q2" on the Shanling Q2's plays in Recently Played
+  (its own app is `C:\AudioFool-Q2`; `design/progress.md`, 2026-12-27).
 - **0.33.4** (93): a song or Shuffle tapped during a ring changes nothing; an unplug during a call keeps the
   music paused. Committed `17e7877`; not yet seen. Unplugs untested anywhere (the emulator has no wired output).
 - **0.33.3** (91): Debug's **Pauses** and **App ended**; two interruptions in a row carry on. Published,
