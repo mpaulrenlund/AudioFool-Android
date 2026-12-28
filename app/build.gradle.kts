@@ -49,8 +49,8 @@ android {
         applicationId = "com.mpaulrenlund.audiofool"
         minSdk = 33
         targetSdk = 37
-        versionCode = 94
-        versionName = "0.33.5"
+        versionCode = 95
+        versionName = "0.34.0"
 
         // No Last.fm key is built in (2026-11-12; Last.fm itself gone since 2026-12-02), so the
         // repo and its releases can be public. tools/build.sh checks the APK has none.
